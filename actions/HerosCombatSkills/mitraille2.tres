@@ -18,7 +18,7 @@ metadata/_custom_type_script = "uid://bjsbovfjff2wo"
 [resource]
 script = ExtResource("6_fq4on")
 name = "mitaille"
-descriptionName = "mitaille"
+descriptionName = "Mitaille"
 description = "Deals 5 + ATK - DEF magic damage.
 Target: all enemies (one hit roll each) | Range: 3"
 icon = ExtResource("5_e0qpi")

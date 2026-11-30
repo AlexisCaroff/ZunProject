@@ -25,7 +25,7 @@ metadata/_custom_type_script = "uid://bjysq2c5802md"
 [resource]
 script = ExtResource("4_ltmjq")
 name = "Flirt"
-description = "Invite charater to tent"
+description = "Invite character to tent"
 icon = ExtResource("3_4m8qw")
 cost = 2
 standarEnd = false

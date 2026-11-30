@@ -28,7 +28,6 @@
 [ext_resource type="Texture2D" uid="uid://beba0lu5r7bxr" path="res://actions/actiontexture/SkillImage/Hero_Hunter_meditation.png" id="25_aff45"]
 [ext_resource type="Script" uid="uid://d0dr3qg6ronr0" path="res://UI/image_action.gd" id="26_0gslf"]
 [ext_resource type="Texture2D" uid="uid://barodb5cn3gov" path="res://UI/arrow.png" id="27_dxs04"]
-[ext_resource type="Texture2D" uid="uid://cds1jgu4rdn1e" path="res://UI/UI boxes/UI_fgwall_inquisition.png" id="28_ctcel"]
 [ext_resource type="Script" uid="uid://bqnn7n8kuofir" path="res://UI/buttonSkipCombat.gd" id="28_hke6b"]
 [ext_resource type="Texture2D" uid="uid://b54elep5kk5sm" path="res://UI/UI boxes/UI_combat_portrait_frame.png" id="29_lebof"]
 [ext_resource type="PackedScene" uid="uid://cl2ysrfuwgkhh" path="res://UI/mapDonjon1.tscn" id="30_624jj"]
@@ -53,7 +52,7 @@
 [ext_resource type="Script" uid="uid://d1l1yk0j8oxes" path="res://lvl/CapturedUI.gd" id="48_tpav1"]
 [ext_resource type="Texture2D" uid="uid://lhncc7d02shi" path="res://UI/BigBox.png" id="49_8i7rp"]
 [ext_resource type="Texture2D" uid="uid://m2rdnwpyir8i" path="res://UI/gradiant.png" id="51_p0xmh"]
-[ext_resource type="PackedScene" path="res://UI/UI dashboard/ui_bg_bottom.tscn" id="bgb_1"]
+[ext_resource type="PackedScene" uid="uid://b324wrf08x8kv" path="res://UI/UI dashboard/ui_bg_bottom.tscn" id="bgb_1"]
 
 [sub_resource type="Resource" id="Resource_i1s1q"]
 script = ExtResource("13_2t6et")

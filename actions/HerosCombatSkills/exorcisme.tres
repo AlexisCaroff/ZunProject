@@ -17,7 +17,7 @@ metadata/_custom_type_script = "uid://bjsbovfjff2wo"
 [resource]
 script = ExtResource("4_mane8")
 name = "exorcisme"
-descriptionName = "exorcisme"
+descriptionName = "Exorcisme"
 description = "Deals 20 + ATK - DEF magic damage.
 Target: enemy | Range: 3"
 icon = ExtResource("5_7i8lj")

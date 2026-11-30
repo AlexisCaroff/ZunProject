@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Skill" load_steps=11 format=3 uid="uid://b4b0b3m5m5cxi"]
+[gd_resource type="Resource" script_class="Skill" load_steps=12 format=3 uid="uid://b4b0b3m5m5cxi"]
 
 [ext_resource type="Script" uid="uid://cpvgnrd2pjm2j" path="res://Skill.gd" id="1_skill"]
 [ext_resource type="Script" uid="uid://c3dw018knk8mk" path="res://actions/skillEffects/BuffEffect.gd" id="2_buff"]
@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://fe1y4mug6b75" path="res://characters/charatexture/demo characters/HERO_hunter_throw.png" id="4_image"]
 [ext_resource type="Texture2D" uid="uid://diax5md43vxxd" path="res://UI/target.png" id="5_targeticon"]
 [ext_resource type="Texture2D" uid="uid://btvnbxbbjq1w4" path="res://UI/debuffDeff.png" id="6_defficon"]
+[ext_resource type="Texture2D" uid="uid://dbuugeey6c5y4" path="res://UI/buffAtt.png" id="7_a0tok"]
 [ext_resource type="PackedScene" uid="uid://dnmnprn0sygoi" path="res://actions/skillEffects/FX/Scene/Taunted_fx.tscn" id="7_hitfx"]
 
 [sub_resource type="Resource" id="Resource_target_mark"]
@@ -30,7 +31,8 @@ metadata/_custom_type_script = "uid://c3dw018knk8mk"
 
 [sub_resource type="Resource" id="Resource_target_selfbuff"]
 script = ExtResource("2_buff")
-name = "buff Attack"
+name = "Buff Attack"
+uitexture = ExtResource("7_a0tok")
 affected_stat = 0
 amount = 5
 duration = 3

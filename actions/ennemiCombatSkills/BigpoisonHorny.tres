@@ -12,7 +12,7 @@
 
 [sub_resource type="Resource" id="Resource_jrqoj"]
 script = ExtResource("2_vb7f5")
-name = "poisonHorny"
+name = "Poison Horny"
 uitexture = ExtResource("3_w1vbh")
 affected_stat = 6
 amount = 12

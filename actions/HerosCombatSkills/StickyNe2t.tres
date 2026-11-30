@@ -12,7 +12,7 @@
 
 [sub_resource type="Resource" id="Resource_nueg3"]
 script = ExtResource("5_bu4o1")
-name = "name"
+name = "StickyNet"
 uitexture = ExtResource("6_0vupr")
 affected_stat = 1
 amount = -10
@@ -28,7 +28,7 @@ metadata/_custom_type_script = "uid://h6pwe3ibr1w5"
 [resource]
 script = ExtResource("9_8lnek")
 name = "sticky net"
-descriptionName = "sticky net"
+descriptionName = "Sticky Net"
 description = "DEF debuff -2 steps and immobilized (cannot move) for 2 turns.
 Target: all enemies (one hit roll each) | Range: 3"
 icon = ExtResource("8_kecnh")

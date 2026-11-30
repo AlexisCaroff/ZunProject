@@ -10,7 +10,7 @@
 
 [sub_resource type="Resource" id="Resource_383f7"]
 script = ExtResource("2_jtbft")
-name = "name"
+name = "Boost attack"
 uitexture = ExtResource("4_383f7")
 affected_stat = 0
 amount = 20
