@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://df75ie3hkchko"]
+[gd_scene load_steps=16 format=3 uid="uid://df75ie3hkchko"]
 
 [ext_resource type="Script" uid="uid://cyd4bvc5drkv3" path="res://UI/cards/card_view.gd" id="1_script"]
 [ext_resource type="FontFile" uid="uid://dnslgqwusbs67" path="res://UI/Euphorigenic.otf" id="2_title"]
@@ -13,6 +13,10 @@
 [ext_resource type="Texture2D" uid="uid://dcvambwf28dqg" path="res://cards/card pieces/card_target_black.png" id="t_target_black"]
 [ext_resource type="Texture2D" uid="uid://xxrile85ukon" path="res://cards/card pieces/card_target_infinite.png" id="t_target_infinite"]
 [ext_resource type="Texture2D" uid="uid://cnm2piibvb5f" path="res://cards/card pieces/card_target_white.png" id="t_target_white"]
+
+[sub_resource type="FontVariation" id="FontVariation_dvdri"]
+base_font = ExtResource("2_title")
+variation_embolden = 0.4
 
 [sub_resource type="StyleBoxFlat" id="Style_select"]
 draw_center = false
@@ -166,15 +170,15 @@ text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Title" type="Label" parent="Canvas"]
+[node name="Title" type="RichTextLabel" parent="Canvas"]
 layout_mode = 0
-offset_left = 500.0
-offset_top = 1045.0
+offset_left = 480.0
+offset_top = 1000.0
 offset_right = 1500.0
-offset_bottom = 1235.0
-theme_override_colors/font_color = Color(0.227, 0.165, 0.133, 1)
-theme_override_fonts/font = ExtResource("2_title")
-theme_override_font_sizes/font_size = 110
+offset_bottom = 1258.0
+theme_override_colors/default_color = Color(0, 0, 0, 1)
+theme_override_fonts/normal_font = SubResource("FontVariation_dvdri")
+theme_override_font_sizes/normal_font_size = 150
 text = "Card title"
 horizontal_alignment = 1
 vertical_alignment = 1

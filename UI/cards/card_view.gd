@@ -59,7 +59,7 @@ const GOLD_BRIGHT := Color(1.0, 0.88, 0.55, 1)
 @onready var _targets: HBoxContainer = $Canvas/Targets
 @onready var _reusable: TextureRect = $Canvas/Reusable
 @onready var _cost_label: Label = $Canvas/Cost
-@onready var _title: Label = $Canvas/Title
+@onready var _title: RichTextLabel = $Canvas/Title
 @onready var _desc: RichTextLabel = $Canvas/Desc
 @onready var _select_frame: Panel = $SelectFrame
 

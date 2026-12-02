@@ -10,7 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://dtsue4pkmdqi4" path="res://characters/charatexture/demo characters/HERO_hunter_down.png" id="9_ms8lc"]
 [ext_resource type="Script" uid="uid://ha2eko5otag4" path="res://Items/ItemScripts/Equipement.gd" id="10_p1bqb"]
 [ext_resource type="Texture2D" uid="uid://cf43wgqgy325d" path="res://characters/exploPortrait/HunterExploPortrait.png" id="11_dbh83"]
-[ext_resource type="Script" uid="uid://d35547qcdy43f" path="res://scripts/exploration/ExplorationSkill.gd" id="12_qorlf"]
+[ext_resource type="Script" path="res://scripts/exploration/ExplorationSkill.gd" id="12_qorlf"]
 [ext_resource type="Texture2D" uid="uid://cx3bcb0j5pxrn" path="res://characters/characterInitiative/HunterIniPortrait.png" id="13_wosid"]
 [ext_resource type="Texture2D" uid="uid://burkm7br8hoys" path="res://characters/demo characters peek/HERO_hunter_peek.png" id="14_bv626"]
 [ext_resource type="Texture2D" uid="uid://ysjg7rf1ovm5" path="res://characters/charatexture/demo characters/HERO_hunter_idle.png" id="15_cuwje"]
