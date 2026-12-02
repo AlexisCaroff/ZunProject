@@ -36,7 +36,7 @@ metadata/_custom_type_script = "uid://c3dw018knk8mk"
 script = ExtResource("10_c7xr0")
 name = "Shield Bash"
 descriptionName = "Shield Bash"
-description = "Deals 20 + ATK - DEF physical damage and stuns: the target skips its next turn.
+description = "Deal 20 physical dmg and stun the enemy for 1 turn.
 Target: enemy | Range: 1"
 icon = ExtResource("9_so0iu")
 attack_sound = ExtResource("2_nafb2")

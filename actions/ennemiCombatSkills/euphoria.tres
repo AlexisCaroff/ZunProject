@@ -22,7 +22,7 @@ metadata/_custom_type_script = "uid://c3dw018knk8mk"
 script = ExtResource("2_devca")
 name = "euphoria"
 descriptionName = "Euphoria"
-description = "ATK buff +3 steps.
+description = "Might +3 steps.
 Target: itself"
 icon = ExtResource("3_hmtly")
 barkSkill = ""

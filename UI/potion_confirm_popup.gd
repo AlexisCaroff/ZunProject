@@ -275,3 +275,97 @@ func _separator() -> HSeparator:
 	sb.content_margin_top = 1
 	sep.add_theme_stylebox_override("separator", sb)
 	return sep
+
+
+# ════════════════════════════════════════════════════════════════════
+#  JETER UN OBJET
+# ════════════════════════════════════════════════════════════════════
+#  Même popup, même style : « Throw away » / « Cancel ». Toute la pile part
+#  (la quantité est affichée dans le titre). Émet `confirmed` si on jette.
+
+const DISCARD_RED := Color(0.80, 0.33, 0.33)
+
+
+static func open_discard(parent: Node, item: Equipment, anchor_global: Vector2,
+		opener: Node = null) -> PotionConfirmPopup:
+	var popup := PotionConfirmPopup.new()
+	parent.add_child(popup)
+	popup._build_discard(item)
+	popup._place_near(anchor_global)
+	popup._bind_to(opener)
+	return popup
+
+
+func _build_discard(item: Equipment) -> void:
+	var veil := ColorRect.new()
+	veil.color = Color(0, 0, 0, 0.35)
+	veil.set_anchors_preset(Control.PRESET_FULL_RECT)
+	veil.mouse_filter = Control.MOUSE_FILTER_STOP
+	veil.gui_input.connect(_on_veil_input)
+	add_child(veil)
+
+	_panel = PanelContainer.new()
+	_panel.custom_minimum_size = Vector2(PANEL_W, 0)
+	_panel.add_theme_stylebox_override("panel", _make_panel_style())
+	add_child(_panel)
+
+	var margin := MarginContainer.new()
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 14)
+	_panel.add_child(margin)
+
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	margin.add_child(box)
+
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 10)
+	box.add_child(header)
+
+	var icon := TextureRect.new()
+	icon.texture = item.icon
+	icon.custom_minimum_size = Vector2(56, 56)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	header.add_child(icon)
+
+	var title := RichTextLabel.new()
+	title.bbcode_enabled = true
+	title.fit_content = true
+	title.scroll_active = false
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var qty := "  [color=888888]x%d[/color]" % item.number if item.number > 1 else ""
+	title.text = "[b][color=#A48F5D]%s[/color][/b]%s" % [item.name, qty]
+	header.add_child(title)
+
+	box.add_child(_separator())
+
+	var question := RichTextLabel.new()
+	question.bbcode_enabled = true
+	question.fit_content = true
+	question.scroll_active = false
+	question.custom_minimum_size = Vector2(PANEL_W - 28, 0)
+	var what := "all %d" % item.number if item.number > 1 else "it"
+	question.text = "[center]Throw %s away? It will be lost.[/center]" % what
+	box.add_child(question)
+
+	var buttons := HBoxContainer.new()
+	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
+	buttons.add_theme_constant_override("separation", 12)
+	box.add_child(buttons)
+
+	var yes := _make_button("Throw away", DISCARD_RED)
+	yes.pressed.connect(_on_confirm)
+	buttons.add_child(yes)
+
+	var no := _make_button("Cancel", GOLD_DIM)
+	no.pressed.connect(_on_cancel)
+	buttons.add_child(no)
+
+	_panel.pivot_offset = Vector2(PANEL_W * 0.5, 0)
+	_panel.scale = Vector2(0.8, 0.8)
+	_panel.modulate.a = 0.0
+	var tween := create_tween()
+	tween.parallel().tween_property(_panel, "scale", Vector2.ONE, 0.18) \
+			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(_panel, "modulate:a", 1.0, 0.12)

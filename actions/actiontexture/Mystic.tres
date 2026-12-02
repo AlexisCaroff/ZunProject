@@ -4,7 +4,6 @@
 [ext_resource type="Texture2D" uid="uid://chqvuss7wfueq" path="res://characters/charatexture/demo characters/HERO_mystic_cc_hit.png" id="2_ovh7i"]
 [ext_resource type="PackedScene" uid="uid://c02yu3qnsajyt" path="res://UI/bark.tscn" id="3_ff4cp"]
 [ext_resource type="Script" uid="uid://dmwb4vh0ycukv" path="res://scripts/camp/CampSkill.gd" id="4_85n1u"]
-[ext_resource type="Resource" uid="uid://cryoy3w5uet08" path="res://actions/CampSkill/buffskillCamp.tres" id="5_07ulr"]
 [ext_resource type="Resource" uid="uid://chp0xw7w6j0l8" path="res://actions/CampSkill/masturbate.tres" id="6_koia7"]
 [ext_resource type="Resource" uid="uid://b2vd1hks0mof3" path="res://actions/CampSkill/dialogueMystic.tres" id="7_tcb1i"]
 [ext_resource type="Resource" uid="uid://bbr0a854j5ncx" path="res://actions/CampSkill/LoveEffectM.tres" id="8_m5m7p"]
@@ -12,7 +11,7 @@
 [ext_resource type="Script" uid="uid://ha2eko5otag4" path="res://Items/ItemScripts/Equipement.gd" id="10_kcgfw"]
 [ext_resource type="Texture2D" uid="uid://dd4k5wxaesfo4" path="res://characters/exploPortrait/MysticExploPortrait.png" id="11_g0sk4"]
 [ext_resource type="Texture2D" uid="uid://cfbpe4u16v3hx" path="res://characters/characterInitiative/MysticIniPortrait.png" id="12_or2ga"]
-[ext_resource type="Script" path="res://scripts/exploration/ExplorationSkill.gd" id="12_ovh7i"]
+[ext_resource type="Script" uid="uid://d35547qcdy43f" path="res://scripts/exploration/ExplorationSkill.gd" id="12_ovh7i"]
 [ext_resource type="Texture2D" uid="uid://he220dsml4k6" path="res://characters/charatexture/demo characters/HERO_mystic_cc_idle.png" id="13_1l0ed"]
 [ext_resource type="Script" uid="uid://bx35gsfx53hqh" path="res://scripts/Characters/CharacterData.gd" id="14_a4wx8"]
 [ext_resource type="Resource" uid="uid://m6nw8l2ax4to" path="res://actions/HerosCombatSkills/ChangeMask.tres" id="15_faxul"]
@@ -21,6 +20,7 @@
 [ext_resource type="Resource" uid="uid://b0gt00v7dl0u7" path="res://actions/HerosCombatSkills/MysticGrab2.tres" id="18_pqop0"]
 [ext_resource type="Resource" uid="uid://1nlu038uhsvj" path="res://actions/HerosCombatSkills/move.tres" id="19_vhhps"]
 [ext_resource type="Texture2D" uid="uid://xvf1umygybrb" path="res://camp_imgs/Camp_char_sit_M.png" id="20_ouxh7"]
+[ext_resource type="Resource" uid="uid://c6j1kpehg33nh" path="res://actions/CampSkill/identifyMystic.tres" id="30_ident"]
 [ext_resource type="Texture2D" uid="uid://dpas0vv64msmk" path="res://characters/demo characters peek/HERO_mystic_peek.png" id="99_peektex"]
 
 [resource]
@@ -80,7 +80,7 @@ max_durationIddle = 1.0
 min_scale = 0.95
 max_scale = 1.0
 corruption = 0
-camp_skill_resources = Array[ExtResource("4_85n1u")]([ExtResource("5_07ulr"), ExtResource("6_koia7"), ExtResource("7_tcb1i"), ExtResource("8_m5m7p")])
+camp_skill_resources = Array[ExtResource("4_85n1u")]([ExtResource("30_ident"), ExtResource("6_koia7"), ExtResource("7_tcb1i"), ExtResource("8_m5m7p")])
 bark_scene = ExtResource("3_ff4cp")
 taunts = ["Spirties grand me strenght"]
 reaction = ["", "", ""]

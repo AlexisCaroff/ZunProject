@@ -51,7 +51,9 @@ enum Tier { AUTO, NORMAL, BIG, VERY_BIG }
 @export var tier: Tier = Tier.AUTO
 
 ## Niveau signé sur l'échelle (buffs empilables uniquement). amount suit.
-var level: int = 0
+## Stocké (mais pas affiché dans l'inspecteur) : un buff posé hors combat
+## (camp) garde son niveau quand il est copié puis rejoué au combat suivant.
+@export_storage var level: int = 0
 ## Monté par le personnage sur lui-même pendant son tour : ne baisse pas à
 ## la fin de ce tour-là.
 var fresh: bool = false
@@ -140,6 +142,53 @@ func ladder_bbcode(vertical: bool = false) -> String:
 		return "
 ".join(parts)
 	return "  ".join(parts)
+
+# ════════════════════════════════════════════════════════════════════
+#  NOM AFFICHÉ
+# ════════════════════════════════════════════════════════════════════
+#  Un buff porte toujours le même nom à l'écran, quelle que soit la
+#  capacité qui l'a donné : il ne dépend que de sa statistique et de son
+#  sens. `name` reste l'identifiant interne (poison, Target, Stone Skin…)
+#  dont le code se sert : il ne faut pas le renommer.
+
+## Nom de l'extra-tour (characterData.acte_twice), qui n'est pas un Buff.
+const OPPORTUNITY := "Opportunity"
+
+
+## Nom affiché pour un buff de statistique `stat`, de valeur `amount`,
+## d'identifiant interne `internal_name`.
+static func label_for(stat: int, amount: int, internal_name: String = "") -> String:
+	if internal_name == "poison":
+		return "Drained"
+	if internal_name == "poisonHorny":
+		return "Corruption"
+	match stat:
+		Stat.ATTACK:
+			return "Might" if amount >= 0 else "Weakened"
+		Stat.DEFENSE:
+			return "Guarded" if amount >= 0 else "Exposed"
+		Stat.WILL_POWER:
+			return "Focused" if amount >= 0 else "Distracted"
+		Stat.SPEED:
+			return "Speed"
+		Stat.STUN:
+			return "Stunned"
+		Stat.IMMOBILIZE:
+			return "Immobilized"
+		Stat.EVASION:
+			return "Evasion"
+		Stat.PRECISION:
+			return "Precision"
+		Stat.TAUNT:
+			return "Taunted"
+	if internal_name != "" and internal_name != "name" and internal_name != "Buff":
+		return internal_name
+	return "Effect"
+
+
+func display_name() -> String:
+	return Buff.label_for(stat, amount, name)
+
 
 func apply_to(target: CharacterData) -> void:
 	match stat:

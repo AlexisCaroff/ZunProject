@@ -231,6 +231,8 @@ func _build_cells() -> void:
 		btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 		btn.focus_mode = Control.FOCUS_NONE
 		btn.pressed.connect(_on_cell_pressed.bind(i))
+		# Clic droit : jeter l'objet (confirmation).
+		btn.gui_input.connect(_on_cell_gui_input.bind(i))
 		# Le bouton recouvre la case : c'est lui qui reçoit le survol.
 		btn.mouse_entered.connect(_on_cell_hovered.bind(i))
 		btn.mouse_exited.connect(_on_cell_unhovered)
@@ -284,12 +286,40 @@ func _on_cell_hovered(index: int) -> void:
 			label += " (click to drink)"
 		elif equip_enabled and not (it is Potion):
 			label += " (click to equip)"
-		tooltip.text = label
+		tooltip.text = label + " - right-click: discard"
 
 
 func _on_cell_unhovered() -> void:
 	if tooltip:
 		tooltip.text = ""
+
+
+# ════════════════════════════════════════════════════════════════════
+#  JETER
+# ════════════════════════════════════════════════════════════════════
+
+func _on_cell_gui_input(event: InputEvent, index: int) -> void:
+	if not (event is InputEventMouseButton and event.pressed \
+			and event.button_index == MOUSE_BUTTON_RIGHT):
+		return
+	var items := _current_items()
+	if index >= items.size() or items[index] == null or _using_potion:
+		return
+	var item: Equipment = items[index]
+	if is_instance_valid(_popup):
+		_popup.queue_free()
+		_popup = null
+	var anchor: Vector2 = _cells[index].global_position + Vector2(cell_size.x * 0.5, 0)
+	_popup = PotionConfirmPopup.open_discard(get_tree().current_scene, item, anchor, self)
+	_popup.confirmed.connect(func(): _discard(item))
+
+
+func _discard(item: Equipment) -> void:
+	var gm := get_tree().root.get_node_or_null("GameManager") as GameManager
+	if gm == null:
+		return
+	gm.discard_from_inventory(item)
+	refresh(gm.inventory)
 
 
 # ════════════════════════════════════════════════════════════════════

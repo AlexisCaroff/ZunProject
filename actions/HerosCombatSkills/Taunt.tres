@@ -45,9 +45,9 @@ metadata/_custom_type_script = "uid://c3dw018knk8mk"
 script = ExtResource("3_wwy36")
 name = "Taunt"
 descriptionName = "Roar"
-description = "Taunts 1 enemy for 1 turn: it must attack you.
-Then on you: all cooldowns -2, DEF buff +2 steps.
-Target: enemy | Range: 3 | Cost 5"
+description = "Taunt 1 enemy for 1 turn.
+All cooldowns -2 turns, apply Guarded +2.
+Target: enemy | Range: 3 | Cost 5 stam"
 icon = ExtResource("6_v6fax")
 barkSkill = ""
 required_position = 0

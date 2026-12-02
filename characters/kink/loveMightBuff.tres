@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Buff" load_steps=3 format=3]
+
+[ext_resource type="Script" uid="uid://bkvdwvrmdt5aw" path="res://actions/skillEffects/Buff.gd" id="1_buff"]
+[ext_resource type="Texture2D" uid="uid://dbuugeey6c5y4" path="res://UI/buffAtt.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_buff")
+name = "Might"
+description = "Afterglow of the tent."
+icon = ExtResource("2_icon")
+stat = 0
+amount = 3
+duration = 3
+fights_left = 0
+tier = 2

@@ -103,6 +103,8 @@ static func _describe_effect(e, caster: Character, target: Character,
 	elif e is PainAndAbsolution:
 		if td.is_player_controlled:
 			lines.append(_heal_line(e.heal_target_stat, e.healamount))
+			if e.ally_damage > 0:
+				lines.append("[color=%s]-%d stamina[/color]" % [C_DMG, e.ally_damage])
 		else:
 			var inner: int = _demon_scaled(e.DMGamount, e.MagicDMG, td) \
 					+ caster.characterData.base_attack - td.base_defense
@@ -159,14 +161,14 @@ static func _heal_line(stat: int, amount: int) -> String:
 
 
 static func _buff_line(stat: int, amount: int, duration: int) -> String:
-	var label: String = BUFF_LABEL[stat] if stat < BUFF_LABEL.size() else ""
+	var label: String = Buff.label_for(stat, amount) if stat < BUFF_LABEL.size() and BUFF_LABEL[stat] != "" else ""
 	var color := C_BUFF if amount >= 0 else C_DEBUFF
 	if label == "":
 		return "[color=%s]%+d (%s)[/color]" % [color, amount, _turns(duration)]
 	if stat in [BuffEffect.Stat.STUN, BuffEffect.Stat.TAUNT, BuffEffect.Stat.IMMOBILIZE]:
 		return "[color=%s]%s (%s)[/color]" % [C_DEBUFF, label, _turns(duration)]
 	if stat == BuffEffect.Stat.POISON:
-		return "[color=%s]Poison %d (%s)[/color]" % [C_DEBUFF, amount, _turns(duration)]
+		return "[color=%s]Drained %d (%s)[/color]" % [C_DEBUFF, amount, _turns(duration)]
 	return "[color=%s]%s %+d (%s)[/color]" % [color, label, amount, _turns(duration)]
 
 
@@ -187,11 +189,9 @@ static func _buff_ladder_line(e: BuffEffect, target: Character) -> String:
 	var nxt := Buff.next_level(cur, b.direction(), b.strength())
 	var label := ""
 	var fmt := "%+d"
+	label = b.display_name()
 	if b.is_poison():
-		label = "Lust poison" if b.name == "poisonHorny" else "Poison"
 		fmt = "%d"
-	else:
-		label = BUFF_LABEL[b.stat] if b.stat < BUFF_LABEL.size() else ""
 	var color := C_DEBUFF if (b.is_poison() or b.direction() < 0) else "#ffffff"
 	var after := fmt % Buff.value_for(nxt)
 	if cur == 0:

@@ -136,6 +136,12 @@ func _ready():
 	if door_tuto != null and Game_Manager.tutorial_once("door"):
 		_show_tuto_after(door_tuto, door_dialogue)
 	characters=Game_Manager.characters
+	# pose1 = place de repos du bouton, où le remettent la fermeture du peek
+	# et l'entrée (_close_peek_view, buttonexitepeek.gd). Elle était décalée
+	# de 17 px à gauche de sa vraie place : le bouton sautait au clic.
+	var pose1 := get_node_or_null("../pose1") as Node2D
+	if pose1 != null:
+		pose1.position = position
 	# Etat de repos identique a celui laisse par _on_mouse_exited (pivot au
 	# centre, echelle startsize) : sans ca le texte « saute » au premier survol.
 	_center_door_text()

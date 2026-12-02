@@ -20,7 +20,7 @@ metadata/_custom_type_script = "uid://c3dw018knk8mk"
 script = ExtResource("2_skill")
 name = "Stone Skin"
 descriptionName = "Stone Skin"
-description = "DEF buff +2 steps.
+description = "Guarded +2 steps.
 Target: itself
 Never misses"
 icon = ExtResource("5_icon")

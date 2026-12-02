@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="AffinityCard" load_steps=9 format=3 uid="uid://cyeo6oyvjf6y6"]
+
+[ext_resource type="Script" uid="uid://csjs6vf5actyx" path="res://scripts/cards/affinity_card.gd" id="1_card"]
+[ext_resource type="Script" uid="uid://brw6jmbngkbbu" path="res://scripts/camp/CampEffect.gd" id="2_base"]
+[ext_resource type="Script" uid="uid://cwdlfpy6jfr4w" path="res://actions/skillEffects/campSkilleffect/CampHealEffet.gd" id="3_heal"]
+[ext_resource type="Script" uid="uid://bycqaidmvoiqq" path="res://actions/skillEffects/campSkilleffect/CampAffinityEffect.gd" id="4_aff"]
+[ext_resource type="Texture2D" uid="uid://c3jrt50dlc2fd" path="res://UI/Stamina.png" id="5__icon"]
+[ext_resource type="Texture2D" uid="uid://dnd770sd1714c" path="res://cards/card pieces/card_illu_heartymeal.png" id="99_illu"]
+
+[sub_resource type="Resource" id="Res_1"]
+script = ExtResource("3_heal")
+heal_target_stat = 0
+amount = 20
+also_user = false
+
+[sub_resource type="Resource" id="Res_2"]
+script = ExtResource("4_aff")
+amount = 10
+zealot_mult = 1.0
+neutral_mult = 1.0
+barbarian_mult = 1.0
+between = 0
+
+[resource]
+script = ExtResource("1_card")
+title = "Hearty meal"
+description = "The party regains 20 stamina, and +10 Affinity with the Hunter."
+cost = 1
+user_name = "Hunter"
+target = 3
+icon = ExtResource("5__icon")
+illustration = ExtResource("99_illu")
+effects = Array[ExtResource("2_base")]([SubResource("Res_1"), SubResource("Res_2")])
+reusable = false
+innate = false

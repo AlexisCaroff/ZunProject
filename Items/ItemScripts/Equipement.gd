@@ -4,6 +4,10 @@ class_name Equipment
 @export var name: String
 @export var description: String
 @export var isCursed: bool= false
+## Effet caché d'un objet corrompu. Ni la corruption ni cet effet (ni les
+## bonus négatifs) ne s'affichent avant que la Mystique ait identifié
+## l'objet au camp (compétence « Assessment », GameManager.identify_all_items).
+@export_multiline var curse_description: String = ""
 @export var number :int =1
 # --- Modificateurs de stats ---
 @export var Max_stamina_bonus: int =0
@@ -33,3 +37,9 @@ func on_receive_attack(_user: Character, _attacker: Character, _damage: int):
 	pass
 func after_skill_use(user: Character, skill: Skill, _target: Character):
 	pass
+
+
+## Clé d'identification : tous les exemplaires d'un même objet partagent
+## leur identification (cf. GameManager.identified_items).
+func item_key() -> String:
+	return resource_path if resource_path != "" else name

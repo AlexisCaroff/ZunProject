@@ -312,8 +312,7 @@ func _describe(b: Buff) -> String:
 		line += "\n%d turns" % b.duration
 
 	var out := line
-	if b.name != "" and b.name != "Buff":
-		out = "%s\n%s" % [b.name, line]
+	out = "%s\n%s" % [b.display_name(), line]
 	if b.description != "" and b.description != "Effet temporaire sur les statistiques.":
 		out += "\n%s" % b.description
 	return out

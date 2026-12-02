@@ -432,7 +432,11 @@ func _play_trap_dialogue(gm: GameManager, target: CharaExplo) -> void:
 	if a == "":
 		a = others.pop_front() if not others.is_empty() else "Narrator"
 	var b: String = others.pick_random() if not others.is_empty() else a
-	var text := FileAccess.get_file_as_string(TRAP_DIALOGUE).replace("{A}", a).replace("{B}", b)
+	# {name} = nom affiché du personnage A (nom personnalisé du joueur).
+	var a_name := a
+	if target != null and target.characterData.Name != "":
+		a_name = target.characterData.Name
+	var text := FileAccess.get_file_as_string(TRAP_DIALOGUE).replace("{A}", a).replace("{B}", b).replace("{name}", a_name)
 	# DialogueManager lit un fichier : on écrit la version personnalisée.
 	var path := "user://chest_trap_dialogue.txt"
 	var f := FileAccess.open(path, FileAccess.WRITE)

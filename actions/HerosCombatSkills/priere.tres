@@ -28,9 +28,8 @@ metadata/_custom_type_script = "uid://c3dw018knk8mk"
 script = ExtResource("4_yqqrb")
 name = "Hymn"
 descriptionName = "Hymn"
-description = "All allies: cooldowns -2 and ATK buff +1 step.
-Target: the whole team, you included
-Never misses | Cost 5"
+description = "All allies: cooldowns -2 turns and apply Might +1.
+Target: party | Cost 5 stam"
 icon = ExtResource("7_ioqbf")
 barkSkill = ""
 required_position = 0

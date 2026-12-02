@@ -1,7 +1,6 @@
-[gd_resource type="Resource" script_class="Skill" load_steps=15 format=3 uid="uid://m6nw8l2ax4to"]
+[gd_resource type="Resource" script_class="Skill" load_steps=13 format=3 uid="uid://m6nw8l2ax4to"]
 
 [ext_resource type="Texture2D" uid="uid://c5tseed6710ck" path="res://characters/charatexture/demo characters/HERO_mystic_maskchange.png" id="1_p0ux0"]
-[ext_resource type="Script" uid="uid://cy3v0dypme7n7" path="res://actions/skillEffects/Move.gd" id="2_kkbb7"]
 [ext_resource type="Script" uid="uid://c0arbc0klbc6c" path="res://actions/skillEffects/ChangeSkill.gd" id="2_tr7ti"]
 [ext_resource type="Texture2D" uid="uid://c12nmrfesundl" path="res://actions/actiontexture/UI icons/ICON_mystic_mask.png" id="4_crp1g"]
 [ext_resource type="Resource" uid="uid://1nlu038uhsvj" path="res://actions/HerosCombatSkills/move.tres" id="5_vricj"]
@@ -12,10 +11,6 @@
 [ext_resource type="Resource" uid="uid://cdwv568jxr37u" path="res://actions/HerosCombatSkills/acidArrow2.tres" id="11_crp1g"]
 [ext_resource type="Resource" uid="uid://fxica5dgq572" path="res://actions/HerosCombatSkills/StickyNe2t.tres" id="12_3e84b"]
 [ext_resource type="Resource" uid="uid://celpxos31e3k2" path="res://actions/HerosCombatSkills/mitraille2.tres" id="13_girr8"]
-
-[sub_resource type="Resource" id="Resource_vricj"]
-script = ExtResource("2_kkbb7")
-metadata/_custom_type_script = "uid://cy3v0dypme7n7"
 
 [sub_resource type="Resource" id="Resource_q2veb"]
 script = ExtResource("2_tr7ti")
@@ -29,18 +24,19 @@ metadata/_custom_type_script = "uid://c0arbc0klbc6c"
 [resource]
 script = ExtResource("7_gnc4b")
 name = "ChangeMask"
-descriptionName = "ChangeMask"
-description = "ChangeMaskMove to an empty ally position or swap places with an ally, then change mask and skills Target: ally (yourself to stay in place) | Cost 5"
+descriptionName = "Change mask"
+description = "Change mask and skills.
+Target: self | Cost 5 stam"
 icon = ExtResource("4_crp1g")
 barkSkill = ""
 required_position = 0
 range = 3
 ImageSkill = ExtResource("1_p0ux0")
-the_target_type = 1
-effects = Array[Resource]([SubResource("Resource_vricj")])
-two_target_Type = true
+the_target_type = 2
+effects = Array[Resource]([SubResource("Resource_q2veb")])
+two_target_Type = false
 the_second_target_type = 2
-second_effects = Array[Resource]([SubResource("Resource_q2veb")])
+second_effects = Array[Resource]([])
 usable_when_horny = false
 needtarget = true
 Actiontype = "attack"
@@ -56,5 +52,5 @@ distance_contact = 0.0
 caster_effect_anchor = 0
 target_effect_anchor = 1
 is_beneficial = true
-skip_target_return_anim = true
+skip_target_return_anim = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

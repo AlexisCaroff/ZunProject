@@ -8,7 +8,7 @@
 [resource]
 script = ExtResource("4_kdj6w")
 name = "Dialogue"
-description = "engage une discution"
+description = "Chat with another character."
 icon = ExtResource("3_y80d8")
 cost = 2
 standarEnd = false

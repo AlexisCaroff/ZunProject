@@ -28,8 +28,8 @@ metadata/_custom_type_script = "uid://cxxxcftffxxjh"
 [resource]
 script = ExtResource("7_pigiu")
 name = "Attaque"
-descriptionName = "Tentacle grabe"
-description = "Deals 20 + ATK - DEF magic damage and pulls a back-row enemy to the front row (it swaps with the enemy in front).
+descriptionName = "Tentacle grab"
+description = "Deal 20 magic dmg and pull the target one row forward.
 Target: enemy | Range: 3"
 icon = ExtResource("6_24qvg")
 barkSkill = ""

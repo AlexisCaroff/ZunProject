@@ -439,10 +439,34 @@ func create_inventory_cell(index: int) -> Control:
 
 
 	btn.mouse_entered.connect(func(): _on_slot_hovered(index))
+	# Clic droit : jeter l'objet (confirmation).
+	btn.gui_input.connect(func(e): _on_slot_gui_input(e, index))
 	btn.mouse_exited.connect(func(): hide_tooltip())
 
 	container.add_child(btn)
 	return container
+
+func _on_slot_gui_input(event: InputEvent, index: int) -> void:
+	if event is InputEventMouseButton and event.pressed \
+			and event.button_index == MOUSE_BUTTON_RIGHT:
+		ask_discard(index)
+
+
+## Popup « Throw away / Cancel » pour l'objet de la case `index`.
+func ask_discard(index: int) -> void:
+	if dragged_item != null or _using_potion:
+		return
+	if index < 0 or index >= inventory_items.size() or inventory_items[index] == null:
+		return
+	var item: Equipment = inventory_items[index]
+	if is_instance_valid(_potion_popup):
+		_potion_popup.queue_free()
+	hide_tooltip()
+	var cell := inventory_grid.get_child(index) as Control
+	_potion_popup = PotionConfirmPopup.open_discard(
+		canvasLayer, item, cell.global_position + Vector2(60, 40), self)
+	_potion_popup.confirmed.connect(func(): gm.discard_from_inventory(item))
+
 
 func _on_slot_hovered(index: int):
 	var item = inventory_items[index]
@@ -1010,24 +1034,27 @@ func show_tooltip(item: Equipment, cell_position: Vector2):
 
 
 
-	# Construit les stats dynamiquement
+	# Construit les stats dynamiquement. Tant que l'objet n'est pas identifié
+	# (compétence de camp de la Mystique), ses bonus négatifs, sa corruption
+	# et son effet maudit restent cachés.
+	var known: bool = gm == null or gm.is_identified(item)
 	var stats := ""
-	if item.attack_bonus != 0:
-		stats += "[color=FF6666]    Attaque: +%d[/color]\n" % item.attack_bonus
-	if item.defense_bonus != 0:
-		stats += "[color=6699FF]    Défense: +%d[/color]\n" % item.defense_bonus
-	if item.willpower_bonus != 0:
-		stats += "[color=CC99FF]    Volonté: +%d[/color]\n" % item.willpower_bonus
-	if item.evasion_bonus != 0:
-		stats += "[color=99FFCC]    Esquive: +%d[/color]\n" % item.evasion_bonus
-	if item.initiative_bonus != 0:
-		stats += "[color=FFFF66]    Initiative: +%d[/color]\n" % item.initiative_bonus
-	if item.Max_stamina_bonus != 0:
-		stats += "[color=FF9966]    Stamina max: +%d[/color]\n" % item.Max_stamina_bonus
-	if item.Max_lust_bonus != 0:
-		stats += "[color=FF66AA]    Lust max: +%d[/color]\n" % item.Max_lust_bonus
-	if item.Max_Guilt_bonus != 0:
-		stats += "[color=AAAAAA]    Stress max: +%d[/color]\n" % item.Max_Guilt_bonus
+	for s in [
+		[item.attack_bonus, "FF6666", "Attaque"],
+		[item.defense_bonus, "6699FF", "Défense"],
+		[item.willpower_bonus, "CC99FF", "Volonté"],
+		[item.evasion_bonus, "99FFCC", "Esquive"],
+		[item.initiative_bonus, "FFFF66", "Initiative"],
+		[item.Max_stamina_bonus, "FF9966", "Stamina max"],
+		[item.Max_lust_bonus, "FF66AA", "Lust max"],
+		[item.Max_Guilt_bonus, "AAAAAA", "Stress max"],
+	]:
+		var v: int = s[0]
+		if v == 0:
+			continue
+		if v < 0 and not known:
+			continue
+		stats += "[color=%s]    %s: %+d[/color]\n" % [s[1], s[2], v]
 
 	tooltip_desc.bbcode_enabled = true
 	# La description ET les stats. L'ancienne ligne était un ternaire mal
@@ -1036,7 +1063,14 @@ func show_tooltip(item: Equipment, cell_position: Vector2):
 	var desc := ""
 	if item.description != "":
 		desc = "[i]%s[/i]\n" % item.description
-	tooltip_desc.text = desc + stats
+	var state := ""
+	if not known:
+		state = "[color=888888][i]Unidentified. The Mystic can examine it at camp.[/i][/color]\n"
+	elif item.isCursed:
+		state = "[color=FF4444][b]Corrupted[/b][/color]\n"
+		if item.curse_description != "":
+			state += "[color=FF8888]%s[/color]\n" % item.curse_description
+	tooltip_desc.text = (desc + stats + state).strip_edges()
 
 	tooltip_panel.visible = true
 	_fit_and_place_tooltip(cell_position)

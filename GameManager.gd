@@ -80,6 +80,7 @@ func _ready():
 	# Main de départ : prise dans l'état d'origine, donc rendue à chaque
 	# nouvelle partie.
 	affinity_cards.assign(starting_cards.filter(func(c): return c != null))
+	ensure_innate_cards()
 	SaveManager.capture_pristine(self)
 
 	if save_menu:
@@ -163,6 +164,7 @@ func start_game():
 	SaveManager.restore_pristine(self)
 	SaveManager.delete_slot(SaveManager.AUTO_SLOT)
 	tutorials = {}
+	identified_items.clear()
 	map_pointer_position = Vector2.INF
  
 	await sceneTransition.fade_out()
@@ -486,6 +488,36 @@ func return_to_exploration():
 #------------------------------------------------------
 signal inventory_changed
 
+## Équipements identifiés (clés Equipment.item_key()). Un objet non identifié
+## cache sa corruption, son effet maudit et ses bonus négatifs. Une fois un
+## objet examiné par la Mystique, tous ses exemplaires sont connus.
+var identified_items: Array[String] = []
+
+
+func is_identified(item: Equipment) -> bool:
+	if item == null or item is Potion or item is MoneyPouch:
+		return true
+	return identified_items.has(item.item_key())
+
+
+## Identifie tout l'équipement du groupe : le sac et les objets portés.
+## Renvoie les objets corrompus découverts à cette occasion.
+func identify_all_items() -> Array[Equipment]:
+	var all: Array[Equipment] = []
+	all.append_array(inventory)
+	for cd in characters:
+		if cd != null:
+			all.append_array(cd.equipped_items)
+	var cursed: Array[Equipment] = []
+	for it in all:
+		if it == null or is_identified(it):
+			continue
+		identified_items.append(it.item_key())
+		if it.isCursed:
+			cursed.append(it)
+	emit_signal("inventory_changed", null)
+	return cursed
+
 
 # ════════════════════════════════════════════════════════════════════
 #  CARTES D'AFFINITÉ (cf. scripts/cards/affinity_card.gd)
@@ -504,6 +536,8 @@ var affinity_cards: Array[AffinityCard] = []
 func add_card(card: AffinityCard) -> void:
 	if card == null:
 		return
+	if card.innate and affinity_cards.has(card):
+		return
 	affinity_cards.append(card)
 	emit_signal("cards_changed")
 
@@ -513,6 +547,24 @@ func remove_card(card: AffinityCard) -> void:
 	if i >= 0:
 		affinity_cards.remove_at(i)
 		emit_signal("cards_changed")
+
+
+## Cartes propres aux personnages (Ribaldry, Tales of old, Sermon…) :
+## toujours en main, en un seul exemplaire. Elles sont cherchées dans la
+## réserve et la main de départ.
+func ensure_innate_cards() -> void:
+	var innate: Array[AffinityCard] = []
+	for c in card_pool + starting_cards:
+		if c != null and c.innate and not innate.has(c):
+			innate.append(c)
+	for c in innate:
+		var n := affinity_cards.count(c)
+		if n == 0:
+			affinity_cards.append(c)
+		while n > 1:
+			affinity_cards.erase(c)
+			n -= 1
+	emit_signal("cards_changed")
 
 
 ## Carte gagnée à la victoire (ou null) : chance et réserve du combat si
@@ -525,7 +577,8 @@ func roll_card(encounter = null) -> AffinityCard:
 			chance = encounter.card_drop_chance
 		if not encounter.card_pool.is_empty():
 			pool = encounter.card_pool
-	var usable := pool.filter(func(c): return c != null)
+	# Les cartes propres aux personnages ne se trouvent pas dans le donjon.
+	var usable := pool.filter(func(c): return c != null and not c.innate)
 	if usable.is_empty() or randf() >= chance:
 		return null
 	return usable.pick_random()
@@ -646,6 +699,16 @@ func remove_from_inventory(item: Equipment, count: int = 1) -> bool:
 	if idx >= 0:
 		inventory.remove_at(idx)
 	return true
+
+
+## Jette un objet du sac : toute la pile disparaît. Le signal (avec null)
+## fait reconstruire les inventaires affichés.
+func discard_from_inventory(item: Equipment) -> void:
+	if item == null or not inventory.has(item):
+		return
+	inventory.erase(item)
+	print("discard ", item.name)
+	emit_signal("inventory_changed", null)
 
 
 ## Tire du butin dans la table globale. `rolls`/`chance` à -1 reprennent les

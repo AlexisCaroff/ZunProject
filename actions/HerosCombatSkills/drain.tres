@@ -26,8 +26,8 @@ metadata/_custom_type_script = "uid://bp8u5at2ojgse"
 script = ExtResource("6_jd58n")
 name = "Drain"
 descriptionName = "Drain"
-description = "Deals 20 + ATK - DEF magic damage, then you restore 20 stamina.
-Target: enemy, then yourself | Range: 3"
+description = "Steal 20 stam from the target.
+Target: enemy | Range: 3"
 icon = ExtResource("5_7oddx")
 attack_sound = ExtResource("2_pddxp")
 barkSkill = ""

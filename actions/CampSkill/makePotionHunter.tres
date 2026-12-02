@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CampSkill" load_steps=8 format=3 uid="uid://ch8x51mc65htb"]
+
+[ext_resource type="Script" uid="uid://brw6jmbngkbbu" path="res://scripts/camp/CampEffect.gd" id="1_base"]
+[ext_resource type="Script" uid="uid://css4ckkwa6pvt" path="res://actions/skillEffects/campSkilleffect/CampCraftPotionEffect.gd" id="2_craft"]
+[ext_resource type="Resource" uid="uid://cjepo021b58y5" path="res://Items/Potions/PotionCombatDrug.tres" id="3_potion"]
+[ext_resource type="Texture2D" uid="uid://dk0xtcddolehn" path="res://Items/ItemIcons/POTION_combat_drug.png" id="4_icon"]
+[ext_resource type="Script" uid="uid://dmwb4vh0ycukv" path="res://scripts/camp/CampSkill.gd" id="5_skill"]
+[ext_resource type="Script" uid="uid://b3n5n3cjlruiy" path="res://Items/ItemScripts/Potion.gd" id="6_potion_script"]
+
+[sub_resource type="Resource" id="Res_craft"]
+script = ExtResource("2_craft")
+potions = Array[ExtResource("6_potion_script")]([ExtResource("3_potion")])
+count = 1
+
+[resource]
+script = ExtResource("5_skill")
+name = "Make potion"
+description = "Brews a potion and puts it in the bag."
+icon = ExtResource("4_icon")
+cost = 1
+standarEnd = true
+target_type = 2
+effects = Array[ExtResource("1_base")]([SubResource("Res_craft")])

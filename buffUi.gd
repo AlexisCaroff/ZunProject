@@ -80,13 +80,7 @@ func _color() -> Color:
 
 
 func _title() -> String:
-	if buff.name == "poison":
-		return "Poison"
-	if buff.name == "poisonHorny":
-		return "Lust poison"
-	if buff.name != "" and buff.name != "name" and buff.name != "Buff":
-		return buff.name
-	return STAT_LABEL.get(buff.stat, "Effect")
+	return buff.display_name()
 
 
 func _describe() -> String:
@@ -103,7 +97,7 @@ func _describe() -> String:
 		out += "\n[color=%s]%s[/color]" % [col, effect]
 	else:
 		if buff.fights_left > 0:
-			out += "\n[color=#b5a993]%d fights[/color]" % buff.fights_left
+			out += "\n[color=#b5a993]%s[/color]" % ("This fight" if buff.fights_left == 1 else "%d fights" % buff.fights_left)
 		else:
 			out += "\n[color=#b5a993]%d turn%s[/color]" % [buff.duration, "" if buff.duration == 1 else "s"]
 		out += "\n[color=#b5a993][font_size=13]Does not stack[/font_size][/color]"

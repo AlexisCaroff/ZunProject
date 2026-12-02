@@ -68,7 +68,28 @@ func set_targetable(targe : bool):
 	targetable = targe 
 	Arrow.visible= targe
 func add_buff(buff: Buff):
-	var new_buff = buff.duplicate()
+	var new_buff: Buff = buff.duplicate()
+	# Échelle de buffs (cf. Buff.gd), comme en combat : un buff de stat
+	# monte l'échelle existante de cette stat, sinon en crée une.
+	if new_buff.is_ladder():
+		var key := new_buff.ladder_key()
+		var dir := new_buff.direction()
+		for cur: Buff in characterData.buffs:
+			if cur != null and cur.is_ladder() and cur.ladder_key() == key:
+				var lvl := Buff.next_level(cur.level, dir, new_buff.strength())
+				if lvl == 0:
+					characterData.buffs.erase(cur)
+				else:
+					if signi(lvl) == dir:
+						cur.icon = new_buff.icon
+						cur.name = new_buff.name
+						cur.description = new_buff.description
+					cur.set_level(lvl)
+				update_display()
+				if camp != null and camp.get("selected_chara") == self:
+					camp.refresh_buffs(characterData)
+				return
+		new_buff.set_level(Buff.next_level(0, dir, new_buff.strength()))
 	characterData.buffs.append(new_buff)
 	_add_buff_icon(new_buff)
 	if camp != null and camp.get("selected_chara") == self:

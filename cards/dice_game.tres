@@ -1,21 +1,35 @@
-[gd_resource type="Resource" script_class="AffinityCard" load_steps=6 format=3 uid="uid://cc8e6wnmf71nk"]
+[gd_resource type="Resource" script_class="AffinityCard" load_steps=9 format=3 uid="uid://cc8e6wnmf71nk"]
 
-[ext_resource type="Script" uid="uid://cwdlfpy6jfr4w" path="res://actions/skillEffects/campSkilleffect/CampHealEffet.gd" id="1_Scr"]
-[ext_resource type="Script" uid="uid://csjs6vf5actyx" path="res://scripts/cards/affinity_card.gd" id="2_Scr"]
-[ext_resource type="Script" uid="uid://brw6jmbngkbbu" path="res://scripts/camp/CampEffect.gd" id="3_Scr"]
-[ext_resource type="Texture2D" uid="uid://mrdo8u7sgwwq" path="res://UI/lustIcon.png" id="4_Tex"]
+[ext_resource type="Script" uid="uid://csjs6vf5actyx" path="res://scripts/cards/affinity_card.gd" id="1_card"]
+[ext_resource type="Script" uid="uid://brw6jmbngkbbu" path="res://scripts/camp/CampEffect.gd" id="2_base"]
+[ext_resource type="Script" uid="uid://cwdlfpy6jfr4w" path="res://actions/skillEffects/campSkilleffect/CampHealEffet.gd" id="3_heal"]
+[ext_resource type="Script" uid="uid://bycqaidmvoiqq" path="res://actions/skillEffects/campSkilleffect/CampAffinityEffect.gd" id="4_aff"]
+[ext_resource type="Texture2D" uid="uid://mrdo8u7sgwwq" path="res://UI/lustIcon.png" id="5__icon"]
+[ext_resource type="Texture2D" uid="uid://ycdmuwx4gg2c" path="res://cards/card pieces/card_illu_dice.png" id="99_illu"]
 
 [sub_resource type="Resource" id="Res_1"]
-script = ExtResource("1_Scr")
+script = ExtResource("3_heal")
 heal_target_stat = 1
 amount = 15
+also_user = true
+
+[sub_resource type="Resource" id="Res_2"]
+script = ExtResource("4_aff")
+amount = 10
+zealot_mult = 1.0
+neutral_mult = 1.0
+barbarian_mult = 1.0
+between = 0
 
 [resource]
-script = ExtResource("2_Scr")
-title = "Dice Game"
-description = "The team loses 15 lust."
+script = ExtResource("1_card")
+title = "Dice game"
+description = "Both party members lose 15 lust and gain +10 Affinity."
 cost = 1
 user_name = "All"
-target = 3
-icon = ExtResource("4_Tex")
-effects = Array[ExtResource("3_Scr")]([SubResource("Res_1")])
+target = 1
+icon = ExtResource("5__icon")
+illustration = ExtResource("99_illu")
+effects = Array[ExtResource("2_base")]([SubResource("Res_1"), SubResource("Res_2")])
+reusable = false
+innate = false

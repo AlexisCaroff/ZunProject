@@ -39,7 +39,7 @@ metadata/_custom_type_script = "uid://c3dw018knk8mk"
 script = ExtResource("8_u6rdn")
 name = "Shield"
 descriptionName = "Shield"
-description = "Taunts 1 hero for 1 turn: it must attack the Punisher. Then on itself: DEF buff +2 steps.
+description = "Taunts 1 hero for 1 turn: it must attack the Punisher. Then on itself: Guarded +2 steps.
 Target: hero, then itself | Range: 3"
 icon = ExtResource("7_7i31r")
 barkSkill = ""

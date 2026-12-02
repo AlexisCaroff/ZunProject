@@ -301,7 +301,13 @@ func _refresh_after_bag() -> void:
 
 
 ## Pourquoi `user` ne peut pas jouer `card` maintenant ("" = possible).
+## Cartes non consommées (∞) déjà jouées pendant ce camp : une fois chacune.
+var _reusable_played: Array[AffinityCard] = []
+
+
 func card_refusal(card: AffinityCard, user: CharaCamp = null) -> String:
+	if card.reusable and _reusable_played.has(card):
+		return "Already played at this camp."
 	if user == null:
 		user = selected_chara
 	if user == null:
@@ -372,7 +378,10 @@ func play_card(card: AffinityCard, target: CharaCamp) -> void:
 	mark_camp_used()
 	campPoints -= card.cost
 	campPointLabel.text = str(campPoints)
-	gm.remove_card(card)
+	if card.reusable:
+		_reusable_played.append(card)
+	else:
+		gm.remove_card(card)
 	user.animate_selected()
 	for effect in card.effects:
 		if effect == null:
@@ -555,7 +564,7 @@ func show_chara_actions(thechara: CharaCamp):
 			btn.disabled=true
 		if skill.used && not skill.name== "Dialogue":
 			btn.disabled=true
-		btn.pressed.connect(Callable(self, "_on_camp_skill_pressed").bindv([skill, thechara]))
+		btn.pressed.connect(Callable(self, "_on_camp_skill_pressed").bindv([skill, thechara, btn]))
 
 		action_panel.add_child(btn)
 
@@ -615,12 +624,21 @@ func show_love_refusal(target: CharaCamp) -> bool:
 	return true
 
 
-func _on_camp_skill_pressed(skill: CampSkill, user: CharaCamp) -> void:
+func _on_camp_skill_pressed(skill: CampSkill, user: CharaCamp, btn: Control = null) -> void:
 	# Exemple d'utilisation simple selon le target_type
 	
 	if !skillcampmode:
 		return
 	if skill.cost>campPoints:
+		return
+	# Make potion : on choisit d'abord la potion dans un cadre au-dessus du
+	# bouton ; la compétence ne s'applique qu'une fois la potion choisie.
+	var craft := _craft_effect(skill)
+	if craft != null:
+		if is_instance_valid(_potion_picker):
+			_close_potion_picker()
+		else:
+			_open_potion_picker(skill, user, craft, btn)
 		return
 	if not TheTente.twoInside.is_empty(): 
 		TheTente.loved_one_go_out()
@@ -642,10 +660,223 @@ func _on_camp_skill_pressed(skill: CampSkill, user: CharaCamp) -> void:
 					c.set_targetable(true)
 
 		CampSkill.TargetType.ALL_ALLIES:
+			# S'applique tout de suite : pas de cible à choisir, donc pas de
+			# croix d'annulation (elle restait affichée après coup).
 			var targets: Array[CharaCamp] = characters
 			skill.use(user, targets)
-			print ("use skill on ", )
+			return
 	exitButton.visible=true
+
+
+# ── Make potion : cadre de choix de la potion ───────────────────────
+
+var _potion_picker: Control = null
+
+
+func _craft_effect(skill: CampSkill) -> CraftPotionCampEffect:
+	for e in skill.effects:
+		if e is CraftPotionCampEffect:
+			return e
+	return null
+
+
+func _open_potion_picker(skill: CampSkill, user: CharaCamp, craft: CraftPotionCampEffect, btn: Control) -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 50
+	add_child(layer)
+	_potion_picker = Control.new()
+	_potion_picker.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(_potion_picker)
+	_potion_picker.tree_exited.connect(layer.queue_free)
+
+	# Un clic à côté du cadre le referme.
+	var catcher := Control.new()
+	catcher.set_anchors_preset(Control.PRESET_FULL_RECT)
+	catcher.mouse_filter = Control.MOUSE_FILTER_STOP
+	catcher.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed:
+			_close_potion_picker())
+	_potion_picker.add_child(catcher)
+
+	var panel := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.1, 0.07, 0.06, 0.94)
+	sb.border_color = CardView.GOLD
+	sb.set_border_width_all(3)
+	sb.set_corner_radius_all(10)
+	sb.set_content_margin_all(12)
+	panel.add_theme_stylebox_override("panel", sb)
+	_potion_picker.add_child(panel)
+
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	panel.add_child(box)
+	var title := Label.new()
+	title.text = skill.name
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_color_override("font_color", CardView.GOLD_BRIGHT)
+	title.add_theme_font_override("font", CardView.TITLE_FONT)
+	title.add_theme_font_size_override("font_size", 28)
+	box.add_child(title)
+
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(row)
+	for p in craft.potions:
+		if p == null:
+			continue
+		var b := Button.new()
+		b.custom_minimum_size = Vector2(80, 80)
+		b.icon = p.icon
+		b.expand_icon = true
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.mouse_entered.connect(func(): _show_potion_tooltip(p, b))
+		b.mouse_exited.connect(_hide_potion_tooltip)
+		b.pressed.connect(func():
+			craft.chosen = p
+			# skill.use() finit par After_camp_skill(skillused) : sans ça,
+			# skillused est encore null (plantage sur skill.cost).
+			skillused = skill
+			_close_potion_picker()
+			skill.use(user, characters)
+			# Le bouton de la compétence passe en « utilisée ».
+			if selected_chara == user:
+				show_chara_actions(user))
+		row.add_child(b)
+
+	# Au-dessus du bouton de la compétence, centré sur lui.
+	panel.reset_size()
+	var size_now: Vector2 = panel.get_combined_minimum_size()
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var pos := Vector2((vp.x - size_now.x) / 2.0, vp.y / 2.0)
+	if btn != null:
+		var r: Rect2 = btn.get_global_rect()
+		var origin: Vector2 = btn.get_global_transform_with_canvas().origin
+		pos = Vector2(origin.x + r.size.x / 2.0 - size_now.x / 2.0, origin.y - size_now.y - 12.0)
+	pos.x = clampf(pos.x, 8.0, vp.x - size_now.x - 8.0)
+	pos.y = clampf(pos.y, 8.0, vp.y - size_now.y - 8.0)
+	panel.position = pos
+
+
+func _close_potion_picker() -> void:
+	_hide_potion_tooltip()
+	if is_instance_valid(_potion_picker):
+		_potion_picker.queue_free()
+	_potion_picker = null
+
+
+# Infobulle d'une potion du cadre : même contenu et même habillage que
+# l'infobulle du sac (InventoryUI.show_tooltip) — cadre, polices et
+# couleurs sont repris de celle de MenuPerso.
+var _potion_tip: Control = null
+
+
+func _show_potion_tooltip(p: Potion, near: Control) -> void:
+	_hide_potion_tooltip()
+	if not is_instance_valid(_potion_picker):
+		return
+	var inv := MenuPerso as InventoryUI
+	var width := 390.0
+	var pad := Vector2(22, 16)
+	var frame_margin := 26
+	var backdrop_color := Color.BLACK
+	var frame_tex: Texture2D = null
+	var name_lbl: RichTextLabel = null
+	var desc_lbl: RichTextLabel = null
+	if inv != null:
+		width = inv.tooltip_width
+		pad = inv.tooltip_padding
+		frame_margin = inv.tooltip_frame_margin
+		backdrop_color = inv.tooltip_backdrop_color
+		if inv.tooltip_panel != null:
+			var fr := inv.tooltip_panel.get_node_or_null("Frame") as NinePatchRect
+			if fr != null:
+				frame_tex = fr.texture
+			else:
+				var old := inv.tooltip_panel.get_node_or_null("UiConvoBox3") as Sprite2D
+				if old != null:
+					frame_tex = old.texture
+		if inv.tooltip_name != null:
+			name_lbl = inv.tooltip_name.duplicate() as RichTextLabel
+		if inv.tooltip_desc != null:
+			desc_lbl = inv.tooltip_desc.duplicate() as RichTextLabel
+	if name_lbl == null:
+		name_lbl = RichTextLabel.new()
+	if desc_lbl == null:
+		desc_lbl = RichTextLabel.new()
+
+	var outer := PanelContainer.new()
+	outer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bg := StyleBoxFlat.new()
+	bg.bg_color = backdrop_color
+	outer.add_theme_stylebox_override("panel", bg)
+	var inner := PanelContainer.new()
+	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var st: StyleBox
+	if frame_tex != null:
+		var tx := StyleBoxTexture.new()
+		tx.texture = frame_tex
+		tx.texture_margin_left = frame_margin
+		tx.texture_margin_top = frame_margin
+		tx.texture_margin_right = frame_margin
+		tx.texture_margin_bottom = frame_margin
+		st = tx
+	else:
+		var fl := StyleBoxFlat.new()
+		fl.draw_center = false
+		fl.border_color = CardView.GOLD
+		fl.set_border_width_all(2)
+		st = fl
+	st.content_margin_left = pad.x
+	st.content_margin_right = pad.x
+	st.content_margin_top = pad.y
+	st.content_margin_bottom = pad.y
+	inner.add_theme_stylebox_override("panel", st)
+	outer.add_child(inner)
+	var box := VBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	inner.add_child(box)
+	for l in [name_lbl, desc_lbl]:
+		l.visible = true
+		l.position = Vector2.ZERO
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.bbcode_enabled = true
+		l.fit_content = true
+		l.scroll_active = false
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size = Vector2(width - pad.x * 2.0, 0)
+		box.add_child(l)
+	name_lbl.text = p.name
+	var txt := ""
+	if p.description != "":
+		txt += "[i]%s[/i]
+" % p.description
+	txt += p.effects_bbcode()
+	desc_lbl.text = txt
+	_potion_picker.add_child(outer)
+	_potion_tip = outer
+
+	# À côté du bouton survolé, rabattu dans l'écran.
+	await get_tree().process_frame
+	if not is_instance_valid(outer) or not is_instance_valid(near):
+		return
+	outer.reset_size()
+	var sz: Vector2 = outer.size
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var r := Rect2(near.get_global_transform_with_canvas().origin, near.size)
+	var pos := Vector2(r.end.x + 12.0, r.position.y - sz.y + r.size.y)
+	if pos.x + sz.x > vp.x - 12.0:
+		pos.x = r.position.x - sz.x - 12.0
+	pos.x = clampf(pos.x, 12.0, maxf(12.0, vp.x - sz.x - 12.0))
+	pos.y = clampf(pos.y, 12.0, maxf(12.0, vp.y - sz.y - 12.0))
+	outer.position = pos
+
+
+func _hide_potion_tooltip() -> void:
+	if is_instance_valid(_potion_tip):
+		_potion_tip.queue_free()
+	_potion_tip = null
 	
 
 func endcamp():

@@ -6,7 +6,6 @@
 [ext_resource type="Script" uid="uid://ha2eko5otag4" path="res://Items/ItemScripts/Equipement.gd" id="4_y4st3"]
 [ext_resource type="Resource" uid="uid://bovg8sutwbfkk" path="res://Items/itemsRessources/keyRoom1.tres" id="5_8tqqo"]
 [ext_resource type="Resource" uid="uid://cjepo021b58y5" path="res://Items/Potions/PotionCombatDrug.tres" id="6_idef8"]
-[ext_resource type="Resource" uid="uid://dwf5kc87po7at" path="res://Items/Potions/PotionVigor.tres" id="7_anjbq"]
 [ext_resource type="Resource" uid="uid://e44xg4hlvlih" path="res://Items/Potions/PotionWill.tres" id="8_ih7h0"]
 [ext_resource type="Resource" uid="uid://rhqy4lm1q0e0" path="res://Items/loot/PotionLootTable.tres" id="9_6s4fx"]
 [ext_resource type="Script" uid="uid://bx35gsfx53hqh" path="res://scripts/Characters/CharacterData.gd" id="10_elie0"]
@@ -30,6 +29,7 @@
 [ext_resource type="PackedScene" path="res://UI/save_menu.tscn" id="28_kma2v"]
 [ext_resource type="Resource" uid="uid://cc8e6wnmf71nk" path="res://cards/dice_game.tres" id="card_dice_game"]
 [ext_resource type="Resource" uid="uid://bitha1ps6ye1t" path="res://cards/good_meal.tres" id="card_good_meal"]
+[ext_resource type="Resource" uid="uid://cyeo6oyvjf6y6" path="res://cards/hunter_hearty_meal.tres" id="card_hunter_hearty_meal"]
 [ext_resource type="Resource" uid="uid://cbdsu4xfjiihq" path="res://cards/mystic_storyteller.tres" id="card_mystic_storyteller"]
 [ext_resource type="Resource" uid="uid://b5148u04qlbys" path="res://cards/poultice.tres" id="card_poultice"]
 [ext_resource type="Resource" uid="uid://bj2m07gyt343" path="res://cards/priestess_confession.tres" id="card_priestess_confession"]
@@ -48,11 +48,11 @@ donjon = ExtResource("2_awj4p")
 TheRoom_we_are_in = ExtResource("3_fklad")
 LastRoom_we_were_in = ExtResource("3_fklad")
 last_room_Ressource = ExtResource("3_fklad")
-inventory = Array[ExtResource("4_y4st3")]([ExtResource("5_8tqqo"), ExtResource("6_idef8"), ExtResource("7_anjbq"), ExtResource("8_ih7h0")])
+inventory = Array[ExtResource("4_y4st3")]([ExtResource("5_8tqqo"), ExtResource("6_idef8"), ExtResource("8_ih7h0")])
 loot_table = ExtResource("9_6s4fx")
 characters = Array[ExtResource("10_elie0")]([ExtResource("11_nq4xm"), ExtResource("12_e3ly7"), ExtResource("13_um5rx"), ExtResource("14_hmybu")])
 taste_roll_scene = ExtResource("15_4hqhr")
-card_pool = Array[ExtResource("card_script")]([ExtResource("card_dice_game"), ExtResource("card_good_meal"), ExtResource("card_mystic_storyteller"), ExtResource("card_poultice"), ExtResource("card_priestess_confession"), ExtResource("card_priestess_sermon"), ExtResource("card_sparring"), ExtResource("card_teamwork_talk"), ExtResource("card_warrior_gear_maintenance"), ExtResource("card_warrior_rowdy_story")])
+card_pool = Array[ExtResource("card_script")]([ExtResource("card_dice_game"), ExtResource("card_good_meal"), ExtResource("card_mystic_storyteller"), ExtResource("card_poultice"), ExtResource("card_priestess_confession"), ExtResource("card_priestess_sermon"), ExtResource("card_sparring"), ExtResource("card_teamwork_talk"), ExtResource("card_warrior_gear_maintenance"), ExtResource("card_warrior_rowdy_story"), ExtResource("card_hunter_hearty_meal")])
 
 [node name="ColorRect" type="ColorRect" parent="."]
 z_index = -200

@@ -12,9 +12,9 @@ const AFFINITY_LOSS := 10
 const SADIST_DAMAGE := 10
 ## voyeur : gifle de l'allié qui l'a surpris (base, + ATK - DEF).
 const VOYEUR_SLAP := 8
-## exib / degenerate : lust infligée à chaque allié (moins sa WILL).
+## exib / depraved : lust infligée à chaque allié (moins sa WILL).
 const EXIB_LUST := 15
-const DEGENERATE_LUST := 10
+const DEPRAVED_LUST := 10
 ## degrader : guilt infligée à chaque allié (moins sa WILL).
 const DEGRADER_GUILT := 15
 ## jailor : chance de réussir à étourdir l'allié.
@@ -22,8 +22,10 @@ const JAILOR_STUN_CHANCE := 0.5
 ## maso : malus de défense (très gros debuff sur l'échelle) + provocation.
 const MASO_DEF_MALUS := -20
 const MASO_TAUNT_TURNS := 1
+## captive : niveaux perdus sur l'échelle de défense (debuff « Exposed »).
+const CAPTIVE_DEF_LEVELS := 4
 
-const KINKS := ["sadist", "maso", "voyeur", "exib", "degrader", "degenerate", "jailor", "captive"]
+const KINKS := ["sadist", "maso", "voyeur", "exib", "degrader", "depraved", "jailor", "captive"]
 
 
 ## pour le héros en rut, <KINK>_REACT pour l'allié qui réagit. {name} = nom du héros en rut.
@@ -60,7 +62,7 @@ static func play(chara: Character, cm: CombatManager) -> void:
 		"voyeur": await _voyeur(chara, cm)
 		"exib": await _exib(chara, cm)
 		"degrader": await _degrader(chara, cm)
-		"degenerate": await _degenerate(chara, cm)
+		"depraved": await _depraved(chara, cm)
 		"jailor": await _jailor(chara, cm)
 		"captive": await _captive(chara, cm)
 	chara.update_ui()
@@ -193,15 +195,15 @@ static func _degrader(chara: Character, cm: CombatManager) -> void:
 	await _react(_pick(_allies(chara, cm)), chara, "DEGRADER_REACT")
 
 
-## degenerate : se masturbe (sprite gardée tant qu'il est à lust max ?) a remplacer par anim
-static func _degenerate(chara: Character, cm: CombatManager) -> void:
+## depraved : se masturbe (sprite gardée tant qu'il est à lust max ?) a remplacer par anim
+static func _depraved(chara: Character, cm: CombatManager) -> void:
 	chara.lust_pose_texture = chara.characterData.get("masturbate_texture")
 	chara.resetVisuel()
 	cm.ui.log("%s can't keep their hands to themselves..." % chara.characterData.Charaname)
 	for h in _allies(chara, cm):
-		await h.take_damage(chara, DamageEffect.Stat.HORNY, DEGENERATE_LUST, false)
+		await h.take_damage(chara, DamageEffect.Stat.HORNY, DEPRAVED_LUST, false)
 		_lose_affinity(h, chara)
-	await _react(_pick(_allies(chara, cm)), chara, "DEGENERATE_REACT")
+	await _react(_pick(_allies(chara, cm)), chara, "DEPRAVED_REACT")
 
 
 ## jailor : tente stun allié.
@@ -221,8 +223,31 @@ static func _jailor(chara: Character, cm: CombatManager) -> void:
 		await _react(victim, chara, "JAILOR_REACT_FAIL")
 
 
-## captive : le prochain coup ennemi le capture (cf. Character.take_damage).
+## captive : s'offre à l'ennemi, sa défense descend de 4 niveaux (Exposed).
 static func _captive(chara: Character, cm: CombatManager) -> void:
-	chara.captive_exposed = true
+	var b := Buff.new()
+	b.name = "Exposed"
+	b.description = "Offers themselves to the enemy."
+	b.stat = Buff.Stat.DEFENSE
+	b.amount = -1
+	b.icon = load("res://UI/debuffDeff.png")
+	# Palier exact : 4 niveaux sous l'échelle de défense actuelle. On retire
+	# l'échelle existante puis on pose la nouvelle au bon niveau (add_buff
+	# seul ne descend que d'1 à 3 niveaux selon la force du buff).
+	var before := 0
+	for i in range(chara.buffs.size() - 1, -1, -1):
+		var cur: Buff = chara.buffs[i]
+		if cur.is_ladder() and cur.ladder_key() == b.ladder_key():
+			before = cur.level
+			chara.remove_buff_at(i)
+	var target := clampi(before - CAPTIVE_DEF_LEVELS, -Buff.MAX_LEVEL, Buff.MAX_LEVEL)
+	if target != 0:
+		chara.add_buff(b, chara)
+		var last := chara.buffs.size() - 1
+		var added: Buff = chara.buffs[last]
+		added.set_level(target)
+		if last < chara.buff_icons.size() and is_instance_valid(chara.buff_icons[last]):
+			chara.buff_icons[last].updatebuff(added)
+	chara.update_stats()
 	cm.ui.log("%s offers themselves to the enemy..." % chara.characterData.Charaname)
 	await _react(_pick(_allies(chara, cm)), chara, "CAPTIVE_REACT")

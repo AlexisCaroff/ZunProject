@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="Potion" load_steps=6 format=3 uid="uid://d3x6ir2t1nyfd"]
+
+[ext_resource type="Script" uid="uid://b3n5n3cjlruiy" path="res://Items/ItemScripts/Potion.gd" id="1_potion"]
+[ext_resource type="Texture2D" uid="uid://dcgqsow7pivwo" path="res://Items/ItemIcons/Loot_phyl.png" id="2_icon"]
+[ext_resource type="Script" uid="uid://bkvdwvrmdt5aw" path="res://actions/skillEffects/Buff.gd" id="3_buff"]
+[ext_resource type="Texture2D" uid="uid://qx0s5ypu8xhq" path="res://UI/star.png" id="4_buff_icon"]
+
+[sub_resource type="Resource" id="Resource_toad"]
+script = ExtResource("3_buff")
+name = "Toad spit"
+description = "Targeted enemies have a 25% chance to get stunned."
+icon = ExtResource("4_buff_icon")
+stat = 5
+amount = 25
+duration = 999
+fights_left = 1
+tier = 0
+
+[resource]
+script = ExtResource("1_potion")
+stack_id = "potion_toad_spit"
+origin_path = ""
+max_stack = 9
+heal_stamina = 0
+heal_lust = 0
+heal_guilt = 0
+remove_corruption = false
+buffs = Array[ExtResource("3_buff")]([SubResource("Resource_toad")])
+grants_extra_turn = false
+usable_out_of_combat = true
+usable_in_combat = true
+ends_turn_in_combat = true
+confirm_text = ""
+icon = ExtResource("2_icon")
+name = "Toad spit"
+description = "Anesthetic. Targeted enemies have a chance to get stunned during the next combat."
+isCursed = false
+curse_description = ""
+number = 1
+Max_stamina_bonus = 0
+Max_lust_bonus = 0
+Max_Guilt_bonus = 0
+attack_bonus = 0
+defense_bonus = 0
+willpower_bonus = 0
+evasion_bonus = 0
+initiative_bonus = 0
+peekbonus = 0
+global_cooldown_reduction = 0
+skill_specific_cooldown = Dictionary[String, int]({})

@@ -33,6 +33,12 @@ const ANYONE := "All"
 ## Illustration (facultative) : remplace le portrait du joueur sur la carte.
 @export var illustration: Texture2D
 @export var effects: Array[CampEffect] = []
+## Carte non consommée : elle reste dans la main après avoir été jouée
+## (symbole ∞ sous les cibles).
+@export var reusable: bool = false
+## Carte propre au personnage : toujours dans la main (un exemplaire), jamais
+## gagnée en combat (GameManager.ensure_innate_cards, roll_card).
+@export var innate: bool = false
 
 
 func is_for_anyone() -> bool:

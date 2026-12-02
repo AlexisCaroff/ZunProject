@@ -29,8 +29,8 @@ metadata/_custom_type_script = "uid://h6pwe3ibr1w5"
 script = ExtResource("9_8lnek")
 name = "sticky net"
 descriptionName = "Sticky Net"
-description = "DEF debuff -2 steps and immobilized (cannot move) for 2 turns.
-Target: all enemies (one hit roll each) | Range: 3"
+description = "Apply Exposed +2 and Immobilized +2.
+Target: all enemies | Range: 3"
 icon = ExtResource("8_kecnh")
 attack_sound = ExtResource("2_u4587")
 barkSkill = ""

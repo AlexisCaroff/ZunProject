@@ -14,7 +14,7 @@ name = "Buff"
 description = "Effet temporaire sur les statistiques."
 icon = ExtResource("4_5dfsc")
 stat = 0
-amount = 5
+amount = 10
 duration = 3
 fights_left = 0
 tier = 0
@@ -29,12 +29,14 @@ metadata/_custom_type_script = "uid://gi5vwildn2qs"
 script = ExtResource("5_aykp4")
 heal_target_stat = 1
 amount = 30
+also_user = false
 metadata/_custom_type_script = "uid://cwdlfpy6jfr4w"
 
 [resource]
 script = ExtResource("2_fyxek")
 name = "Confession"
-description = ""
+description = "Reduce Lust by 30.
+Apply Might +2."
 icon = ExtResource("6_yuiic")
 cost = 2
 standarEnd = true

@@ -49,7 +49,7 @@ metadata/_custom_type_script = "uid://c3dw018knk8mk"
 script = ExtResource("2_kcvw8")
 name = "Stickynet"
 descriptionName = "Stickynet"
-description = "Stuns (the hero skips its next turn), DEF debuff -2 steps and ATK debuff -1 step.
+description = "Stunned (the hero skips its next turn), Exposed -2 steps and Weakened -1 step.
 Target: hero | Range: 3 | From: back row"
 icon = ExtResource("4_j4j7o")
 barkSkill = ""

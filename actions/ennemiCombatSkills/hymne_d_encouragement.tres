@@ -28,7 +28,7 @@ metadata/_custom_type_script = "uid://c3dw018knk8mk"
 script = ExtResource("7_yd43b")
 name = "hymne d’encouragement"
 descriptionName = "hymne d’encouragement"
-description = "All allies: cooldowns -2 and ATK buff +3 steps.
+description = "All allies: cooldowns -2 and Might +3 steps.
 Target: all allies, itself included
 Never misses | Cost 5"
 icon = ExtResource("6_8vcuv")

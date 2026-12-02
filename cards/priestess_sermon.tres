@@ -1,23 +1,43 @@
-[gd_resource type="Resource" script_class="AffinityCard" load_steps=6 format=3 uid="uid://c7fgxafk8lev2"]
+[gd_resource type="Resource" script_class="AffinityCard" load_steps=11 format=3 uid="uid://c7fgxafk8lev2"]
 
-[ext_resource type="Script" uid="uid://bycqaidmvoiqq" path="res://actions/skillEffects/campSkilleffect/CampAffinityEffect.gd" id="1_Scr"]
-[ext_resource type="Script" uid="uid://csjs6vf5actyx" path="res://scripts/cards/affinity_card.gd" id="2_Scr"]
-[ext_resource type="Script" uid="uid://brw6jmbngkbbu" path="res://scripts/camp/CampEffect.gd" id="3_Scr"]
-[ext_resource type="Texture2D" uid="uid://dlrp4rbvk565w" path="res://actions/actiontexture/UI icons/ICON_priestess_hymn.png" id="4_Tex"]
+[ext_resource type="Script" uid="uid://csjs6vf5actyx" path="res://scripts/cards/affinity_card.gd" id="1_card"]
+[ext_resource type="Script" uid="uid://brw6jmbngkbbu" path="res://scripts/camp/CampEffect.gd" id="2_base"]
+[ext_resource type="Script" uid="uid://bycqaidmvoiqq" path="res://actions/skillEffects/campSkilleffect/CampAffinityEffect.gd" id="3_aff"]
+[ext_resource type="Script" uid="uid://n3iekeok4u4q" path="res://actions/skillEffects/campSkilleffect/CampFaithStatEffect.gd" id="4_faith"]
+[ext_resource type="Script" uid="uid://cwdlfpy6jfr4w" path="res://actions/skillEffects/campSkilleffect/CampHealEffet.gd" id="5_heal"]
+[ext_resource type="Texture2D" uid="uid://dlrp4rbvk565w" path="res://actions/actiontexture/UI icons/ICON_priestess_hymn.png" id="6__icon"]
+[ext_resource type="Texture2D" uid="uid://bv418iodgun44" path="res://cards/card pieces/card_illu_sermon.png" id="99_illu"]
 
 [sub_resource type="Resource" id="Res_1"]
-script = ExtResource("1_Scr")
+script = ExtResource("3_aff")
 amount = 10
 zealot_mult = 1.0
-neutral_mult = 0.5
+neutral_mult = 0.0
 barbarian_mult = 0.0
+between = 0
+
+[sub_resource type="Resource" id="Res_2"]
+script = ExtResource("4_faith")
+stat = 2
+amount = 5
+faith = 1
+skip_user = true
+
+[sub_resource type="Resource" id="Res_3"]
+script = ExtResource("5_heal")
+heal_target_stat = 1
+amount = 10
+also_user = false
 
 [resource]
-script = ExtResource("2_Scr")
+script = ExtResource("1_card")
 title = "Sermon"
-description = "Affinity +10 with zealots, +5 with the others. Barbarians do not care."
+description = "Zealots gain +10 Affinity with the priestess and gain 5 Guilt. Barbarians do not care. The party loses 10 lust."
 cost = 1
 user_name = "Priestess"
 target = 3
-icon = ExtResource("4_Tex")
-effects = Array[ExtResource("3_Scr")]([SubResource("Res_1")])
+icon = ExtResource("6__icon")
+illustration = ExtResource("99_illu")
+effects = Array[ExtResource("2_base")]([SubResource("Res_1"), SubResource("Res_2"), SubResource("Res_3")])
+reusable = true
+innate = true

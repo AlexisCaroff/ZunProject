@@ -22,8 +22,6 @@ var taunt_duration : int          = 0
 ## Pose imposée par un kink à lust max (cf. LustBreak), tant que la lust
 ## reste au max.
 var lust_pose_texture : Texture2D = null
-## captive à lust max : le prochain coup ennemi le capture (étourdi).
-var captive_exposed : bool = false
 var buffs          : Array[Buff]  = []
 var _current_slot  : PositionSlot = null
 var CharaScale     : Vector2      = Vector2(1.0, 1.0)
@@ -212,7 +210,11 @@ func add_buff(buff: Buff, source: Character = null):
 				update_stats()
 				print("buff %s → niveau %d sur %s" % [key, lvl, characterData.Charaname])
 				return
-		new_buff.set_level(Buff.next_level(0, dir, new_buff.strength()))
+		# Buff déjà monté hors combat (camp) : il arrive à son niveau.
+		if new_buff.level != 0 and signi(new_buff.level) == dir:
+			new_buff.set_level(new_buff.level)
+		else:
+			new_buff.set_level(Buff.next_level(0, dir, new_buff.strength()))
 		new_buff.fresh = self_cast
 	else:
 		# État binaire : le dernier appliqué remplace le précédent.
@@ -590,12 +592,6 @@ func take_damage(source: Character, stat: int, amount: int, typeMagic: bool, ski
 				damage = amount
 			for eq in characterData.equipped_items:
 				eq.on_receive_attack(self, source, damage)
-			# captive à lust max : le premier coup ennemi le capture.
-			if captive_exposed and source != null and source != self 					and source.characterData.is_player_controlled != characterData.is_player_controlled:
-				captive_exposed = false
-				characterData.stun = true
-				if combat_manager != null:
-					combat_manager.ui.log("%s is captured!" % characterData.Charaname)
 			if characterData.current_stamina > 0:
 				characterData.current_stamina = clamp(characterData.current_stamina - damage, 0, characterData.max_stamina)
 				if characterData.current_stamina == 0 and characterData.isOneshot:
@@ -629,7 +625,7 @@ func take_damage(source: Character, stat: int, amount: int, typeMagic: bool, ski
 					characterData.attack -= exibBonusAtt
 					exibBonusAtt          = floor(characterData.current_stress / 10)
 					characterData.attack += exibBonusAtt
-				if tag == "degenerate":
+				if tag == "depraved":
 					var usedSkills: Array[Skill] = []
 					for skill in skills:
 						if skill.current_cooldown > 0:

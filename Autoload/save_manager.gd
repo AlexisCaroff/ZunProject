@@ -285,6 +285,7 @@ func capture_state(gm) -> Dictionary:
 		"money": gm.money,
 		"prisoners": gm.prisoners,
 		"tutorials": gm.tutorials.duplicate(),
+		"identified_items": gm.identified_items.duplicate(),
 	}
 
 
@@ -404,6 +405,8 @@ func _capture_buff(b: Buff) -> Dictionary:
 		"amount": b.amount,
 		"duration": b.duration,
 		"fights_left": b.fights_left,
+		"level": b.level,
+		"tier": b.tier,
 	}
 
 
@@ -417,6 +420,8 @@ func _restore_buff(entry) -> Buff:
 	b.amount      = _as_int(entry.get("amount", 0))
 	b.duration    = _as_int(entry.get("duration", 1))
 	b.fights_left = _as_int(entry.get("fights_left", 0))
+	b.level       = _as_int(entry.get("level", 0))
+	b.tier        = _as_int(entry.get("tier", Buff.Tier.AUTO))
 	b.icon        = Utils.load_texture(str(entry.get("icon", "")))
 	return b
 
@@ -515,7 +520,7 @@ func apply_state(data: Dictionary, gm) -> bool:
 			if c != null:
 				cards.append(c)
 	gm.affinity_cards = cards
-	gm.emit_signal("cards_changed")
+	gm.ensure_innate_cards()
 
 	# ── GameManager ─────────────────────────────────────────────────
 	# Une sauvegarde antérieure à ces compteurs repart de zéro.
@@ -529,6 +534,10 @@ func apply_state(data: Dictionary, gm) -> bool:
 			gm.inventory.remove_at(i)
 	var tutos = data.get("tutorials", {})
 	gm.tutorials = tutos.duplicate() if typeof(tutos) == TYPE_DICTIONARY else {}
+	var known: Array[String] = []
+	for k in data.get("identified_items", []):
+		known.append(str(k))
+	gm.identified_items = known
 	gm.prisoners = _as_int(data.get("prisoners", 0))
 	gm.emit_signal("resources_changed", gm.money, gm.prisoners)
 

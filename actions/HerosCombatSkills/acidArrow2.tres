@@ -18,8 +18,8 @@ metadata/_custom_type_script = "uid://bjsbovfjff2wo"
 [resource]
 script = ExtResource("6_3undn")
 name = "Acid Arrow"
-descriptionName = "Acid Arrow"
-description = "Deals 20 + ATK - DEF magic damage.
+descriptionName = "Slime shot"
+description = "Deal 20 magic dmg.
 Target: enemy | Range: 3"
 icon = ExtResource("5_w7e57")
 attack_sound = ExtResource("2_neujj")

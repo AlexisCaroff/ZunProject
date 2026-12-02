@@ -1,234 +1,202 @@
-[gd_scene load_steps=16 format=3 uid="uid://df75ie3hkchko"]
+[gd_scene load_steps=15 format=3 uid="uid://df75ie3hkchko"]
 
 [ext_resource type="Script" uid="uid://cyd4bvc5drkv3" path="res://UI/cards/card_view.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://b1yugc6u18rln" path="res://UI/cards/img/silouetteNeutre.png" id="2_neutral"]
-[ext_resource type="Texture2D" uid="uid://c1gsy346im1od" path="res://UI/cards/img/silouetteother.png" id="3_other"]
-[ext_resource type="Texture2D" uid="uid://bvbprwx5fxa5n" path="res://UI/cards/img/silouetteSelfe.png" id="4_self"]
-[ext_resource type="Resource" uid="uid://uf5x5dpfh5ln" path="res://characters/data/CharaHunter2.tres" id="5_hunter"]
-[ext_resource type="Script" uid="uid://bx35gsfx53hqh" path="res://scripts/Characters/CharacterData.gd" id="5_ttve8"]
-[ext_resource type="Resource" uid="uid://cw65x7yfthrul" path="res://characters/data/CharaPriest.tres" id="6_priest"]
-[ext_resource type="Resource" uid="uid://b42qgncyvuw0n" path="res://characters/data/CharaWarrior2.tres" id="7_warrior"]
-[ext_resource type="Resource" uid="uid://c1xql2qyr4th5" path="res://actions/actiontexture/Mystic.tres" id="8_mystic"]
-[ext_resource type="FontFile" uid="uid://dnslgqwusbs67" path="res://UI/Euphorigenic.otf" id="9_title"]
-[ext_resource type="FontFile" uid="uid://dy4n8qboodyud" path="res://font/MarcellusSC-Regular.ttf" id="10_body"]
+[ext_resource type="FontFile" uid="uid://dnslgqwusbs67" path="res://UI/Euphorigenic.otf" id="2_title"]
+[ext_resource type="Texture2D" uid="uid://ywscij30o4o1" path="res://cards/card pieces/card_energy.png" id="12_yq0ky"]
+[ext_resource type="Texture2D" uid="uid://ct8xvxlqquhbe" path="res://cards/card pieces/card_base.png" id="t_base"]
+[ext_resource type="Texture2D" uid="uid://ycdmuwx4gg2c" path="res://cards/card pieces/card_illu_dice.png" id="t_illu_dice"]
+[ext_resource type="Texture2D" uid="uid://e0gg2o77g2ou" path="res://cards/card pieces/card_portrait_hunter.png" id="t_portrait_hunter"]
+[ext_resource type="Texture2D" uid="uid://cdwu6028vfcny" path="res://cards/card pieces/card_portrait_mystic.png" id="t_portrait_mystic"]
+[ext_resource type="Texture2D" uid="uid://d0aub1ayvapth" path="res://cards/card pieces/card_portrait_none.png" id="t_portrait_none"]
+[ext_resource type="Texture2D" uid="uid://c7ry1gyhnbsgy" path="res://cards/card pieces/card_portrait_priestess.png" id="t_portrait_priestess"]
+[ext_resource type="Texture2D" uid="uid://nx3dhras6rxp" path="res://cards/card pieces/card_portrait_warrior.png" id="t_portrait_warrior"]
+[ext_resource type="Texture2D" uid="uid://dcvambwf28dqg" path="res://cards/card pieces/card_target_black.png" id="t_target_black"]
+[ext_resource type="Texture2D" uid="uid://xxrile85ukon" path="res://cards/card pieces/card_target_infinite.png" id="t_target_infinite"]
+[ext_resource type="Texture2D" uid="uid://cnm2piibvb5f" path="res://cards/card pieces/card_target_white.png" id="t_target_white"]
 
-[sub_resource type="StyleBoxFlat" id="Style_frame"]
-bg_color = Color(0.11, 0.075, 0.07, 1)
+[sub_resource type="StyleBoxFlat" id="Style_select"]
+draw_center = false
 border_width_left = 4
 border_width_top = 4
 border_width_right = 4
 border_width_bottom = 4
-border_color = Color(0.721569, 0.647059, 0.45098, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-
-[sub_resource type="StyleBoxFlat" id="Style_cost"]
-bg_color = Color(0.45, 0.16, 0.13, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
 border_color = Color(1, 0.88, 0.55, 1)
-corner_radius_top_left = 24
-corner_radius_top_right = 24
-corner_radius_bottom_right = 24
-corner_radius_bottom_left = 24
-
-[sub_resource type="StyleBoxFlat" id="Style_art"]
-bg_color = Color(0.2, 0.14, 0.12, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.505, 0.453, 0.316, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
-[sub_resource type="StyleBoxFlat" id="Style_desc"]
-bg_color = Color(0.16, 0.11, 0.1, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.505, 0.453, 0.316, 1)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
 [node name="CardView" type="Control"]
-custom_minimum_size = Vector2(240, 340)
+custom_minimum_size = Vector2(240, 334)
 layout_mode = 3
 anchors_preset = 0
 offset_right = 240.0
-offset_bottom = 340.0
+offset_bottom = 334.0
 script = ExtResource("1_script")
-silhouette_neutral = ExtResource("2_neutral")
-silhouette_other = ExtResource("3_other")
-silhouette_self = ExtResource("4_self")
-portrait_sources = Array[ExtResource("5_ttve8")]([ExtResource("5_hunter"), ExtResource("6_priest"), ExtResource("7_warrior"), ExtResource("8_mystic")])
+portraits = Dictionary[String, Texture2D]({
+"All": ExtResource("t_portrait_none"),
+"Hunter": ExtResource("t_portrait_hunter"),
+"Mystic": ExtResource("t_portrait_mystic"),
+"Priestess": ExtResource("t_portrait_priestess"),
+"Warrior": ExtResource("t_portrait_warrior")
+})
+target_self = ExtResource("t_target_white")
+target_other = ExtResource("t_target_black")
+target_any = ExtResource("t_target_black")
+reusable_icon = ExtResource("t_target_infinite")
 
-[node name="Frame" type="Panel" parent="."]
-layout_mode = 0
-offset_right = 240.0
-offset_bottom = 340.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("Style_frame")
-
-[node name="TopBand" type="Control" parent="."]
+[node name="Canvas" type="Control" parent="."]
 anchors_preset = 0
-offset_right = 240.0
-offset_bottom = 72.0
+offset_left = -54.435
+offset_top = -12.87
+offset_right = 1993.56
+offset_bottom = 2035.13
+scale = Vector2(0.173913, 0.173913)
 mouse_filter = 2
 
-[node name="PortraitClip" type="Control" parent="TopBand"]
-clip_contents = true
-anchors_preset = 0
-offset_left = 8.0
-offset_top = 4.0
-offset_right = 76.0
-offset_bottom = 70.0
-mouse_filter = 2
-
-[node name="UserPortrait" type="TextureRect" parent="TopBand/PortraitClip"]
+[node name="Illustration" type="TextureRect" parent="Canvas"]
 layout_mode = 0
-offset_right = 68.0
-offset_bottom = 66.0
+offset_right = 2048.0
+offset_bottom = 2048.0
 mouse_filter = 2
-texture = ExtResource("2_neutral")
+texture = ExtResource("t_illu_dice")
 expand_mode = 1
-stretch_mode = 6
 
-[node name="Targets" type="HBoxContainer" parent="TopBand"]
+[node name="IconArt" type="TextureRect" parent="Canvas"]
 layout_mode = 0
-offset_left = 78.0
-offset_top = 14.0
-offset_right = 180.0
-offset_bottom = 60.0
+offset_left = 380.0
+offset_top = 510.0
+offset_right = 1625.0
+offset_bottom = 1080.0
 mouse_filter = 2
-theme_override_constants/separation = -16
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Base" type="TextureRect" parent="Canvas"]
+layout_mode = 0
+offset_right = 2048.0
+offset_bottom = 2048.0
+mouse_filter = 2
+texture = ExtResource("t_base")
+expand_mode = 1
+
+[node name="Base" type="TextureRect" parent="Canvas/Base"]
+layout_mode = 0
+offset_left = 1204.25
+offset_top = 97.0025
+offset_right = 1665.25
+offset_bottom = 505.003
+mouse_filter = 2
+texture = ExtResource("12_yq0ky")
+expand_mode = 1
+
+[node name="Portrait" type="TextureRect" parent="Canvas"]
+layout_mode = 0
+offset_right = 2048.0
+offset_bottom = 2048.0
+mouse_filter = 2
+texture = ExtResource("t_portrait_none")
+expand_mode = 1
+
+[node name="Targets" type="HBoxContainer" parent="Canvas"]
+layout_mode = 0
+offset_left = 807.501
+offset_top = 150.0
+offset_right = 1207.5
+offset_bottom = 370.0
+mouse_filter = 2
+theme_override_constants/separation = -80
 alignment = 1
 
-[node name="T1" type="TextureRect" parent="TopBand/Targets"]
-custom_minimum_size = Vector2(34, 46)
+[node name="T1" type="TextureRect" parent="Canvas/Targets"]
+custom_minimum_size = Vector2(160, 200)
 layout_mode = 2
 mouse_filter = 2
-texture = ExtResource("3_other")
+texture = ExtResource("t_target_black")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="T2" type="TextureRect" parent="TopBand/Targets"]
-custom_minimum_size = Vector2(34, 46)
+[node name="T2" type="TextureRect" parent="Canvas/Targets"]
+custom_minimum_size = Vector2(160, 200)
 layout_mode = 2
 mouse_filter = 2
-texture = ExtResource("3_other")
+texture = ExtResource("t_target_black")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="T3" type="TextureRect" parent="TopBand/Targets"]
-custom_minimum_size = Vector2(34, 46)
+[node name="T3" type="TextureRect" parent="Canvas/Targets"]
+custom_minimum_size = Vector2(160, 200)
 layout_mode = 2
 mouse_filter = 2
-texture = ExtResource("3_other")
+texture = ExtResource("t_target_black")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="T4" type="TextureRect" parent="TopBand/Targets"]
-custom_minimum_size = Vector2(34, 46)
+[node name="T4" type="TextureRect" parent="Canvas/Targets"]
+custom_minimum_size = Vector2(160, 200)
 layout_mode = 2
 mouse_filter = 2
-texture = ExtResource("4_self")
+texture = ExtResource("t_target_white")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="CostBadge" type="Panel" parent="TopBand"]
+[node name="Reusable" type="TextureRect" parent="Canvas"]
 layout_mode = 0
-offset_left = 184.0
-offset_top = 11.0
-offset_right = 232.0
-offset_bottom = 59.0
+offset_left = 888.001
+offset_top = 375.0
+offset_right = 1078.0
+offset_bottom = 464.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("Style_cost")
+texture = ExtResource("t_target_infinite")
+expand_mode = 1
+stretch_mode = 5
 
-[node name="CostLabel" type="Label" parent="TopBand/CostBadge"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("9_title")
-theme_override_font_sizes/font_size = 28
+[node name="Cost" type="Label" parent="Canvas"]
+layout_mode = 0
+offset_left = 1331.0
+offset_top = 180.0
+offset_right = 1531.0
+offset_bottom = 420.0
+theme_override_colors/font_color = Color(1, 0.96, 0.88, 1)
+theme_override_colors/font_outline_color = Color(0.45, 0.2, 0.05, 1)
+theme_override_constants/outline_size = 24
+theme_override_fonts/font = ExtResource("2_title")
+theme_override_font_sizes/font_size = 170
 text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="BandLine" type="ColorRect" parent="TopBand"]
+[node name="Title" type="Label" parent="Canvas"]
 layout_mode = 0
-offset_left = 4.0
-offset_top = 70.0
-offset_right = 236.0
-offset_bottom = 73.0
-mouse_filter = 2
-color = Color(0.721569, 0.647059, 0.45098, 1)
-
-[node name="Title" type="Label" parent="."]
-layout_mode = 0
-offset_left = 10.0
-offset_top = 192.0
-offset_right = 230.0
-offset_bottom = 228.0
-theme_override_colors/font_color = Color(1, 0.88, 0.55, 1)
-theme_override_fonts/font = ExtResource("9_title")
-theme_override_font_sizes/font_size = 24
+offset_left = 500.0
+offset_top = 1045.0
+offset_right = 1500.0
+offset_bottom = 1235.0
+theme_override_colors/font_color = Color(0.227, 0.165, 0.133, 1)
+theme_override_fonts/font = ExtResource("2_title")
+theme_override_font_sizes/font_size = 110
 text = "Card title"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ArtBox" type="Panel" parent="."]
-clip_contents = true
+[node name="Desc" type="RichTextLabel" parent="Canvas"]
 layout_mode = 0
-offset_left = 5.0
-offset_top = 74.0
-offset_right = 235.0
-offset_bottom = 192.0
+offset_left = 400.0
+offset_top = 1333.0
+offset_right = 1600.0
+offset_bottom = 1914.0
 mouse_filter = 2
-theme_override_styles/panel = SubResource("Style_art")
-
-[node name="Art" type="TextureRect" parent="ArtBox"]
-layout_mode = 0
-offset_left = 3.0
-offset_top = 3.0
-offset_right = 209.0
-offset_bottom = 109.0
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="DescBox" type="Panel" parent="."]
-layout_mode = 0
-offset_left = 14.0
-offset_top = 232.0
-offset_right = 226.0
-offset_bottom = 330.0
-mouse_filter = 2
-theme_override_styles/panel = SubResource("Style_desc")
-
-[node name="Desc" type="RichTextLabel" parent="DescBox"]
-layout_mode = 0
-offset_left = 8.0
-offset_top = 6.0
-offset_right = 204.0
-offset_bottom = 92.0
-mouse_filter = 2
-theme_override_colors/default_color = Color(0.95, 0.93, 0.88, 1)
-theme_override_fonts/normal_font = ExtResource("10_body")
-theme_override_font_sizes/normal_font_size = 15
+theme_override_colors/default_color = Color(0.227, 0.165, 0.133, 1)
+theme_override_fonts/normal_font = ExtResource("2_title")
+theme_override_font_sizes/normal_font_size = 90
 bbcode_enabled = true
 text = "[center]Effect description.[/center]"
 scroll_active = false
+
+[node name="SelectFrame" type="Panel" parent="."]
+visible = false
+layout_mode = 0
+offset_right = 240.0
+offset_bottom = 334.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Style_select")

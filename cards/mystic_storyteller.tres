@@ -1,29 +1,41 @@
-[gd_resource type="Resource" script_class="AffinityCard" load_steps=8 format=3 uid="uid://cbdsu4xfjiihq"]
+[gd_resource type="Resource" script_class="AffinityCard" load_steps=10 format=3 uid="uid://cbdsu4xfjiihq"]
 
-[ext_resource type="Script" uid="uid://bycqaidmvoiqq" path="res://actions/skillEffects/campSkilleffect/CampAffinityEffect.gd" id="1_Scr"]
-[ext_resource type="Script" uid="uid://cwdlfpy6jfr4w" path="res://actions/skillEffects/campSkilleffect/CampHealEffet.gd" id="2_Scr"]
-[ext_resource type="Script" uid="uid://csjs6vf5actyx" path="res://scripts/cards/affinity_card.gd" id="3_Scr"]
-[ext_resource type="Script" uid="uid://brw6jmbngkbbu" path="res://scripts/camp/CampEffect.gd" id="4_Scr"]
-[ext_resource type="Texture2D" uid="uid://0cssc1ba8qo0" path="res://actions/actiontexture/UI icons/ICON_camp_chat.png" id="5_Tex"]
+[ext_resource type="Script" uid="uid://csjs6vf5actyx" path="res://scripts/cards/affinity_card.gd" id="1_card"]
+[ext_resource type="Script" uid="uid://brw6jmbngkbbu" path="res://scripts/camp/CampEffect.gd" id="2_base"]
+[ext_resource type="Script" uid="uid://bycqaidmvoiqq" path="res://actions/skillEffects/campSkilleffect/CampAffinityEffect.gd" id="3_aff"]
+[ext_resource type="Script" uid="uid://cwdlfpy6jfr4w" path="res://actions/skillEffects/campSkilleffect/CampHealEffet.gd" id="4_heal"]
+[ext_resource type="Texture2D" uid="uid://0cssc1ba8qo0" path="res://actions/actiontexture/UI icons/ICON_camp_chat.png" id="5__icon"]
+[ext_resource type="Texture2D" uid="uid://c8boby446f5w4" path="res://cards/card pieces/card_illu_tales.png" id="99_illu"]
 
 [sub_resource type="Resource" id="Res_1"]
-script = ExtResource("1_Scr")
+script = ExtResource("3_aff")
 amount = 5
 zealot_mult = 1.0
 neutral_mult = 1.0
 barbarian_mult = 1.0
+between = 0
 
 [sub_resource type="Resource" id="Res_2"]
-script = ExtResource("2_Scr")
+script = ExtResource("4_heal")
 heal_target_stat = 2
 amount = 4
+also_user = false
+
+[sub_resource type="Resource" id="Res_3"]
+script = ExtResource("4_heal")
+heal_target_stat = 1
+amount = 5
+also_user = false
 
 [resource]
-script = ExtResource("3_Scr")
-title = "Storyteller"
-description = "Affinity +5 with everyone. The team loses 4 guilt."
+script = ExtResource("1_card")
+title = "Tales of old"
+description = "The mystic gains +5 Affinity with the party. The party loses 4 guilt and 5 lust."
 cost = 1
 user_name = "Mystic"
 target = 3
-icon = ExtResource("5_Tex")
-effects = Array[ExtResource("4_Scr")]([SubResource("Res_1"), SubResource("Res_2")])
+icon = ExtResource("5__icon")
+illustration = ExtResource("99_illu")
+effects = Array[ExtResource("2_base")]([SubResource("Res_1"), SubResource("Res_2"), SubResource("Res_3")])
+reusable = true
+innate = true

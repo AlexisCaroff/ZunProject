@@ -73,7 +73,7 @@ metadata/_custom_type_script = "uid://c3dw018knk8mk"
 script = ExtResource("20_nhnm1")
 name = "Stickynet"
 descriptionName = "Stickynet"
-description = "Stuns (the hero skips its next turn), DEF debuff -2 steps and ATK debuff -1 step.
+description = "Stunned (the hero skips its next turn), Exposed -2 steps and Weakened -1 step.
 Target: hero | Range: 3 | From: back row"
 icon = ExtResource("19_alt42")
 barkSkill = ""
@@ -169,7 +169,7 @@ metadata/_custom_type_script = "uid://bjsbovfjff2wo"
 script = ExtResource("20_nhnm1")
 name = "Poison"
 descriptionName = "Horny Poison"
-description = "+10 Lust (minus target WILL), then Lust poison: +12 Lust at the start of each of its turns, for 3 turns.
+description = "+10 Lust (minus target WILL), then Corruption: +12 Lust at the start of each of its turns, for 3 turns.
 Target: hero | Range: 3"
 icon = ExtResource("30_0sbx8")
 barkSkill = ""

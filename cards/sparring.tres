@@ -1,34 +1,47 @@
-[gd_resource type="Resource" script_class="AffinityCard" load_steps=9 format=3 uid="uid://dlnr4oas5olgs"]
+[gd_resource type="Resource" script_class="AffinityCard" load_steps=12 format=3 uid="uid://dlnr4oas5olgs"]
 
-[ext_resource type="Texture2D" uid="uid://dbuugeey6c5y4" path="res://UI/buffAtt.png" id="1_Tex"]
-[ext_resource type="Script" uid="uid://bsjqxhem5qtdg" path="res://actions/skillEffects/campSkilleffect/CampFightBuffEffect.gd" id="2_Scr"]
-[ext_resource type="Texture2D" uid="uid://blaxr6boo4hkf" path="res://UI/buffDeff.png" id="3_Tex"]
-[ext_resource type="Script" uid="uid://csjs6vf5actyx" path="res://scripts/cards/affinity_card.gd" id="4_Scr"]
-[ext_resource type="Script" uid="uid://brw6jmbngkbbu" path="res://scripts/camp/CampEffect.gd" id="5_Scr"]
-[ext_resource type="Texture2D" uid="uid://d24gv8aeirsdm" path="res://actions/actiontexture/UI icons/ICON_warrior_slash.png" id="6_Tex"]
+[ext_resource type="Script" uid="uid://csjs6vf5actyx" path="res://scripts/cards/affinity_card.gd" id="1_card"]
+[ext_resource type="Script" uid="uid://brw6jmbngkbbu" path="res://scripts/camp/CampEffect.gd" id="2_base"]
+[ext_resource type="Script" uid="uid://bsjqxhem5qtdg" path="res://actions/skillEffects/campSkilleffect/CampFightBuffEffect.gd" id="3_fight"]
+[ext_resource type="Texture2D" uid="uid://dbuugeey6c5y4" path="res://UI/buffAtt.png" id="4_atk"]
+[ext_resource type="Texture2D" uid="uid://blaxr6boo4hkf" path="res://UI/buffDeff.png" id="5_def"]
+[ext_resource type="Texture2D" uid="uid://d24gv8aeirsdm" path="res://actions/actiontexture/UI icons/ICON_warrior_slash.png" id="6__icon"]
+[ext_resource type="Script" uid="uid://bycqaidmvoiqq" path="res://actions/skillEffects/campSkilleffect/CampAffinityEffect.gd" id="9_aff"]
+[ext_resource type="Texture2D" uid="uid://d280c4r2jmqu" path="res://cards/card pieces/card_illu_sparring.png" id="99_illu"]
 
 [sub_resource type="Resource" id="Res_1"]
-script = ExtResource("2_Scr")
+script = ExtResource("3_fight")
 stat = 0
 amount = 3
 fights = 2
 weakest_only = true
-icon = ExtResource("1_Tex")
+icon = ExtResource("4_atk")
 
 [sub_resource type="Resource" id="Res_2"]
-script = ExtResource("2_Scr")
+script = ExtResource("3_fight")
 stat = 1
 amount = 3
 fights = 2
 weakest_only = true
-icon = ExtResource("3_Tex")
+icon = ExtResource("5_def")
+
+[sub_resource type="Resource" id="Res_aff"]
+script = ExtResource("9_aff")
+amount = 10
+zealot_mult = 1.0
+neutral_mult = 1.0
+barbarian_mult = 1.0
+between = 2
 
 [resource]
-script = ExtResource("4_Scr")
+script = ExtResource("1_card")
 title = "Sparring"
-description = "The weakest in attack and the weakest in defense each gain +3 in that stat for the next 2 fights."
+description = "The weakest in ATK and the weakest in DEF each gain +3 in that stat for the next 2 fights. +10 Affinity for both."
 cost = 1
 user_name = "All"
 target = 3
-icon = ExtResource("6_Tex")
-effects = Array[ExtResource("5_Scr")]([SubResource("Res_1"), SubResource("Res_2")])
+icon = ExtResource("6__icon")
+illustration = ExtResource("99_illu")
+effects = Array[ExtResource("2_base")]([SubResource("Res_1"), SubResource("Res_2"), SubResource("Res_aff")])
+reusable = false
+innate = false

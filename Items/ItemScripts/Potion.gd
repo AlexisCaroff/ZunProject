@@ -39,6 +39,8 @@ class_name Potion
 @export var heal_lust: int = 0
 ## Fait BAISSER la culpabilité (current_stress).
 @export var heal_guilt: int = 0
+## Retire la Corruption (poison de lust, buff interne "poisonHorny").
+@export var remove_corruption: bool = false
 
 @export_group("Effets de combat")
 ## Buffs posés sur la cible. Hors combat ils attendent le prochain combat.
@@ -110,6 +112,8 @@ func apply_to_data(cd: CharacterData) -> void:
 		cd.current_horniness = max(0, cd.current_horniness - heal_lust)
 	if heal_guilt > 0:
 		cd.current_stress = max(0, cd.current_stress - heal_guilt)
+	if remove_corruption:
+		_strip_corruption(cd.buffs)
 
 	for b in buffs:
 		if b != null:
@@ -135,6 +139,11 @@ func apply_to_character(c: Character) -> void:
 		cd.current_horniness = max(0, cd.current_horniness - heal_lust)
 	if heal_guilt > 0:
 		cd.current_stress = max(0, cd.current_stress - heal_guilt)
+	if remove_corruption:
+		for i in range(c.buffs.size() - 1, -1, -1):
+			if c.buffs[i] != null and c.buffs[i].name == CORRUPTION:
+				c.remove_buff_at(i)
+		_strip_corruption(cd.buffs)
 
 	for b in buffs:
 		if b != null:
@@ -148,6 +157,15 @@ func apply_to_character(c: Character) -> void:
 	print("🧪 %s bue en combat par %s" % [name, cd.Charaname])
 
 
+const CORRUPTION := "poisonHorny"
+
+
+static func _strip_corruption(list: Array[Buff]) -> void:
+	for i in range(list.size() - 1, -1, -1):
+		if list[i] != null and list[i].name == CORRUPTION:
+			list.remove_at(i)
+
+
 # ── Affichage ───────────────────────────────────────────────────────
 
 ## Résumé bbcode des effets, réutilisé par le popup et le tooltip.
@@ -159,17 +177,24 @@ func effects_bbcode() -> String:
 		lines.append("[color=FF66AA]-%d Lust[/color]" % heal_lust)
 	if heal_guilt > 0:
 		lines.append("[color=AAAAAA]-%d Guilt[/color]" % heal_guilt)
+	if remove_corruption:
+		lines.append("[color=FF66AA]Removes Corruption[/color]")
 	if grants_extra_turn:
-		lines.append("[color=FFFF66]One extra turn[/color]")
+		lines.append("[color=FFFF66]%s: +1 turn[/color]" % Buff.OPPORTUNITY)
 	for b in buffs:
 		if b == null:
 			continue
-		if b.amount != 0:
-			lines.append("[color=CC99FF]%s %+d (%d turns)[/color]" % [
-				Buff.Stat.keys()[b.stat], b.amount, b.duration])
+		var when := "next combat" if b.fights_left == 1 \
+				else ("next %d combats" % b.fights_left if b.fights_left > 1 \
+				else "%d turns" % b.duration)
+		if b.stat == Buff.Stat.OTHER:
+			# Effet spécial (Toad spit…) : sa description dit ce qu'il fait.
+			lines.append("[color=CC99FF]%s (%s)[/color]" % [b.description, when])
+		elif b.amount != 0:
+			lines.append("[color=CC99FF]%s %+d (%s)[/color]" % [
+				b.display_name(), b.amount, when])
 		else:
-			lines.append("[color=CC99FF]%s (%d turns)[/color]" % [
-				Buff.Stat.keys()[b.stat], b.duration])
+			lines.append("[color=CC99FF]%s (%s)[/color]" % [b.display_name(), when])
 	return "\n".join(lines)
 
 

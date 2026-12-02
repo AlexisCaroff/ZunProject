@@ -24,7 +24,7 @@ metadata/_custom_type_script = "uid://tjywmaoy4ejj"
 script = ExtResource("1_skill")
 name = "bollas"
 descriptionName = "bollas"
-description = "Deals 5 + ATK - DEF physical damage and stuns: the target skips its next turn.
+description = "Deals 5 + ATK - DEF physical damage and Stunned: the target skips its next turn.
 Target: back-row enemy | Range: 3"
 icon = ExtResource("4_icon")
 attack_sound = ExtResource("6_sound")

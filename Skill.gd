@@ -155,6 +155,8 @@ func use(target: PositionSlot = null, secondtarget: bool = false) -> PositionSlo
 				owner._missed_targets.append(target.occupant)
 				return target
 
+		_try_toad_spit(target.occupant)
+
 		if secondtarget:
 			target = await _apply_second_effect(target)
 		else:
@@ -207,6 +209,23 @@ func _redirect_to_protector(target: PositionSlot) -> PositionSlot:
 	print("🧱 ", guard.characterData.Charaname, " intercepte le coup destiné à ",
 			victim.characterData.Charaname)
 	return guard._current_slot
+
+
+## Nom du buff posé par la potion « Toad spit » : chaque ennemi touché par
+## le porteur a `amount` % de chances d'être étourdi.
+const TOAD_SPIT := "Toad spit"
+
+func _try_toad_spit(victim: Character) -> void:
+	if victim == null or owner == null or victim == owner:
+		return
+	if victim.characterData.is_player_controlled == owner.characterData.is_player_controlled:
+		return
+	for b in owner.buffs:
+		if b != null and b.name == TOAD_SPIT and randi() % 100 < b.amount:
+			victim.characterData.stun = true
+			if combatManager != null and combatManager.ui != null:
+				combatManager.ui.log("%s is numbed by the toad spit!" % victim.characterData.Charaname)
+			return
 
 
 func pay_cost():

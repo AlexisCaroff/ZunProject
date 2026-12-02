@@ -1,9 +1,15 @@
 extends SkillEffect
 class_name PainAndAbsolution
 
+## Fouet de la prêtresse. Sur un allié : soigne (lust par défaut) et lui
+## inflige `ally_damage` points de stamina, tels quels. Sur un ennemi :
+## DMGamount + ATK - DEF.
+
 @export var MagicDMG: bool = false
 @export var DMGamount: int = 20
 @export var healamount: int = 20
+## Dégâts fixes (stamina) infligés à l'allié fouetté, sans ATK ni DEF.
+@export var ally_damage: int = 0
 enum Stat {
 	STAMINA,
 	HORNY,
@@ -34,10 +40,17 @@ func apply(user: Character, target: PositionSlot) -> void:
 			healStat.STRESS:
 				Chartarget.animate_heal(healamount,user)
 				Chartarget.characterData.current_stress = max(0, Chartarget.characterData.current_stress - healamount)
+		if ally_damage > 0:
+			# Source = la cible elle-même : take_damage applique alors le
+			# montant tel quel (pas d'ATK - DEF), comme indiqué sur le skill.
+			await Chartarget.take_damage(Chartarget, DamageEffect.Stat.STAMINA, ally_damage, false)
 		Chartarget.update_ui()
 	else:
+		# Variable locale : modifier DMGamount changerait la ressource
+		# partagée, et les dégâts doubleraient (ou fondraient) à chaque coup.
+		var dmg := DMGamount
 		if Chartarget.characterData.IsDemon && MagicDMG:
-			DMGamount= DMGamount*2
+			dmg = dmg * 2
 		if Chartarget.characterData.IsDemon && !MagicDMG:
-			DMGamount = int(DMGamount * 0.5)
-		Chartarget.take_damage(user, damage_target_stat, DMGamount+user.characterData.base_attack-Chartarget.characterData.base_defense,MagicDMG)
+			dmg = int(dmg * 0.5)
+		Chartarget.take_damage(user, damage_target_stat, dmg+user.characterData.base_attack-Chartarget.characterData.base_defense,MagicDMG)

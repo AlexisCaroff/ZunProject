@@ -29,12 +29,13 @@ metadata/_custom_type_script = "uid://cuxffk7abiqqg"
 script = ExtResource("5_ol1y1")
 heal_target_stat = 2
 amount = 10
+also_user = false
 metadata/_custom_type_script = "uid://cwdlfpy6jfr4w"
 
 [resource]
 script = ExtResource("5_ecjsv")
 name = "meditation"
-description = "reduce guilt and have 2 actions first round"
+description = "reduce guilt and gain Opportunity (+1 turn) on the first round"
 icon = ExtResource("6_o4kai")
 cost = 1
 standarEnd = true

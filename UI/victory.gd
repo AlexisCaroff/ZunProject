@@ -36,15 +36,18 @@ func showLoot(items: Array[Equipment], gm:GameManager):
 	# Carte d'affinité gagnée : montrée après le butin, puis mise en main.
 	if pending_card != null:
 		var slot := Control.new()
-		slot.custom_minimum_size = CardView.SIZE * 0.45
-		var view := CardView.make(pending_card, 0.45)
+		slot.custom_minimum_size = CardView.SIZE * CARD_SMALL
+		var view := CardView.make(pending_card, CARD_SMALL)
+		# Pivot au centre dès le départ (rendu identique) : le grossissement
+		# au survol part ainsi de la carte telle qu'elle est affichée.
+		view.pivot_offset = CardView.SIZE * 0.5
+		view.position = (CardView.SIZE * CARD_SMALL - CardView.SIZE) * 0.5
 		slot.add_child(view)
 		itemsContainer.add_child(slot)
 		view.modulate.a = 0.0
 		view.create_tween().tween_property(view, "modulate:a", 1.0, 0.3)
-		var won := pending_card
-		view.mouse_entered.connect(func(): _show_card_zoom(won, view))
-		view.mouse_exited.connect(_hide_card_zoom)
+		view.mouse_entered.connect(func(): _zoom_card(view, true))
+		view.mouse_exited.connect(func(): _zoom_card(view, false))
 		gm.add_card(pending_card)
 		pending_card = null
 
@@ -52,34 +55,41 @@ func showLoot(items: Array[Equipment], gm:GameManager):
 
 	
 # ── Carte agrandie au survol ──────────────────────────────────────────
-## Échelle de la carte agrandie (même taille que l'aperçu de la main).
-const CARD_ZOOM := 0.85
-var _card_zoom: CardView = null
+## Au survol, la carte elle-même grossit jusqu'à l'échelle CARD_ZOOM
+## (3.5× la petite carte), centrée sur sa place et passée au premier plan,
+## sans sortir de l'écran.
+const CARD_SMALL := 0.45
+const CARD_ZOOM := CARD_SMALL * 3.5
 
-func _show_card_zoom(card: AffinityCard, from: Control) -> void:
-	_hide_card_zoom()
-	_card_zoom = CardView.make(card, CARD_ZOOM)
-	_card_zoom.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_card_zoom.top_level = true
-	_card_zoom.z_index = 100
-	add_child(_card_zoom)
-	# À droite de la petite carte, centrée verticalement sur elle, sans
-	# sortir de l'écran.
-	var big := CardView.SIZE * CARD_ZOOM
-	var small := from.get_global_rect()
-	var screen := get_viewport_rect().size
-	var pos := Vector2(small.end.x + 16.0, small.get_center().y - big.y * 0.5)
-	pos.x = clampf(pos.x, 8.0, screen.x - big.x - 8.0)
-	pos.y = clampf(pos.y, 8.0, screen.y - big.y - 8.0)
-	_card_zoom.global_position = pos
-	_card_zoom.modulate.a = 0.0
-	_card_zoom.create_tween().tween_property(_card_zoom, "modulate:a", 1.0, 0.12)
+
+func _zoom_card(view: CardView, on: bool) -> void:
+	if not is_instance_valid(view):
+		return
+	var target := CARD_ZOOM if on else CARD_SMALL
+	view.z_index = 100 if on else 0
+	# Pivot au centre, décalé si la carte agrandie déborderait de l'écran.
+	var small := CardView.SIZE * CARD_SMALL
+	var big := CardView.SIZE * target
+	var origin: Vector2 = Vector2.ZERO
+	var parent := view.get_parent() as CanvasItem
+	if parent != null:
+		origin = parent.get_global_transform_with_canvas().origin
+	var screen: Vector2 = get_viewport_rect().size
+	var top_left: Vector2 = origin + small * 0.5 - big * 0.5
+	var shift := Vector2.ZERO
+	if on:
+		shift.x = clampf(top_left.x, 8.0, screen.x - big.x - 8.0) - top_left.x
+		shift.y = clampf(top_left.y, 8.0, screen.y - big.y - 8.0) - top_left.y
+	# pivot_offset est en pixels non mis à l'échelle de la vue.
+	view.pivot_offset = CardView.SIZE * 0.5
+	var pos := (small - CardView.SIZE) * 0.5 + shift
+	var tw := view.create_tween().set_parallel(true)
+	tw.tween_property(view, "scale", Vector2.ONE * target, 0.12)
+	tw.tween_property(view, "position", pos, 0.12)
 
 
 func _hide_card_zoom() -> void:
-	if is_instance_valid(_card_zoom):
-		_card_zoom.queue_free()
-	_card_zoom = null
+	pass
 
 
 var _continuing: bool = false

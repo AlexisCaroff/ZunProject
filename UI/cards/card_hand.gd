@@ -22,11 +22,15 @@ signal card_dropped(card: AffinityCard)
 signal opened_changed(open: bool)
 
 const SMALL := 0.36
-const BIG := 0.85
+const BIG := 1.275   # aperçu de la carte survolée (1.5 × 0.85)
 const PAD := 12.0
 const GAP := 8.0
 const DRAG_THRESHOLD := 10.0
 const BUTTON_PX := 81.0
+## Pile de cartes identiques : nombre de cartes visibles sous la première
+## et décalage entre elles.
+const STACK_SHOWN := 2
+const STACK_STEP := 4.0
 
 ## Vrai au campement : les cartes peuvent être glissées sur un personnage.
 var playable := false
@@ -173,7 +177,7 @@ func _build() -> void:
 	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(_scroll)
 	_grid = GridContainer.new()
-	var cell := CardView.SIZE * SMALL
+	var cell := CardView.SIZE * SMALL + Vector2.ONE * STACK_STEP * STACK_SHOWN
 	_grid.columns = maxi(1, int((_scroll.size.x + GAP) / (cell.x + GAP)))
 	_grid.add_theme_constant_override("h_separation", int(GAP))
 	_grid.add_theme_constant_override("v_separation", int(GAP))
@@ -200,15 +204,35 @@ func rebuild() -> void:
 	if selected != null and not cards.has(selected):
 		selected = null
 	var cell := CardView.SIZE * SMALL
+	# Exemplaires d'une même carte : une seule pile, dans l'ordre de la
+	# première apparition, avec le nombre dans l'angle en haut à droite.
+	var order: Array[AffinityCard] = []
+	var counts := {}
 	for card in cards:
 		if card == null:
 			continue
+		if not counts.has(card):
+			order.append(card)
+			counts[card] = 0
+		counts[card] += 1
+	for card in order:
+		var n: int = counts[card]
+		var under := mini(n - 1, STACK_SHOWN)
 		var slot := Control.new()
-		slot.custom_minimum_size = cell
+		slot.custom_minimum_size = cell + Vector2.ONE * STACK_STEP * STACK_SHOWN
 		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		# Cartes du dessous, décalées vers le bas à droite.
+		for k in range(under, 0, -1):
+			var back := CardView.make(card, SMALL)
+			back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			back.position = Vector2.ONE * STACK_STEP * k
+			back.modulate = Color(0.75, 0.75, 0.75, 1)
+			slot.add_child(back)
 		var v := CardView.make(card, SMALL)
 		slot.add_child(v)
 		_views[v] = card
+		if n > 1:
+			slot.add_child(_count_badge(n, cell))
 		v.mouse_entered.connect(func(): _on_hover(card, true))
 		v.mouse_exited.connect(func(): _on_hover(card, false))
 		v.gui_input.connect(func(e): _on_card_input(e, card))
@@ -227,6 +251,32 @@ func refresh_state() -> void:
 		v.set_selected(card == selected)
 		v.set_dimmed(playable and refusal.is_valid() and refusal.call(card) != "")
 	_refresh_preview()
+
+
+## Pastille du nombre d'exemplaires, dans l'angle en haut à droite.
+func _count_badge(n: int, cell: Vector2) -> Control:
+	var d := 24.0
+	var badge := Panel.new()
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.size = Vector2(d, d)
+	badge.position = Vector2(cell.x - d * 0.75, 0.0)
+	var st := StyleBoxFlat.new()
+	st.bg_color = Color(0.32, 0.18, 0.14)
+	st.border_color = CardView.GOLD_BRIGHT
+	st.set_border_width_all(2)
+	st.set_corner_radius_all(int(d / 2.0))
+	badge.add_theme_stylebox_override("panel", st)
+	var l := Label.new()
+	l.text = str(n)
+	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	l.size = badge.size
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_override("font", CardView.TITLE_FONT)
+	l.add_theme_font_size_override("font_size", 18)
+	l.add_theme_color_override("font_color", Color(1, 0.96, 0.88))
+	badge.add_child(l)
+	return badge
 
 
 # ── Survol / sélection / aperçu ───────────────────────────────────────
@@ -278,6 +328,10 @@ func _on_card_input(event: InputEvent, card: AffinityCard) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	# Clic ailleurs que sur une carte : la carte sélectionnée est relâchée
+	# (et son aperçu en grand disparaît).
+	if _press_card == null and selected != null and visible 			and event is InputEventMouseButton and event.pressed 			and event.button_index == MOUSE_BUTTON_LEFT 			and not _mouse_on_card():
+		select(null)
 	if _press_card == null:
 		return
 	if event is InputEventMouseMotion:
@@ -292,6 +346,17 @@ func _input(event: InputEvent) -> void:
 		_cancel_drag()
 		if was_dragging:
 			card_dropped.emit(card)
+
+
+## Vrai si la souris est sur une petite carte ou sur la carte en grand.
+func _mouse_on_card() -> bool:
+	var views: Array = _views.keys()
+	if is_instance_valid(_preview):
+		views.append(_preview)
+	for v in views:
+		if is_instance_valid(v) and (v as Control).is_visible_in_tree() 				and (v as Control).get_global_rect().has_point((v as Control).get_global_mouse_position()):
+			return true
+	return false
 
 
 func _start_ghost(card: AffinityCard) -> void:

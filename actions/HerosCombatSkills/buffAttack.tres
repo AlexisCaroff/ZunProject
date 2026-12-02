@@ -19,7 +19,7 @@ metadata/_custom_type_script = "uid://c3dw018knk8mk"
 script = ExtResource("4_xfd55")
 name = "Buff attack"
 descriptionName = "Attaque"
-description = "ATK buff +3 steps.
+description = "Might +3 steps.
 Target: yourself
 Never misses"
 icon = ExtResource("3_yk0rw")

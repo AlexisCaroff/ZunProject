@@ -30,7 +30,7 @@ metadata/_custom_type_script = "uid://bjsbovfjff2wo"
 script = ExtResource("2_skill")
 name = "Slime Spray"
 descriptionName = "Slime Spray"
-description = "+10 Lust (minus target WILL), then Lust poison +1 step (Lust at the start of each of its turns).
+description = "+10 Lust (minus target WILL), then Corruption +1 step (Lust at the start of each of its turns).
 Target: all heroes (one hit roll each) | Range: 3 | From: back row"
 icon = ExtResource("6_icon")
 barkSkill = ""

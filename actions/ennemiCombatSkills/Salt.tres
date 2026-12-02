@@ -30,7 +30,7 @@ metadata/_custom_type_script = "uid://c3dw018knk8mk"
 script = ExtResource("7_chsun")
 name = "Salt"
 descriptionName = "Salt"
-description = "Deals 5 + ATK - DEF physical damage and ATK debuff -2 steps.
+description = "Deals 5 + ATK - DEF physical damage and Weakened -2 steps.
 Target: all heroes (one hit roll each) | Range: 3"
 icon = ExtResource("6_psnns")
 barkSkill = ""

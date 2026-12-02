@@ -2,17 +2,9 @@
 
 [ext_resource type="Script" uid="uid://dkgspahthhve5" path="res://Items/loot/LootTable.gd" id="1_table"]
 [ext_resource type="Script" uid="uid://ywcbrm23yto3" path="res://Items/loot/LootEntry.gd" id="2_entry"]
-[ext_resource type="Resource" uid="uid://dwf5kc87po7at" path="res://Items/Potions/PotionVigor.tres" id="3_vigor"]
 [ext_resource type="Resource" uid="uid://e44xg4hlvlih" path="res://Items/Potions/PotionWill.tres" id="4_will"]
 [ext_resource type="Resource" uid="uid://cjepo021b58y5" path="res://Items/Potions/PotionCombatDrug.tres" id="5_drug"]
-
-[sub_resource type="Resource" id="Entry_vigor"]
-script = ExtResource("2_entry")
-item = ExtResource("3_vigor")
-weight = 5.0
-min_count = 1
-max_count = 2
-min_depth = 0
+[ext_resource type="Resource" uid="uid://d3x6ir2t1nyfd" path="res://Items/Potions/PotionToadSpit.tres" id="6_toad"]
 
 [sub_resource type="Resource" id="Entry_will"]
 script = ExtResource("2_entry")
@@ -30,9 +22,17 @@ min_count = 1
 max_count = 1
 min_depth = 0
 
+[sub_resource type="Resource" id="Entry_toad"]
+script = ExtResource("2_entry")
+item = ExtResource("6_toad")
+weight = 2.0
+min_count = 1
+max_count = 1
+min_depth = 0
+
 [resource]
 script = ExtResource("1_table")
-entries = Array[ExtResource("2_entry")]([SubResource("Entry_vigor"), SubResource("Entry_will"), SubResource("Entry_drug")])
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_will"), SubResource("Entry_drug"), SubResource("Entry_toad")])
 drop_chance = 0.45
 rolls = 1
 unique_per_roll = false

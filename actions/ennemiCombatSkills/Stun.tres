@@ -35,7 +35,7 @@ metadata/_custom_type_script = "uid://tjywmaoy4ejj"
 script = ExtResource("8_e11jp")
 name = "Stun"
 descriptionName = "Stun"
-description = "Deals 5 + ATK - DEF physical damage and stuns: the hero skips its next turn.
+description = "Deals 5 + ATK - DEF physical damage and Stunned: the hero skips its next turn.
 Target: hero | Range: 3"
 icon = ExtResource("7_6x7cv")
 barkSkill = ""

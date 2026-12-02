@@ -4,14 +4,13 @@
 [ext_resource type="Texture2D" uid="uid://dlo2fppwhny1b" path="res://characters/charatexture/demo characters/HERO_hunter_hit.png" id="2_033uh"]
 [ext_resource type="PackedScene" uid="uid://c02yu3qnsajyt" path="res://UI/bark.tscn" id="3_mvoki"]
 [ext_resource type="Script" uid="uid://dmwb4vh0ycukv" path="res://scripts/camp/CampSkill.gd" id="4_grh8c"]
-[ext_resource type="Resource" uid="uid://mkaq7ws2yox8" path="res://actions/CampSkill/ActeTwiceSkill.tres" id="5_84vvf"]
 [ext_resource type="Resource" uid="uid://chp0xw7w6j0l8" path="res://actions/CampSkill/masturbate.tres" id="6_x1c52"]
 [ext_resource type="Resource" uid="uid://y8ibrfop35on" path="res://actions/CampSkill/dialogueHunter.tres" id="7_35yqk"]
 [ext_resource type="Resource" uid="uid://duwv5ufsa7tht" path="res://actions/CampSkill/LoveEffectH.tres" id="8_oabva"]
 [ext_resource type="Texture2D" uid="uid://dtsue4pkmdqi4" path="res://characters/charatexture/demo characters/HERO_hunter_down.png" id="9_ms8lc"]
 [ext_resource type="Script" uid="uid://ha2eko5otag4" path="res://Items/ItemScripts/Equipement.gd" id="10_p1bqb"]
 [ext_resource type="Texture2D" uid="uid://cf43wgqgy325d" path="res://characters/exploPortrait/HunterExploPortrait.png" id="11_dbh83"]
-[ext_resource type="Script" path="res://scripts/exploration/ExplorationSkill.gd" id="12_qorlf"]
+[ext_resource type="Script" uid="uid://d35547qcdy43f" path="res://scripts/exploration/ExplorationSkill.gd" id="12_qorlf"]
 [ext_resource type="Texture2D" uid="uid://cx3bcb0j5pxrn" path="res://characters/characterInitiative/HunterIniPortrait.png" id="13_wosid"]
 [ext_resource type="Texture2D" uid="uid://burkm7br8hoys" path="res://characters/demo characters peek/HERO_hunter_peek.png" id="14_bv626"]
 [ext_resource type="Texture2D" uid="uid://ysjg7rf1ovm5" path="res://characters/charatexture/demo characters/HERO_hunter_idle.png" id="15_cuwje"]
@@ -22,6 +21,7 @@
 [ext_resource type="Resource" uid="uid://54iklp50nwqs" path="res://actions/HerosCombatSkills/bollas2.tres" id="20_qs28j"]
 [ext_resource type="Resource" uid="uid://1nlu038uhsvj" path="res://actions/HerosCombatSkills/move.tres" id="21_7qkfi"]
 [ext_resource type="Texture2D" uid="uid://dqk35k04yhaeb" path="res://camp_imgs/Camp_char_sit_H.png" id="22_vgd6i"]
+[ext_resource type="Resource" uid="uid://ch8x51mc65htb" path="res://actions/CampSkill/makePotionHunter.tres" id="30_potion"]
 
 [resource]
 script = ExtResource("16_wlnu0")
@@ -71,7 +71,7 @@ current_horniness = 96
 isOneshot = false
 skill_resources = Array[Resource]([ExtResource("17_wywbq"), ExtResource("18_puplj"), ExtResource("19_cpley"), ExtResource("20_qs28j"), ExtResource("21_7qkfi")])
 exploration_skill_resources = Array[ExtResource("12_qorlf")]([])
-tags = Array[String](["sub", "degenerate", "jailor"])
+tags = Array[String](["sub", "depraved", "jailor"])
 assist = ""
 is_player_controlled = true
 can_be_moved = true
@@ -80,7 +80,7 @@ max_durationIddle = 1.0
 min_scale = 0.95
 max_scale = 1.0
 corruption = 0
-camp_skill_resources = Array[ExtResource("4_grh8c")]([ExtResource("5_84vvf"), ExtResource("6_x1c52"), ExtResource("7_35yqk"), ExtResource("8_oabva")])
+camp_skill_resources = Array[ExtResource("4_grh8c")]([ExtResource("30_potion"), ExtResource("6_x1c52"), ExtResource("7_35yqk"), ExtResource("8_oabva")])
 bark_scene = ExtResource("3_mvoki")
 taunts = ["Is that all you've got?", "Try harder!", "Pathetic!", "You're wide open!", "You fight like a wet noodle!", "Oops! Did that hurt?"]
 reaction = ["", "", ""]

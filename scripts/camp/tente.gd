@@ -1,5 +1,8 @@
 extends Node
 class_name  tente
+
+## Lust retirée par la masturbation dans la tente (skill de camp).
+const MASTURBATE_LUST := 15
 @export var solo_folders := {
 	"Hunter": "res://camp_imgs/solo/Hunter/",
 	"Mystic": "res://camp_imgs/solo/Mystic/",
@@ -121,7 +124,7 @@ func startlove(user:CharaCamp, target: CharaCamp):
 	bounce_enabled=true
 	var key1 = "%s+%s" % [user.characterData.Charaname, target.characterData.Charaname]
 	var key2 = "%s+%s" % [target.characterData.Charaname, user.characterData.Charaname]
-	var littlebuff := load("res://characters/kink/bigAttackBuff.tres")
+	var littlebuff := load("res://characters/kink/loveMightBuff.tres")
 	print ("show "+ key1+ " " + key2)
 	user.campposition.visible=false
 	target.campposition.visible=false
@@ -184,7 +187,7 @@ func _on_tente_button_button_down() -> void:
 	
 	if somoneInside!= null :
 		bounce_enabled=false
-		somoneInside.characterData.current_horniness= max(0, somoneInside.characterData.current_horniness - 20)
+		somoneInside.characterData.current_horniness= max(0, somoneInside.characterData.current_horniness - MASTURBATE_LUST)
 		var char_name = somoneInside.characterData.Charaname
 
 		if !solo_folders.has(char_name):
@@ -232,7 +235,7 @@ func _on_tente_button_button_down() -> void:
 		tween.tween_property(love_sprite,"modulate:r",1,0.2)
 		await tween.finished
 		campPosition.visible=true
-		somoneInside.animate_heal(20,somoneInside,Color.HOT_PINK)
+		somoneInside.animate_heal(MASTURBATE_LUST,somoneInside,Color.HOT_PINK)
 		
 		love_sprite.visible = false
 		somoneInside=null
@@ -264,7 +267,7 @@ func _on_tente_button_button_down() -> void:
 		await gm.sceneTransition.fade_out(1.5)
 		
 		
-		var littlebuff := load("res://characters/kink/bigAttackBuff.tres")
+		var littlebuff := load("res://characters/kink/loveMightBuff.tres")
 		twoInside[0].characterData.affinity[twoInside[1].characterData.Charaname] += 10
 		twoInside[1].characterData.affinity[twoInside[0].characterData.Charaname] += 10
 		print (twoInside[0].characterData.Charaname+" and "+ twoInside[1].characterData.Charaname +" love "+str(twoInside[1].characterData.affinity[twoInside[0].characterData.Charaname]))
@@ -289,8 +292,8 @@ func _on_tente_button_button_down() -> void:
 func masturbin_go_out():
 	if somoneInside !=null:
 		somoneInside.campposition.visible=true
-		somoneInside.characterData.current_horniness= max(0, somoneInside.characterData.current_horniness - 20)
-		somoneInside.animate_heal(20,somoneInside,Color.HOT_PINK)
+		somoneInside.characterData.current_horniness= max(0, somoneInside.characterData.current_horniness - MASTURBATE_LUST)
+		somoneInside.animate_heal(MASTURBATE_LUST,somoneInside,Color.HOT_PINK)
 		somoneInside.update_display()
 		somoneInside = null
 		love_sprite.visible = false

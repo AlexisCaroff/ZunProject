@@ -8,26 +8,25 @@
 
 [sub_resource type="Resource" id="Resource_drug_speed"]
 script = ExtResource("3_buff")
-name = "Fever"
-description = "Increased initiative."
+name = "Stimulant"
+description = "Hones the senses."
 icon = ExtResource("4_buff_icon")
 stat = 2
-amount = 4
-duration = 4
-fights_left = 0
+amount = 6
+duration = 999
+fights_left = 1
 tier = 0
 
 [sub_resource type="Resource" id="Resource_fxghf"]
 script = ExtResource("3_buff")
-name = "Buff"
-description = "feeling everything"
+name = "Stimulant"
+description = "Hones the senses."
 icon = ExtResource("3_xbxjf")
 stat = 3
 amount = -5
-duration = 3
-fights_left = 0
+duration = 999
+fights_left = 1
 tier = 0
-metadata/_custom_type_script = "uid://bkvdwvrmdt5aw"
 
 [resource]
 script = ExtResource("1_potion")
@@ -37,16 +36,18 @@ max_stack = 5
 heal_stamina = 0
 heal_lust = 0
 heal_guilt = 0
+remove_corruption = false
 buffs = Array[ExtResource("3_buff")]([SubResource("Resource_drug_speed"), SubResource("Resource_fxghf")])
-grants_extra_turn = true
+grants_extra_turn = false
 usable_out_of_combat = true
 usable_in_combat = true
 ends_turn_in_combat = true
-confirm_text = "Inject the Black Fever? One more turn now, and the rest will be paid for later."
+confirm_text = ""
 icon = ExtResource("2_icon")
-name = "Black Fever"
-description = "Combat drug. The body moves before the mind: a turn ahead, and rising initiative."
+name = "Stimulant"
+description = "Combat drug. Hones the senses."
 isCursed = false
+curse_description = ""
 number = 1
 Max_stamina_bonus = 0
 Max_lust_bonus = 0

@@ -3,18 +3,18 @@
 [ext_resource type="Script" uid="uid://cpvgnrd2pjm2j" path="res://Skill.gd" id="1_skill"]
 [ext_resource type="Script" uid="uid://bjsbovfjff2wo" path="res://actions/skillEffects/DamageEffect.gd" id="2_dmg"]
 [ext_resource type="Script" uid="uid://c3dw018knk8mk" path="res://actions/skillEffects/BuffEffect.gd" id="3_buff"]
-[ext_resource type="Texture2D" uid="uid://drpnss51hobsj" path="res://UI/debuffAtt.png" id="4_bufficon"]
 [ext_resource type="Texture2D" uid="uid://dd54fh0lmlt5f" path="res://actions/actiontexture/UI icons/ICON_hunter_purify.png" id="5_icon"]
 [ext_resource type="Texture2D" uid="uid://fe1y4mug6b75" path="res://characters/charatexture/demo characters/HERO_hunter_throw.png" id="6_image"]
 [ext_resource type="AudioStream" uid="uid://cxxmgoai7q8bb" path="res://actions/sound/Weapon Arrow Shot 01.wav" id="7_sound"]
 [ext_resource type="PackedScene" uid="uid://d74pdae8pwuk" path="res://actions/skillEffects/FX/Scene/saltHunter.tscn" id="8_castfx"]
 [ext_resource type="PackedScene" uid="uid://bbt436f0mwo1e" path="res://actions/skillEffects/FX/Scene/hit_magicSalt.tscn" id="9_hitfx"]
+[ext_resource type="Texture2D" uid="uid://btvnbxbbjq1w4" path="res://UI/debuffDeff.png" id="99_debuffdef"]
 
 [sub_resource type="Resource" id="Resource_sel_debuff"]
 script = ExtResource("3_buff")
 name = "Purify"
-uitexture = ExtResource("4_bufficon")
-affected_stat = 0
+uitexture = ExtResource("99_debuffdef")
+affected_stat = 1
 amount = -5
 duration = 3
 tier = 0
@@ -31,8 +31,8 @@ metadata/_custom_type_script = "uid://bjsbovfjff2wo"
 script = ExtResource("1_skill")
 name = "Purify"
 descriptionName = "Purify"
-description = "Deals 5 + ATK - DEF magic damage and ATK debuff -1 step.
-Target: all enemies (one hit roll each) | Range: 3"
+description = "Deal 5 magic dmg and apply Exposed +1.
+Target: all enemies | Range: 3"
 icon = ExtResource("5_icon")
 attack_sound = ExtResource("7_sound")
 barkSkill = ""

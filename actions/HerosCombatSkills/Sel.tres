@@ -31,7 +31,7 @@ metadata/_custom_type_script = "uid://bjsbovfjff2wo"
 script = ExtResource("1_skill")
 name = "Purify"
 descriptionName = "Purify"
-description = "Deals 5 + ATK - DEF magic damage and ATK debuff -1 step.
+description = "Deals 5 + ATK - DEF magic damage and Weakened -1 step.
 Target: all enemies (one hit roll each) | Range: 3"
 icon = ExtResource("5_icon")
 attack_sound = ExtResource("7_sound")

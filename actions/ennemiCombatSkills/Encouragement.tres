@@ -20,7 +20,7 @@ metadata/_custom_type_script = "uid://c3dw018knk8mk"
 script = ExtResource("2_bd3d6")
 name = "Encouragement"
 descriptionName = "Encouragement"
-description = "ATK buff +2 steps.
+description = "Might +2 steps.
 Target: ally, itself included
 Never misses"
 icon = ExtResource("1_6mx7l")

@@ -9,6 +9,7 @@ icon = ExtResource("1_dw1wr")
 name = "Ring"
 description = "+2 attack"
 isCursed = true
+curse_description = ""
 number = 1
 Max_stamina_bonus = 0
 Max_lust_bonus = 1

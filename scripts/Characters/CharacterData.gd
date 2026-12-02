@@ -12,7 +12,7 @@ class_name CharacterData
 ## Sprite affiché pendant que le personnage est posté devant la porte en
 ## mode peek. Null = on garde le sprite courant.
 @export var peek_texture: Texture2D
-## Poses à lust max (cf. LustBreak) : nu (exib), masturbation (degenerate).
+## Poses à lust max (cf. LustBreak) : nu (exib), masturbation (depraved).
 ## Null = sprite normal.
 @export var naked_texture: Texture2D
 @export var masturbate_texture: Texture2D

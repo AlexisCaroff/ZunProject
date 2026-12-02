@@ -7,13 +7,13 @@
 
 [sub_resource type="Resource" id="Resource_will_guard"]
 script = ExtResource("3_buff")
-name = "Mind Guard"
-description = "Increased willpower: Lust and Guilt bite less."
+name = "Unguent"
+description = "Shields the mind against corruption."
 icon = ExtResource("4_buff_icon")
 stat = 3
 amount = 6
-duration = 4
-fights_left = 0
+duration = 999
+fights_left = 1
 tier = 0
 
 [resource]
@@ -24,6 +24,7 @@ max_stack = 9
 heal_stamina = 0
 heal_lust = 10
 heal_guilt = 0
+remove_corruption = true
 buffs = Array[ExtResource("3_buff")]([SubResource("Resource_will_guard")])
 grants_extra_turn = false
 usable_out_of_combat = true
@@ -31,9 +32,10 @@ usable_in_combat = true
 ends_turn_in_combat = true
 confirm_text = ""
 icon = ExtResource("2_icon")
-name = "Willpower Elixir"
-description = "Bitter, icy, lucid. It dulls desire and hardens the mind against what tempts it."
+name = "Unguent"
+description = "Dulls desire and shields the mind against corruption."
 isCursed = false
+curse_description = ""
 number = 1
 Max_stamina_bonus = 0
 Max_lust_bonus = 0
