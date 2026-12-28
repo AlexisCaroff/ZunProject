@@ -5,7 +5,7 @@
 [ext_resource type="Script" uid="uid://c3dw018knk8mk" path="res://actions/skillEffects/BuffEffect.gd" id="3_buff"]
 [ext_resource type="Texture2D" uid="uid://dd54fh0lmlt5f" path="res://actions/actiontexture/UI icons/ICON_hunter_purify.png" id="5_icon"]
 [ext_resource type="Texture2D" uid="uid://fe1y4mug6b75" path="res://characters/charatexture/demo characters/HERO_hunter_throw.png" id="6_image"]
-[ext_resource type="AudioStream" uid="uid://cxxmgoai7q8bb" path="res://actions/sound/Weapon Arrow Shot 01.wav" id="7_sound"]
+[ext_resource type="AudioStream" uid="uid://dff0j6a6agrdd" path="res://Audio/projectile.mp3" id="7_sound"]
 [ext_resource type="PackedScene" uid="uid://d74pdae8pwuk" path="res://actions/skillEffects/FX/Scene/saltHunter.tscn" id="8_castfx"]
 [ext_resource type="PackedScene" uid="uid://bbt436f0mwo1e" path="res://actions/skillEffects/FX/Scene/hit_magicSalt.tscn" id="9_hitfx"]
 [ext_resource type="Texture2D" uid="uid://btvnbxbbjq1w4" path="res://UI/debuffDeff.png" id="99_debuffdef"]
@@ -62,4 +62,6 @@ caster_effect_anchor = 0
 target_effect_anchor = 2
 is_beneficial = false
 skip_target_return_anim = false
+uses_energy = false
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

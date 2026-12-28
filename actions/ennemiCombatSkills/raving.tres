@@ -1,9 +1,10 @@
-[gd_resource type="Resource" script_class="Skill" load_steps=6 format=3 uid="uid://dkph6nihwi550"]
+[gd_resource type="Resource" script_class="Skill" load_steps=7 format=3 uid="uid://dkph6nihwi550"]
 
 [ext_resource type="Texture2D" uid="uid://d3cqeaaoy0ub1" path="res://characters/charatexture/demo characters/ENEMY_addict_rave.png" id="1_hcnd1"]
 [ext_resource type="Script" uid="uid://cpvgnrd2pjm2j" path="res://Skill.gd" id="2_jt8n7"]
 [ext_resource type="Script" uid="uid://bjsbovfjff2wo" path="res://actions/skillEffects/DamageEffect.gd" id="2_k0sh5"]
 [ext_resource type="Texture2D" uid="uid://bt3c7xnciduqy" path="res://actions/actiontexture/raving.png" id="3_hcnd1"]
+[ext_resource type="AudioStream" uid="uid://bbpuxnhnqlldk" path="res://Audio/combatMagic.mp3" id="sfx_magic"]
 
 [sub_resource type="Resource" id="Resource_tpo8j"]
 script = ExtResource("2_k0sh5")
@@ -19,6 +20,7 @@ descriptionName = "Raving"
 description = "+20 Guilt (minus target WILL).
 Target: all heroes (one hit roll each) | Range: 3"
 icon = ExtResource("3_hcnd1")
+attack_sound = ExtResource("sfx_magic")
 barkSkill = ""
 required_position = 0
 range = 3
@@ -44,4 +46,6 @@ caster_effect_anchor = 0
 target_effect_anchor = 1
 is_beneficial = false
 skip_target_return_anim = false
+uses_energy = false
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

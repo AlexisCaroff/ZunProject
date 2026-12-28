@@ -32,6 +32,13 @@ position = Vector2(1316.5, 542)
 scale = Vector2(0.781352, 0.79562)
 texture = ExtResource("1_agxcq")
 
+[node name="ColorRect" type="ColorRect" parent="DoorBg"]
+offset_left = -189.0
+offset_top = -424.0
+offset_right = 179.0
+offset_bottom = 117.0
+color = Color(0, 0, 0, 1)
+
 [node name="DoorrDungeonHall" type="Sprite2D" parent="."]
 position = Vector2(1459, 420.59)
 rotation = 1.5708

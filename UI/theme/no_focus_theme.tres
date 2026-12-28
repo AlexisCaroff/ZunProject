@@ -1,0 +1,38 @@
+[gd_resource type="Theme" load_steps=4 format=3 uid="uid://c7fd8bd2hc282"]
+
+[ext_resource type="FontFile" uid="uid://dnslgqwusbs67" path="res://UI/Euphorigenic.otf" id="1_euph"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_focus"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tooltip"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.843137, 0.788235, 0.729412, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.517647, 0.407843, 0.313726, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+corner_detail = 1
+
+[resource]
+Button/styles/focus = SubResource("StyleBoxEmpty_focus")
+CheckBox/styles/focus = SubResource("StyleBoxEmpty_focus")
+CheckButton/styles/focus = SubResource("StyleBoxEmpty_focus")
+ColorPickerButton/styles/focus = SubResource("StyleBoxEmpty_focus")
+HSlider/styles/focus = SubResource("StyleBoxEmpty_focus")
+LinkButton/styles/focus = SubResource("StyleBoxEmpty_focus")
+MenuButton/styles/focus = SubResource("StyleBoxEmpty_focus")
+OptionButton/styles/focus = SubResource("StyleBoxEmpty_focus")
+TooltipLabel/colors/font_color = Color(0.227451, 0.164706, 0.133333, 1)
+TooltipLabel/colors/font_shadow_color = Color(0, 0, 0, 0)
+TooltipLabel/font_sizes/font_size = 20
+TooltipLabel/fonts/font = ExtResource("1_euph")
+TooltipPanel/styles/panel = SubResource("StyleBoxFlat_tooltip")
+VSlider/styles/focus = SubResource("StyleBoxEmpty_focus")

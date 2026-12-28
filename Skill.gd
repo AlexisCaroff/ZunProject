@@ -91,6 +91,15 @@ enum EffectAnchor { NONE, HEAD, TORSO }
 @export var target_effect_anchor: EffectAnchor = EffectAnchor.TORSO
 @export var is_beneficial: bool = false
 @export var skip_target_return_anim: bool = false
+## L'attaque dépense un stack d'énergie du lanceur (cf. Buff.ENERGY) et en
+## ajoute les dégâts aux siens. Un seul stack par lancer, même sur une zone.
+@export var uses_energy: bool = false
+## Le combat commence avec la recharge complète à attendre.
+@export var starts_on_cooldown: bool = false
+## Dégâts d'énergie ajoutés aux effets en cours d'application (DamageEffect).
+var energy_bonus: int = 0
+var _cast_energy: int = 0
+var _cast_energy_turn: int = -1
 
 func can_use() -> bool:
 	if owner == null:
@@ -138,12 +147,12 @@ func use(target: PositionSlot = null, secondtarget: bool = false) -> PositionSlo
 		if not can_use():
 			return target
 
-		if allways_hit == false:
-			for tag in owner.characterData.tags:
-				if tag == "voyeur":
-					precision += 5
-
-			var effective_precision := precision + (owner.characterData.precision - 100)
+		# On ne se rate pas soi-même (soin ou buff du lanceur).
+		if allways_hit == false and target.occupant != owner:
+			# voyeur : +5 fixe. Ajouté à `precision`, il s'accumulait à
+			# chaque utilisation.
+			var kink_bonus := 5 if "voyeur" in owner.characterData.tags else 0
+			var effective_precision := precision + kink_bonus + (owner.characterData.precision - 100)
 			var chance := effective_precision - target.occupant.characterData.evasion
 			var rand := randi() % 100
 
@@ -157,10 +166,28 @@ func use(target: PositionSlot = null, secondtarget: bool = false) -> PositionSlo
 
 		_try_toad_spit(target.occupant)
 
+		var aimed := target
+		var victim: Character = target.occupant
+		if uses_energy:
+			# Dépensé au premier coup au but du lancer, puis valable pour
+			# toutes les cibles de ce lancer.
+			if _cast_energy_turn != owner.turncount:
+				_cast_energy_turn = owner.turncount
+				_cast_energy = owner.consume_energy()
+			energy_bonus = _cast_energy
+
 		if secondtarget:
 			target = await _apply_second_effect(target)
 		else:
 			target = await _apply_effect(target, effects)
+
+		energy_bonus = 0
+		# Une compétence peut déplacer sa cible : on garde celle qui a été
+		# touchée, sauf si un autre a pris le coup à sa place.
+		if target != null and target != aimed:
+			victim = target.occupant
+		if not secondtarget:
+			_energy_counter(victim)
 
 	else:
 		target.combat_manager.stop_target_selection()
@@ -226,6 +253,23 @@ func _try_toad_spit(victim: Character) -> void:
 			if combatManager != null and combatManager.ui != null:
 				combatManager.ui.log("%s is numbed by the toad spit!" % victim.characterData.Charaname)
 			return
+
+
+## `victim` vient d'être attaqué : s'il a de l'énergie, un stack part et
+## blesse l'attaquant (dégâts bruts, sans attaque ni défense).
+func _energy_counter(victim: Character) -> void:
+	if not is_instance_valid(victim) or victim.characterData == null or victim.is_dead():
+		return
+	if victim.characterData.is_player_controlled == owner.characterData.is_player_controlled:
+		return
+	var dmg := victim.consume_energy()
+	if dmg <= 0:
+		return
+	if combatManager != null and combatManager.ui != null:
+		combatManager.ui.log("%s's energy strikes %s back" % [
+				victim.characterData.Charaname, owner.characterData.Charaname])
+	owner.take_damage(owner, DamageEffect.Stat.STAMINA, dmg, true)
+	owner.update_ui()
 
 
 func pay_cost():

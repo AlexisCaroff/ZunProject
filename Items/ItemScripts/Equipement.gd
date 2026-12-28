@@ -39,6 +39,12 @@ func after_skill_use(user: Character, skill: Skill, _target: Character):
 	pass
 
 
+## Effets codés dans la classe de l'objet (hors bonus de stats), en clair pour
+## l'infobulle. Chaque entrée : [texte, vrai si l'effet est positif].
+func special_effects() -> Array:
+	return []
+
+
 ## Clé d'identification : tous les exemplaires d'un même objet partagent
 ## leur identification (cf. GameManager.identified_items).
 func item_key() -> String:

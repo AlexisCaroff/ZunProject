@@ -182,6 +182,38 @@ theme_override_font_sizes/normal_font_size = 120
 text = "Dark Side "
 horizontal_alignment = 1
 
+[node name="RichTextLabel4" type="RichTextLabel" parent="CanvasLayer"]
+modulate = Color(0.820907, 0.511184, 0.857549, 1)
+offset_left = 908.0
+offset_top = 445.0
+offset_right = 1686.0
+offset_bottom = 637.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 15
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/shadow_offset_x = 5
+theme_override_fonts/normal_font = ExtResource("3_11mpg")
+theme_override_font_sizes/normal_font_size = 120
+text = "Dark Side "
+horizontal_alignment = 1
+
+[node name="RichTextLabel5" type="RichTextLabel" parent="CanvasLayer"]
+modulate = Color(0.4, 0.4, 0.4, 1)
+offset_left = 1303.0
+offset_top = 20.0
+offset_right = 2081.0
+offset_bottom = 212.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 15
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/shadow_offset_x = 5
+theme_override_fonts/normal_font = ExtResource("3_11mpg")
+theme_override_font_sizes/normal_font_size = 100
+text = "Prototype"
+horizontal_alignment = 1
+
 [node name="RichTextLabel2" type="RichTextLabel" parent="CanvasLayer"]
 modulate = Color(0.820907, 0.511184, 0.857549, 1)
 offset_left = 902.0
@@ -214,6 +246,40 @@ theme_override_fonts/normal_font = ExtResource("3_11mpg")
 theme_override_font_sizes/normal_font_size = 200
 text = "ZUN"
 horizontal_alignment = 1
+
+[node name="SupportLinks" type="HBoxContainer" parent="CanvasLayer"]
+offset_left = 900.0
+offset_top = 905.0
+offset_right = 1680.0
+offset_bottom = 985.0
+theme_override_constants/separation = 60
+alignment = 1
+
+[node name="ButtonSubscribeStar" type="Button" parent="CanvasLayer/SupportLinks"]
+custom_minimum_size = Vector2(340, 80)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_fonts/font = ExtResource("3_11mpg")
+theme_override_font_sizes/font_size = 40
+text = "SubscribeStar"
+flat = true
+script = ExtResource("4_v1j00")
+normal_color = Color(0.820907, 0.511184, 0.857549, 1)
+hover_color = Color(1, 1, 1, 1)
+hover_scale = Vector2(1.1, 1.1)
+
+[node name="ButtonPatreon" type="Button" parent="CanvasLayer/SupportLinks"]
+custom_minimum_size = Vector2(340, 80)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_fonts/font = ExtResource("3_11mpg")
+theme_override_font_sizes/font_size = 40
+text = "Patreon"
+flat = true
+script = ExtResource("4_v1j00")
+normal_color = Color(0.820907, 0.511184, 0.857549, 1)
+hover_color = Color(1, 1, 1, 1)
+hover_scale = Vector2(1.1, 1.1)
 
 [node name="OptionsPanel" parent="CanvasLayer" instance=ExtResource("6_kppfi")]
 visible = false

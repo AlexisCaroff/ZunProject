@@ -82,6 +82,11 @@ func _zoom_at(mouse_pos: Vector2, factor: float) -> void:
 #  Helpers de coloration
 # ════════════════════════════════════════════════════════════════════
 
+## Nom, sur la carte, de la salle où se passe `room` (cf. map_room_id).
+func _map_name(room: RoomResource) -> String:
+	return room.map_room_id if room.map_room_id != "" else room.room_id
+
+
 ## Repeint TOUTES les salles : visible si explorée, noire sinon.
 ## Renvoie la salle dont le nom matche room.room_id (la "focus").
 func _paint_rooms(room: RoomResource) -> Node2D:
@@ -96,7 +101,7 @@ func _paint_rooms(room: RoomResource) -> Node2D:
 			salle.self_modulate = c
 		else:
 			salle.self_modulate = Color.BLACK
-		if salle.name == room.room_id:
+		if salle.name == _map_name(room):
 			focused = salle
 	return focused
 
@@ -148,11 +153,11 @@ func peek_next_Room(room: RoomResource, _viewport = null):
 
 	var lastRoom: String = ""
 	if gm.last_room_Ressource != null:
-		lastRoom = gm.TheRoom_we_are_in.room_id
+		lastRoom = _map_name(gm.TheRoom_we_are_in)
 
 	var focusedRoom: Node2D = null
 	for salle in Rooms:
-		if salle.name == room.room_id:
+		if salle.name == _map_name(room):
 			focusedRoom = salle
 			var c := colorRoomFocus
 			# Salle seulement entrevue : à demi visible, même en focus.
@@ -182,7 +187,7 @@ func focus_door(room: RoomResource, _viewport = null):
 	# 2. Détermine la salle de provenance
 	var lastRoom: String = ""
 	if gm.LastRoom_we_were_in != null:
-		lastRoom = gm.TheRoom_we_are_in.room_id
+		lastRoom = _map_name(gm.TheRoom_we_are_in)
 
 	# 3. Cherche la porte qui relie focusedRoom et lastRoom → focus
 	var target_pos = null

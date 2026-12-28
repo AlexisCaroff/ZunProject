@@ -1,11 +1,12 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Texture2D" uid="uid://c4wdk6bhq5nah" path="res://scenes/backgrounds dungeon demo/BG_dungeon_hall.png" id="1_gd6am"]
 [ext_resource type="PackedScene" uid="uid://dxnw2d4wwdegc" path="res://vfx/atmosphere.tscn" id="2_gd6am"]
 [ext_resource type="PackedScene" uid="uid://h8pqs7tabdxj" path="res://lvl/CombatInterface.tscn" id="3_e5in0"]
 [ext_resource type="PackedScene" uid="uid://bvr5vf8uyqxhp" path="res://menu_Characters.tscn" id="4_gd6am"]
 [ext_resource type="Script" uid="uid://b0ir2tk1oluly" path="res://lvl/Hall1/tuto.gd" id="6_psgqu"]
-[ext_resource type="Texture2D" uid="uid://b1thgnhggbr0w" path="res://tuto/intro3.png" id="tuto_combat"]
+[ext_resource type="Texture2D" uid="uid://b1rnyvqkq51p6" path="res://lvl/Tuto/tuto/tuto_combat.png" id="tuto_combat"]
+[ext_resource type="Texture2D" uid="uid://ci2d5tv6rq6jt" path="res://lvl/Tuto/tuto/tuto_lust.png" id="tuto_lust"]
 
 [node name="CombatTuto" type="Node2D"]
 
@@ -34,15 +35,27 @@ follow_viewport_enabled = true
 
 [node name="Intro2" type="Sprite2D" parent="CanvasLayer"]
 z_index = 20
-position = Vector2(963, 538)
-scale = Vector2(0.72634, 0.72634)
+position = Vector2(960, 540)
 texture = ExtResource("tuto_combat")
 script = ExtResource("6_psgqu")
 
 [node name="HideTuto" type="Button" parent="CanvasLayer/Intro2"]
-offset_left = -1349.99
-offset_top = -962.771
-offset_right = -1341.99
-offset_bottom = -954.771
-scale = Vector2(338.499, 233.869)
+offset_left = -960.0
+offset_top = -540.0
+offset_right = 960.0
+offset_bottom = 540.0
+flat = true
+
+[node name="LustTuto" type="Sprite2D" parent="CanvasLayer" groups=["tuto_lust"]]
+visible = false
+z_index = 20
+position = Vector2(960, 540)
+texture = ExtResource("tuto_lust")
+script = ExtResource("6_psgqu")
+
+[node name="HideTuto" type="Button" parent="CanvasLayer/LustTuto"]
+offset_left = -960.0
+offset_top = -540.0
+offset_right = 960.0
+offset_bottom = 540.0
 flat = true

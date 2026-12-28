@@ -12,6 +12,7 @@ texture = ExtResource("1_tg5jj")
 offset = Vector2(0, 115.375)
 script = ExtResource("2_rwsvn")
 min_scale = 0.38
+amplitude_factor = 1.0
 max_scale = 0.38
 scalemini = 0.3
 min_duration = 0.5

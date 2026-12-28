@@ -15,7 +15,15 @@ enum Stat {
 	IMMOBILIZE,   # pose characterData.immobilized = true
 }
 
-@export var name: String = "Buff"
+@export var name: String = "Buff":
+	set(value):
+		# « Poison Horny », « poison horny »… : ramené à l'identifiant que le
+		# code attend, sinon le poison s'affichait sans jamais agir.
+		var key := value.replace(" ", "").to_lower()
+		name = value
+		for id in POISON_NAMES:
+			if id.to_lower() == key:
+				name = id
 @export var description: String = "Effet temporaire sur les statistiques."
 @export var icon: Texture2D
 
@@ -44,6 +52,12 @@ const POISON_NAMES: Array[String] = ["poison", "poisonHorny"]
 const LADDER_STATS: Array[int] = [Stat.ATTACK, Stat.DEFENSE, Stat.SPEED,
 		Stat.WILL_POWER, Stat.EVASION, Stat.PRECISION]
 
+## Énergie du Mystic (bouclier, drain). Un niveau = un stack ; elle ne baisse
+## pas avec les tours, chaque stack est dépensé par une attaque subie
+## (dégâts rendus à l'attaquant) ou par une attaque du masque à distance.
+const ENERGY := "Energy"
+const ENERGY_ICON := "res://UI/UI buffs/UI_buff_ENERGY.png"
+
 enum Tier { AUTO, NORMAL, BIG, VERY_BIG }
 ## Force du buff. AUTO la déduit de |amount| (≤5 normal, ≤10 gros, au-delà
 ## très gros). Normal : niveau 2 ou +1 niveau. Gros : niveau 2 ou +2.
@@ -57,10 +71,35 @@ enum Tier { AUTO, NORMAL, BIG, VERY_BIG }
 ## Monté par le personnage sur lui-même pendant son tour : ne baisse pas à
 ## la fin de ce tour-là.
 var fresh: bool = false
+## État posé par le jeu (ex. Frenzy à 100 de lust) : texte de l'infobulle
+## à la place de la durée ; ne s'use pas avec les tours, c'est le jeu qui
+## le retire quand la condition disparaît.
+@export_storage var status_text: String = ""
 
 
 func is_poison() -> bool:
 	return name in POISON_NAMES
+
+
+func is_energy() -> bool:
+	return name == ENERGY
+
+
+## Énergie à poser avec Character.add_buff : +`stacks` (1 à 3) niveaux.
+static func make_energy(stacks: int) -> Buff:
+	var b := Buff.new()
+	b.name = ENERGY
+	b.stat = Stat.OTHER
+	b.amount = 1
+	b.tier = clampi(stacks, Tier.NORMAL, Tier.VERY_BIG) as Tier
+	b.icon = load(ENERGY_ICON)
+	return b
+
+
+## Effet de l'énergie, pour les infobulles.
+func energy_text() -> String:
+	return "%d stack%s: %d damage\nSpent to strike back when attacked,\nor to boost a ranged mask attack" % [
+			level, "" if level == 1 else "s", amount]
 
 
 ## Vrai pour les buffs qui s'empilent sur une échelle (stats + poisons).
@@ -68,13 +107,15 @@ func is_poison() -> bool:
 func is_ladder() -> bool:
 	if fights_left > 0:
 		return false
-	if is_poison():
+	if is_poison() or is_energy():
 		return amount != 0
 	return stat in LADDER_STATS and amount != 0
 
 
 ## Une échelle par statistique, et une par type de poison.
 func ladder_key() -> String:
+	if is_energy():
+		return "energy"
 	return "poison:" + name if is_poison() else "stat:%d" % stat
 
 
@@ -130,7 +171,7 @@ func ladder_bbcode(vertical: bool = false) -> String:
 	var parts: Array[String] = []
 	for i in MAX_LEVEL:
 		var v: int = LADDER[i] * (1 if level > 0 else -1)
-		var txt := ("%d" % v) if is_poison() else ("%+d" % v)
+		var txt := ("%d" % v) if is_poison() or is_energy() else ("%+d" % v)
 		if i + 1 == absi(level):
 			parts.append("[color=%s][b][u]%s[/u][/b][/color]" % [col, txt])
 		elif i + 1 < absi(level):

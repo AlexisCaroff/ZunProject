@@ -24,4 +24,7 @@ func apply(user: Character, target: PositionSlot) -> void:
 
 		if Chartarget.characterData.IsDemon && !MagicDMG:
 			final_amount = int(amount/2.0)
+		# Stack d'énergie dépensé par cette attaque (cf. Skill.uses_energy).
+		if damage_target_stat == Stat.STAMINA and user.current_skill != null:
+			final_amount += user.current_skill.energy_bonus
 		Chartarget.take_damage(user, damage_target_stat, final_amount,MagicDMG)

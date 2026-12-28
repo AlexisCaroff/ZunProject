@@ -46,7 +46,7 @@ offset_left = -91.0
 offset_top = 35.0
 offset_right = -45.0
 offset_bottom = 58.0
-text = "horny"
+text = "lust"
 
 [node name="Area2D" type="Area2D" parent="."]
 visible = false

@@ -14,8 +14,8 @@ count = 1
 
 [resource]
 script = ExtResource("5_skill")
-name = "Make potion"
-description = "Brews a potion and puts it in the bag."
+name = "Alchemy"
+description = "Create potions."
 icon = ExtResource("4_icon")
 cost = 1
 standarEnd = true

@@ -1,5 +1,6 @@
-[gd_resource type="Resource" script_class="Skill" load_steps=8 format=3 uid="uid://droljic3741tj"]
+[gd_resource type="Resource" script_class="Skill" load_steps=9 format=3 uid="uid://droljic3741tj"]
 
+[ext_resource type="Texture2D" uid="uid://clvqybwb0fh7h" path="res://characters/charatexture/demo characters/ENEMY_slimepile_attack.png" id="1_w4sqw"]
 [ext_resource type="Script" uid="uid://cpvgnrd2pjm2j" path="res://Skill.gd" id="2_skill"]
 [ext_resource type="Script" uid="uid://mvqeauo7bwyy" path="res://actions/skillEffects/SwallowEffect.gd" id="3_swallow"]
 [ext_resource type="Texture2D" uid="uid://dd6hwp3hnsqp3" path="res://characters/charatexture/demo characters/ENEMY_slimepile_full.png" id="4_full"]
@@ -22,7 +23,7 @@ icon = ExtResource("6_icon")
 barkSkill = ""
 required_position = 1
 range = 1
-ImageSkill = ExtResource("4_full")
+ImageSkill = ExtResource("1_w4sqw")
 the_target_type = 0
 effects = Array[Resource]([SubResource("Resource_slimeswallow")])
 two_target_Type = false
@@ -45,4 +46,6 @@ caster_effect_anchor = 0
 target_effect_anchor = 2
 is_beneficial = false
 skip_target_return_anim = true
+uses_energy = false
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

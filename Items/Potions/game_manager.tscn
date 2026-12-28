@@ -1,10 +1,9 @@
-[gd_scene load_steps=41 format=3 uid="uid://dg0coy6r6f1ww"]
+[gd_scene load_steps=40 format=3 uid="uid://dg0coy6r6f1ww"]
 
 [ext_resource type="Script" uid="uid://d12jn42j03tgg" path="res://GameManager.gd" id="1_60im0"]
 [ext_resource type="Resource" uid="uid://7dlbup10473y" path="res://lvl/donjonTestePorte.tres" id="2_awj4p"]
 [ext_resource type="Resource" uid="uid://bjupnilvigvhl" path="res://lvl/salle0/Salle0.tres" id="3_fklad"]
 [ext_resource type="Script" uid="uid://ha2eko5otag4" path="res://Items/ItemScripts/Equipement.gd" id="4_y4st3"]
-[ext_resource type="Resource" uid="uid://bovg8sutwbfkk" path="res://Items/itemsRessources/keyRoom1.tres" id="5_8tqqo"]
 [ext_resource type="Resource" uid="uid://cjepo021b58y5" path="res://Items/Potions/PotionCombatDrug.tres" id="6_idef8"]
 [ext_resource type="Resource" uid="uid://e44xg4hlvlih" path="res://Items/Potions/PotionWill.tres" id="8_ih7h0"]
 [ext_resource type="Resource" uid="uid://rhqy4lm1q0e0" path="res://Items/loot/PotionLootTable.tres" id="9_6s4fx"]
@@ -19,7 +18,7 @@
 [ext_resource type="Texture2D" uid="uid://u4r16y7nxe6o" path="res://logo.png" id="18_3etqm"]
 [ext_resource type="Script" uid="uid://nd54d0xcos1m" path="res://UI/SceneTransition.gd" id="19_mpws4"]
 [ext_resource type="PackedScene" uid="uid://bvgh80ryq8f31" path="res://UI/cinematic/introCinematc.tscn" id="20_pmv4k"]
-[ext_resource type="Texture2D" uid="uid://b5cqyywvqxjb8" path="res://tuto/intro1.png" id="21_i2pec"]
+[ext_resource type="Texture2D" uid="uid://cg8de2w1jglg1" path="res://lvl/Tuto/tuto/tuto_intro.png" id="21_i2pec"]
 [ext_resource type="Script" uid="uid://b1luajn2l3jft" path="res://UI/IntroWarnning.gd" id="22_j8vvw"]
 [ext_resource type="Script" uid="uid://devdej4xpva2i" path="res://UI/camera_2d.gd" id="23_gwmfq"]
 [ext_resource type="Script" uid="uid://hqfnhl3n6kn" path="res://UI/button_journal.gd" id="24_54oh6"]
@@ -48,7 +47,7 @@ donjon = ExtResource("2_awj4p")
 TheRoom_we_are_in = ExtResource("3_fklad")
 LastRoom_we_were_in = ExtResource("3_fklad")
 last_room_Ressource = ExtResource("3_fklad")
-inventory = Array[ExtResource("4_y4st3")]([ExtResource("5_8tqqo"), ExtResource("6_idef8"), ExtResource("8_ih7h0")])
+inventory = Array[ExtResource("4_y4st3")]([ExtResource("6_idef8"), ExtResource("8_ih7h0")])
 loot_table = ExtResource("9_6s4fx")
 characters = Array[ExtResource("10_elie0")]([ExtResource("11_nq4xm"), ExtResource("12_e3ly7"), ExtResource("13_um5rx"), ExtResource("14_hmybu")])
 taste_roll_scene = ExtResource("15_4hqhr")
@@ -140,9 +139,8 @@ script = ExtResource("19_mpws4")
 [node name="Cinematic" parent="SceneTransition" instance=ExtResource("20_pmv4k")]
 
 [node name="TextureRect" type="TextureRect" parent="SceneTransition"]
-offset_right = 40.0
-offset_bottom = 40.0
-scale = Vector2(0.75, 0.75)
+offset_right = 1920.0
+offset_bottom = 1080.0
 texture = ExtResource("21_i2pec")
 script = ExtResource("22_j8vvw")
 

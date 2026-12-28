@@ -21,11 +21,16 @@ func _on_button_button_down() -> void:
 			CampSkill.TargetType.ALLY:
 				skill.use(campement.selected_chara,selfoccupant)
 		campement.noCharacterSelected()
-		campement.exitButton.visible=false
+		campement._targeting = false
 	else :
 		# Pendant une action d'amour, un personnage non ciblable dit pourquoi
 		# au lieu d'être sélectionné.
-		if campement.show_love_refusal(occupant):
+		var refused: bool = campement.show_love_refusal(occupant)
+		# Cible non valide pendant le ciblage : on quitte le mode ciblage.
+		if campement.is_targeting():
+			campement.cancel_targeting()
+			return
+		if refused:
 			return
 		campement.changeSelectedCharacter(occupant)
 func get_ui()-> CharaUi:

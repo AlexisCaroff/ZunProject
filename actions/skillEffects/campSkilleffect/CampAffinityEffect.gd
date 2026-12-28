@@ -43,7 +43,7 @@ func apply(user: CharaCamp, target: CharaCamp):
 			for c in target.camp.characters:
 				if c is CharaCamp and c != target:
 					var o: CharacterData = c.characterData
-					t.affinity[o.Charaname] = clampi(int(t.affinity.get(o.Charaname, 0)) + gain, 0, 100)
+					t.change_affinity(o.Charaname, gain)
 			target.animate_heal(gain, user, Color.HOT_PINK)
 		Between.SPARRING:
 			# Appliqué une seule fois : quand la cible est le plus faible en ATK.
@@ -66,8 +66,7 @@ func _mutual(a: CharaCamp, b: CharaCamp) -> void:
 	if gain == 0:
 		b.say("...")
 		return
-	u.affinity[t.Charaname] = clampi(int(u.affinity.get(t.Charaname, 0)) + gain, 0, 100)
-	t.affinity[u.Charaname] = clampi(int(t.affinity.get(u.Charaname, 0)) + gain, 0, 100)
+	u.change_mutual_affinity(t, gain)
 	b.animate_heal(gain, a, Color.HOT_PINK)
 
 

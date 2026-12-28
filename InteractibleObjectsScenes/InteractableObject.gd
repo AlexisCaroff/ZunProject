@@ -12,8 +12,10 @@ var room: RoomResource = null
 @onready var button: Button = $Button
 @onready var dialogue_manager: DialogueManager = $DialogueManager
 @onready var etiquette = $etiquette
-@export  var big_size = Vector2(0.8, 0.8)
-@export  var startsize = Vector2(0.6, 0.6)
+## Taille de l'étiquette « Investigate » au survol (de startsize à big_size).
+## Valeurs par défaut = réglage du coffre du Hall1, le bon.
+@export  var big_size = Vector2(0.4, 0.4)
+@export  var startsize = Vector2(0.1, 0.1)
 var current_tween: Tween = null
 @export var item_ui_scene: PackedScene = preload("res://UI/item_ui.tscn")
 @export var openedSprite: Texture2D
@@ -27,8 +29,17 @@ const OUTLINE_SHADER := preload("res://characters/character_outline.gdshader")
 @export var outline_color: Color = Color(0.93, 0.78, 0.45, 1.0)
 
 
+## Bord gauche de l'étiquette « Investigate » (position de la scène) : elle
+## grossit depuis ce bord vers la droite, centrée verticalement.
+var _etq_left := 0.0
+
+
 func _ready():
 	_setup_outline()
+	if etiquette is Sprite2D and etiquette.texture != null:
+		_etq_left = etiquette.position.x - etiquette.texture.get_width() * etiquette.scale.x * 0.5
+	# Cachée jusqu'au premier survol, même si la scène l'a laissée visible.
+	etiquette.visible = false
 	button.connect("button_down", start_interaction)
 	button.connect("mouse_entered", _on_button_mouse_entered)
 	button.connect("mouse_exited", _on_button_mouse_exited)
@@ -253,7 +264,10 @@ func _return_to_place() -> void:
 # ════════════════════════════════════════════════════════════════════
 
 ## Compétence dont on rejoue l'animation (image, VFX lanceur et impact).
-const TRAP_SKILL := preload("res://actions/ennemiCombatSkills/tentacleAttack.tres")
+## Chemin et non preload() : préchargée pendant la compilation des scripts, la
+## compétence arrivait avant DamageEffect.gd et perdait son effet — dans le jeu
+## exporté, les Spitters ne faisaient alors aucun dégât avec cette attaque.
+const TRAP_SKILL := "res://actions/ennemiCombatSkills/tentacleAttack.tres"
 ## Dialogue joué après l'attaque. {A} = personnage actif, {B} = un autre
 ## membre de l'équipe.
 const TRAP_DIALOGUE := "res://dialogue/chest_trap_slime.txt"
@@ -267,7 +281,16 @@ func _spring_trap(gm: GameManager) -> void:
 	var target := _active_explo_character()
 	if target != null:
 		await _play_trap_attack(target)
+	# Pendant la discussion, le personnage se redresse (sprite normal) ; il se
+	# penche de nouveau sur le coffre ensuite, pour prendre le butin.
+	var pose: Texture2D = null
+	if target != null:
+		pose = target.sprite.texture
+		target.sprite.texture = _walker_rest_texture if _walker_rest_texture != null \
+				else target.characterData.portrait_texture
 	await _play_trap_dialogue(gm, target)
+	if target != null and is_instance_valid(target) and pose != null:
+		target.sprite.texture = pose
 
 
 ## Personnage sélectionné en exploration (le « personnage actif »).
@@ -283,7 +306,7 @@ func _active_explo_character() -> CharaExplo:
 ## Rejoue l'attaque « Tentacles Attack » du Spitter sur `target` : le slime
 ## jaillit du coffre jusqu'au contact, impact sur le héros, puis il repart.
 func _play_trap_attack(target: CharaExplo) -> void:
-	var skill: Skill = TRAP_SKILL
+	var skill: Skill = load(TRAP_SKILL)
 	var host := get_parent()
 
 	# Voile sombre sur toute la vue (bloque aussi les clics).
@@ -326,7 +349,8 @@ func _play_trap_attack(target: CharaExplo) -> void:
 	body.position = (hero_center - target.global_position) / k
 	slime.add_child(body)
 
-	var start := SpriteOlder.global_position if SpriteOlder != null else global_position
+	# Centre réellement dessiné du coffre (pas l'origine du sprite).
+	var start := _chest_center()
 	# Côté d'où vient le slime. Les dessins regardent vers la droite : en
 	# combat les ennemis (à droite) sont retournés (flip_h), on fait pareil.
 	var side := 1.0 if start.x >= target.global_position.x else -1.0
@@ -340,7 +364,11 @@ func _play_trap_attack(target: CharaExplo) -> void:
 	# vers le personnage qui s'y est penché.
 	if side * (dest.x - start.x) > 0.0:
 		dest.x = start.x - body.position.x * k.x
-	slime.global_position = start
+	# Le dessin du slime est décalé dans son nœud (body.position) : on place
+	# le nœud pour que le dessin, à sa taille de départ, sorte du centre du
+	# coffre.
+	var spawn := start - body.position * k * 0.3
+	slime.global_position = spawn
 	slime.scale = k * 0.3
 	slime.modulate.a = 0.0
 	host.add_child(slime)
@@ -377,7 +405,7 @@ func _play_trap_attack(target: CharaExplo) -> void:
 
 	# Le slime replonge dans le coffre et file.
 	var back := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
-	back.tween_property(slime, "global_position", start, 0.25)
+	back.tween_property(slime, "global_position", spawn, 0.25)
 	back.tween_property(slime, "scale", k * 0.3, 0.25)
 	back.tween_property(slime, "modulate:a", 0.0, 0.25)
 	back.tween_property(veil, "color:a", 0.0, 0.3)
@@ -565,24 +593,49 @@ func _on_button_mouse_entered() -> void:
 	if button.disabled:
 		return
 	_set_outline(true)
-	etiquette.scale = startsize
+	_set_etiquette_scale(startsize)
 	etiquette.visible = true
 	if current_tween:
 		current_tween.kill()
 	current_tween = create_tween()
-	current_tween.tween_property(etiquette, "scale", big_size, 0.2)
+	current_tween.tween_method(_set_etiquette_scale, startsize, big_size, 0.2)
 
 
 func _on_button_mouse_exited() -> void:
 	_set_outline(false)
 	if button.disabled:
 		return
-	etiquette.scale = big_size
+	_set_etiquette_scale(big_size)
 
 	if current_tween:
 		current_tween.kill()
 
 	current_tween = create_tween()
-	current_tween.tween_property(etiquette, "scale", startsize, 0.2)
+	current_tween.tween_method(_set_etiquette_scale, big_size, startsize, 0.2)
 	await current_tween.finished
 	etiquette.visible = false
+
+
+## Échelle de l'étiquette avec le bord gauche fixe (le Sprite2D est centré :
+## on décale sa position de la moitié de sa largeur).
+func _set_etiquette_scale(sc: Vector2) -> void:
+	etiquette.scale = sc
+	if etiquette is Sprite2D and etiquette.texture != null:
+		etiquette.position.x = _etq_left + etiquette.texture.get_width() * sc.x * 0.5
+
+
+## Centre de la partie dessinée du coffre, en coordonnées globales.
+func _chest_center() -> Vector2:
+	if SpriteOlder == null:
+		return global_position
+	var c := SpriteOlder.global_position
+	var tex := SpriteOlder.texture
+	if tex == null:
+		return c
+	var u := _used_rect(tex)
+	var local := u.get_center() + SpriteOlder.offset
+	if SpriteOlder.centered:
+		local -= tex.get_size() * 0.5
+	if SpriteOlder.flip_h:
+		local.x = -local.x
+	return SpriteOlder.global_transform * local

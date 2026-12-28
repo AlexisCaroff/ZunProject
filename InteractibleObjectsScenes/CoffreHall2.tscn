@@ -15,8 +15,6 @@
 [node name="Object1" type="Node2D"]
 script = ExtResource("1_38tqj")
 data = ExtResource("2_okxww")
-big_size = Vector2(0.4, 0.4)
-startsize = Vector2(0.1, 0.1)
 openedSprite = ExtResource("2_mwu50")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]

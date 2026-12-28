@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="Skill" load_steps=7 format=3 uid="uid://7y1uscqt8y07"]
+[gd_resource type="Resource" script_class="Skill" load_steps=8 format=3 uid="uid://7y1uscqt8y07"]
 
 [ext_resource type="Script" uid="uid://cpvgnrd2pjm2j" path="res://Skill.gd" id="2_skill"]
 [ext_resource type="Script" uid="uid://c4op3s2kiy4s2" path="res://actions/skillEffects/InterceptEffect.gd" id="3_intercept"]
 [ext_resource type="Texture2D" uid="uid://b4a5l81b2i8a5" path="res://actions/actiontexture/taunt.png" id="4_icon"]
 [ext_resource type="Texture2D" uid="uid://ci0p52xg6cm8s" path="res://characters/charatexture/demo characters/ENEMY_stoneslime_charge.png" id="5_image"]
 [ext_resource type="PackedScene" uid="uid://ounw7l2iaxnn" path="res://actions/skillEffects/FX/Scene/Taunt_fx.tscn" id="6_fx"]
+[ext_resource type="AudioStream" uid="uid://bbpuxnhnqlldk" path="res://Audio/combatMagic.mp3" id="sfx_magic"]
 
 [sub_resource type="Resource" id="Resource_stonewall"]
 script = ExtResource("3_intercept")
@@ -18,6 +19,7 @@ description = "Guards an ally for 2 turns: single-target attacks aimed at it hit
 Target: ally
 Never misses"
 icon = ExtResource("4_icon")
+attack_sound = ExtResource("sfx_magic")
 barkSkill = ""
 required_position = 0
 range = 3
@@ -44,4 +46,6 @@ caster_effect_anchor = 0
 target_effect_anchor = 1
 is_beneficial = true
 skip_target_return_anim = false
+uses_energy = false
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

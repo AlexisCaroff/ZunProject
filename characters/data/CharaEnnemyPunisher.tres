@@ -8,7 +8,7 @@
 [ext_resource type="Script" uid="uid://ha2eko5otag4" path="res://Items/ItemScripts/Equipement.gd" id="6_y6lxd"]
 [ext_resource type="Texture2D" uid="uid://dlcjkvugg0br8" path="res://characters/exploPortrait/PunisherExploPortrait.png" id="7_l4hkq"]
 [ext_resource type="Texture2D" uid="uid://d3knbe31r0cgx" path="res://characters/characterInitiative/PunishersIniPortrait.png" id="8_6liig"]
-[ext_resource type="Script" path="res://scripts/exploration/ExplorationSkill.gd" id="8_l4hkq"]
+[ext_resource type="Script" uid="uid://d35547qcdy43f" path="res://scripts/exploration/ExplorationSkill.gd" id="8_l4hkq"]
 [ext_resource type="Texture2D" uid="uid://deg5h8trputmj" path="res://characters/charatexture/demo characters/INQUISITION_punisher_idle.png" id="8_p1wfb"]
 [ext_resource type="Script" uid="uid://bx35gsfx53hqh" path="res://scripts/Characters/CharacterData.gd" id="10_oumc8"]
 [ext_resource type="Resource" uid="uid://c4nfaoik03hsb" path="res://actions/ennemiCombatSkills/Shield.tres" id="10_u85jh"]
@@ -25,6 +25,8 @@ metadata/_custom_type_script = "uid://db1m8vwgp38yx"
 [resource]
 script = ExtResource("10_oumc8")
 headPosition = Vector2(1, -80)
+frenzy_offset = Vector2(42, -8)
+camp_head = Vector2(0, 0)
 torso_Position = Vector2(0, -40)
 portrait_texture = ExtResource("8_p1wfb")
 explorationPortrait = ExtResource("7_l4hkq")

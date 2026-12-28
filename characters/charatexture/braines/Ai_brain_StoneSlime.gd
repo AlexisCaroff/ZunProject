@@ -44,7 +44,7 @@ func decide_action(owner: Character, heroes: Array, enemies: Array) -> Dictionar
 	# ── 1. Il veut la première ligne ─────────────────────────────────
 	if not in_front:
 		var move := _find(usable, move_skill_name)
-		var free_front := cm.enemy_positions.filter(
+		var free_front := cm.enemy_positions.slice(0, 4).filter(
 			func(p: PositionSlot) -> bool:
 				return p.position_data != null \
 					and p.position_data.isFront \
@@ -83,12 +83,14 @@ func decide_action(owner: Character, heroes: Array, enemies: Array) -> Dictionar
 		if ward2 != null:
 			return {"skill": wall, "target": [ward2] as Array[PositionSlot]}
 
+	# Délogé et première ligne pleine : il reprend une place à l'avant en
+	# échangeant avec un allié. Déjà à l'avant, il y reste. Ne jamais piocher
+	# dans toutes les positions : la 5e est la case « capturé », posée presque
+	# sur la dernière, et il se retrouvait sur un autre ennemi.
 	var move2 := _find(usable, move_skill_name)
-	if move2 != null:
-		var free := cm.enemy_positions.filter(
-			func(p: PositionSlot) -> bool: return not p.is_occupied())
-		if not free.is_empty():
-			var dest2: PositionSlot = free[randi() % free.size()]
+	if move2 != null and not in_front:
+		var dest2 := _front_destination(cm, owner)
+		if dest2 != null:
 			return {"skill": move2, "target": [dest2] as Array[PositionSlot]}
 
 	return {}

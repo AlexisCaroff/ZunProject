@@ -11,6 +11,7 @@ signal history_finished
 
 func _ready():
 	close_button.pressed.connect(close)
+	close_button.add_to_group(DialogueShield.BUTTON_GROUP)
 
 	if history_scene:
 		setup_from_resource(history_scene)

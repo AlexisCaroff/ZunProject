@@ -3,6 +3,10 @@ extends Resource
 
 @export var room_id: String = ""   # identifiant unique de la salle
 @export var position_on_map: int
+## Salle de la mini-carte sur laquelle afficher celle-ci, quand elle n'y a pas
+## son propre dessin (ex. le combat du tuto, qui se passe dans le jardin
+## d'arrivée, « Salle0 »). Vide = room_id.
+@export var map_room_id: String = ""
 @export var door_scene: PackedScene
 @export var Blocked_door_scene: PackedScene
 @export var door_scene_History: HistoryScene

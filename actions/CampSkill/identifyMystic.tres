@@ -11,7 +11,7 @@ script = ExtResource("2_ident")
 [resource]
 script = ExtResource("4_skill")
 name = "Assessment"
-description = "Identifies every item the party carries and reveals corrupted items and their effects."
+description = "Identify the effects of items in your inventory."
 icon = ExtResource("3_icon")
 cost = 1
 standarEnd = true

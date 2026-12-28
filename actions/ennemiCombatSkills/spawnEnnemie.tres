@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Skill" load_steps=8 format=3 uid="uid://b4okliodacjdm"]
+[gd_resource type="Resource" script_class="Skill" load_steps=9 format=3 uid="uid://b4okliodacjdm"]
 
 [ext_resource type="Texture2D" uid="uid://bj666rkm2544o" path="res://characters/boss assets/BOSS_broodM_spawn.png" id="1_oeisb"]
 [ext_resource type="PackedScene" uid="uid://cj6jxdl7uv8ea" path="res://actions/skillEffects/FX/Scene/SpawnSpitter.tscn" id="2_48h3l"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://cpvgnrd2pjm2j" path="res://Skill.gd" id="2_tmr80"]
 [ext_resource type="Script" uid="uid://dh0x1pgx4tqgk" path="res://actions/skillEffects/Spawn.gd" id="3_oeisb"]
 [ext_resource type="Texture2D" uid="uid://b80ji1xecaebl" path="res://actions/actiontexture/spawnSlime.png" id="4_48h3l"]
+[ext_resource type="AudioStream" uid="uid://bbpuxnhnqlldk" path="res://Audio/combatMagic.mp3" id="sfx_magic"]
 
 [sub_resource type="Resource" id="Resource_cne8y"]
 script = ExtResource("3_oeisb")
@@ -21,6 +22,7 @@ descriptionName = "invocation"
 description = "Summons 1 Spitter.
 Target: an ally slot"
 icon = ExtResource("4_48h3l")
+attack_sound = ExtResource("sfx_magic")
 barkSkill = ""
 required_position = 0
 range = 3
@@ -47,4 +49,6 @@ caster_effect_anchor = 0
 target_effect_anchor = 1
 is_beneficial = true
 skip_target_return_anim = false
+uses_energy = false
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

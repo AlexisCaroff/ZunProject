@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://bjsbovfjff2wo" path="res://actions/skillEffects/DamageEffect.gd" id="2_dmg"]
 [ext_resource type="Texture2D" uid="uid://bywr6bvpagx5v" path="res://actions/actiontexture/UI icons/ICON_hunter_stab.png" id="3_icon"]
 [ext_resource type="Texture2D" uid="uid://cdhidvnxb6h10" path="res://characters/charatexture/demo characters/HERO_hunter_thrust.png" id="4_image"]
-[ext_resource type="AudioStream" uid="uid://dovp7wcqjx7ux" path="res://actions/sound/Weapon Sword Whips 02.wav" id="5_sound"]
+[ext_resource type="AudioStream" path="res://Audio/sword-sound-260274.mp3" id="5_sound"]
 [ext_resource type="PackedScene" uid="uid://dacqrw5c17fup" path="res://actions/skillEffects/FX/Scene/dashAttack.tscn" id="6_castfx"]
 [ext_resource type="PackedScene" uid="uid://cqea4mekfk8gb" path="res://actions/skillEffects/FX/Scene/hit_standar.tscn" id="7_hitfx"]
 

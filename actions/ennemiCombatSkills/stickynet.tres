@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Skill" load_steps=15 format=3 uid="uid://b12yj86cv1lo7"]
+[gd_resource type="Resource" script_class="Skill" load_steps=16 format=3 uid="uid://b12yj86cv1lo7"]
 
 [ext_resource type="Texture2D" uid="uid://dflxvs46sww1w" path="res://characters/charatexture/demo characters/ENEMY_nymph_F_shoot.png" id="1_4y5k8"]
 [ext_resource type="Script" uid="uid://tjywmaoy4ejj" path="res://actions/skillEffects/StunEffect.gd" id="2_g222q"]
@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://drpnss51hobsj" path="res://UI/debuffAtt.png" id="5_j4j7o"]
 [ext_resource type="Texture2D" uid="uid://qx0s5ypu8xhq" path="res://UI/star.png" id="7_df3d6"]
 [ext_resource type="PackedScene" uid="uid://dbup2xsc10i5v" path="res://actions/skillEffects/FX/Scene/stickynetTarget.tscn" id="10_df3d6"]
+[ext_resource type="AudioStream" uid="uid://dff0j6a6agrdd" path="res://Audio/projectile.mp3" id="sfx_projectile"]
 
 [sub_resource type="Resource" id="Resource_coij5"]
 script = ExtResource("2_g222q")
@@ -52,6 +53,7 @@ descriptionName = "Stickynet"
 description = "Stunned (the hero skips its next turn), Exposed -2 steps and Weakened -1 step.
 Target: hero | Range: 3 | From: back row"
 icon = ExtResource("4_j4j7o")
+attack_sound = ExtResource("sfx_projectile")
 barkSkill = ""
 required_position = 2
 range = 3
@@ -79,4 +81,6 @@ caster_effect_anchor = 0
 target_effect_anchor = 2
 is_beneficial = false
 skip_target_return_anim = false
+uses_energy = false
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

@@ -8,14 +8,14 @@
 offsets = PackedFloat32Array(0, 0.633962, 1)
 colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0)
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_gqb8d"]
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_hwr0n"]
 gradient = SubResource("Gradient_lnhv2")
 
 [sub_resource type="Curve" id="Curve_jsytc"]
 _data = [Vector2(0, 0.516854), 0.0, 0.0, 0, 0, Vector2(1, 0.678476), 0.0, 0.0, 0, 0]
 point_count = 2
 
-[sub_resource type="CurveTexture" id="CurveTexture_jsytc"]
+[sub_resource type="CurveTexture" id="CurveTexture_1agoy"]
 curve = SubResource("Curve_jsytc")
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_ob8fu"]
@@ -32,9 +32,9 @@ spread = 0.0
 gravity = Vector3(0, -10, 0)
 scale_min = 8.0
 scale_max = 10.0
-scale_curve = SubResource("CurveTexture_jsytc")
+scale_curve = SubResource("CurveTexture_1agoy")
 color = Color(1, 1, 1, 0.3)
-color_ramp = SubResource("GradientTexture1D_gqb8d")
+color_ramp = SubResource("GradientTexture1D_hwr0n")
 hue_variation_min = -2.23517e-08
 hue_variation_max = 0.02
 turbulence_noise_strength = 2.0
@@ -43,14 +43,14 @@ turbulence_noise_strength = 2.0
 offsets = PackedFloat32Array(0, 0.515, 1)
 colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.515, 1, 1, 1, 0)
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_eh3gh"]
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_2pi5n"]
 gradient = SubResource("Gradient_guu50")
 
 [sub_resource type="Curve" id="Curve_bphwe"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.50885, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
 point_count = 3
 
-[sub_resource type="CurveTexture" id="CurveTexture_5yasp"]
+[sub_resource type="CurveTexture" id="CurveTexture_lrgpf"]
 width = 255
 curve = SubResource("Curve_bphwe")
 
@@ -69,8 +69,8 @@ radial_accel_max = 46.81
 damping_min = 0.5
 damping_max = 1.0
 scale_max = 1.5
-scale_curve = SubResource("CurveTexture_5yasp")
-color_ramp = SubResource("GradientTexture1D_eh3gh")
+scale_curve = SubResource("CurveTexture_lrgpf")
+color_ramp = SubResource("GradientTexture1D_2pi5n")
 turbulence_enabled = true
 
 [node name="charmed" type="Node2D"]

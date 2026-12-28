@@ -1,0 +1,379 @@
+[gd_scene load_steps=25 format=3 uid="uid://dmcvrj4i4vf84"]
+
+[ext_resource type="Texture2D" uid="uid://hrylqwnnfyxd" path="res://UI/LOGO_big.png" id="1_logo"]
+[ext_resource type="Texture2D" uid="uid://ckit6w6521v7t" path="res://actions/damageEffect/damageeffecttexture/charmesmog.png" id="1_p7blq"]
+[ext_resource type="FontFile" uid="uid://dnslgqwusbs67" path="res://UI/Euphorigenic.otf" id="2_font"]
+[ext_resource type="Texture2D" uid="uid://ciicu0hgenhgw" path="res://actions/skillEffects/FX/FX_stamina002.png" id="3_fx"]
+[ext_resource type="Script" uid="uid://5ecitpy2nfb" path="res://UI/playtest_join.gd" id="4_join"]
+[ext_resource type="Texture2D" uid="uid://swq5187cxrl" path="res://UI/Circle.png" id="6_0wj7e"]
+
+[sub_resource type="Gradient" id="Gradient_5judf"]
+offsets = PackedFloat32Array(0, 0.515, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.515, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_eh3gh"]
+gradient = SubResource("Gradient_5judf")
+
+[sub_resource type="Curve" id="Curve_0d373"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.50885, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_5yasp"]
+width = 255
+curve = SubResource("Curve_0d373")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_bayhr"]
+particle_flag_disable_z = true
+emission_shape_scale = Vector3(0.5, 0.5, 0.5)
+emission_shape = 1
+emission_sphere_radius = 32.0
+inherit_velocity_ratio = 1.0
+spread = 90.406
+initial_velocity_min = 100.0
+initial_velocity_max = 200.0
+gravity = Vector3(400, 0, 0)
+radial_accel_min = -64.52
+radial_accel_max = 46.81
+damping_min = 0.5
+damping_max = 1.0
+scale_min = 0.2
+scale_curve = SubResource("CurveTexture_5yasp")
+color_ramp = SubResource("GradientTexture1D_eh3gh")
+turbulence_enabled = true
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_p7blq"]
+particle_flag_disable_z = true
+emission_shape_scale = Vector3(0.5, 0.5, 0.5)
+emission_shape = 1
+emission_sphere_radius = 32.0
+inherit_velocity_ratio = 1.0
+spread = 90.406
+initial_velocity_min = 100.0
+initial_velocity_max = 200.0
+gravity = Vector3(-400, 0, 0)
+radial_accel_min = -64.52
+radial_accel_max = 46.81
+damping_min = 0.5
+damping_max = 1.0
+scale_min = 0.2
+scale_curve = SubResource("CurveTexture_5yasp")
+color_ramp = SubResource("GradientTexture1D_eh3gh")
+turbulence_enabled = true
+
+[sub_resource type="Gradient" id="Gradient_khrpw"]
+offsets = PackedFloat32Array(0, 0.633962, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_gqb8d"]
+gradient = SubResource("Gradient_khrpw")
+
+[sub_resource type="Curve" id="Curve_fu2ew"]
+_data = [Vector2(0, 0.516854), 0.0, 0.0, 0, 0, Vector2(1, 0.678476), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_jsytc"]
+curve = SubResource("Curve_fu2ew")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_0wj7e"]
+lifetime_randomness = 0.24
+particle_flag_disable_z = true
+particle_flag_damping_as_friction = true
+emission_shape_scale = Vector3(1, 1, 0)
+emission_shape = 1
+emission_sphere_radius = 20.0
+angle_min = -9.99999
+angle_max = 10.0
+direction = Vector3(0, -1, 0)
+spread = 0.0
+gravity = Vector3(-100, -10, 0)
+scale_min = 2.0
+scale_max = 6.0
+scale_curve = SubResource("CurveTexture_jsytc")
+color = Color(1, 1, 1, 0.3)
+color_ramp = SubResource("GradientTexture1D_gqb8d")
+hue_variation_min = -2.23517e-08
+hue_variation_max = 0.02
+turbulence_noise_strength = 2.0
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_khrpw"]
+lifetime_randomness = 0.24
+particle_flag_disable_z = true
+particle_flag_damping_as_friction = true
+emission_shape_scale = Vector3(1, 1, 0)
+emission_shape = 1
+emission_sphere_radius = 20.0
+angle_min = -9.99999
+angle_max = 10.0
+direction = Vector3(0, -1, 0)
+spread = 0.0
+gravity = Vector3(100, -10, 0)
+scale_min = 2.0
+scale_max = 6.0
+scale_curve = SubResource("CurveTexture_jsytc")
+color = Color(1, 1, 1, 0.3)
+color_ramp = SubResource("GradientTexture1D_gqb8d")
+hue_variation_min = -2.23517e-08
+hue_variation_max = 0.02
+turbulence_noise_strength = 2.0
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_fu2ew"]
+lifetime_randomness = 0.24
+particle_flag_disable_z = true
+particle_flag_damping_as_friction = true
+emission_shape_scale = Vector3(1, 1, 0)
+emission_shape = 1
+emission_sphere_radius = 20.0
+angle_min = -9.99999
+angle_max = 10.0
+direction = Vector3(0, -1, 0)
+spread = 0.0
+gravity = Vector3(0, -10, 0)
+scale_min = 2.0
+scale_max = 6.0
+scale_curve = SubResource("CurveTexture_jsytc")
+scale_over_velocity_max = 2.65
+color = Color(1, 1, 1, 0.3)
+color_ramp = SubResource("GradientTexture1D_gqb8d")
+hue_variation_min = -2.23517e-08
+hue_variation_max = 0.02
+turbulence_noise_strength = 2.0
+
+[sub_resource type="Gradient" id="Gradient_g67v4"]
+offsets = PackedFloat32Array(0, 0.109005, 0.578199, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.962766, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_vq26v"]
+gradient = SubResource("Gradient_g67v4")
+
+[sub_resource type="Curve" id="Curve_2fitg"]
+_data = [Vector2(0, 0.478669), 0.0, 0.0, 0, 0, Vector2(0.202532, 0.797753), 0.0, 0.0, 0, 0, Vector2(0.409283, 0.539326), 0.0, 0.0, 0, 0, Vector2(0.607595, 0.831461), 0.0, 0.0, 0, 0, Vector2(0.810127, 0.494382), 0.0, 0.0, 0, 0, Vector2(1, 0.797753), 0.0, 0.0, 0, 0]
+point_count = 6
+
+[sub_resource type="CurveTexture" id="CurveTexture_arnps"]
+curve = SubResource("Curve_2fitg")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_4wpsh"]
+particle_flag_disable_z = true
+direction = Vector3(0, 0, 0)
+spread = 90.0
+angular_velocity_min = -30.0
+angular_velocity_max = 30.0
+gravity = Vector3(0, 0, 0)
+scale_max = 1.5
+scale_curve = SubResource("CurveTexture_arnps")
+color = Color(0.59425, 0.439629, 1, 1)
+color_ramp = SubResource("GradientTexture1D_vq26v")
+
+[node name="PlaytestInvite" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="ColorRect" type="ColorRect" parent="CanvasLayer"]
+offset_right = 1920.0
+offset_bottom = 1080.0
+color = Color(0, 0, 0, 1)
+
+[node name="GPUParticles2D2" type="GPUParticles2D" parent="CanvasLayer"]
+modulate = Color(0.807843, 0, 0.866667, 0.258824)
+position = Vector2(989, 969)
+scale = Vector2(0.5, 0.5)
+amount = 20
+texture = ExtResource("6_0wj7e")
+lifetime = 5.0
+randomness = 1.0
+process_material = SubResource("ParticleProcessMaterial_bayhr")
+
+[node name="GPUParticles2D3" type="GPUParticles2D" parent="CanvasLayer"]
+modulate = Color(0.807843, 0, 0.866667, 0.258824)
+position = Vector2(942, 969)
+scale = Vector2(0.5, 0.5)
+amount = 20
+texture = ExtResource("6_0wj7e")
+lifetime = 5.0
+randomness = 1.0
+process_material = SubResource("ParticleProcessMaterial_p7blq")
+
+[node name="heartParticules" type="GPUParticles2D" parent="CanvasLayer"]
+modulate = Color(0.807843, 0, 0.866667, 0.258824)
+position = Vector2(1131, 967)
+amount = 20
+texture = ExtResource("1_p7blq")
+lifetime = 2.0
+preprocess = 10.0
+randomness = 1.0
+visibility_rect = Rect2(-200, -200, 400, 400)
+process_material = SubResource("ParticleProcessMaterial_0wj7e")
+
+[node name="heartParticules5" type="GPUParticles2D" parent="CanvasLayer"]
+modulate = Color(0.807843, 0, 0.866667, 0.258824)
+position = Vector2(862, 967)
+amount = 20
+texture = ExtResource("1_p7blq")
+lifetime = 2.0
+preprocess = 10.0
+randomness = 1.0
+visibility_rect = Rect2(-200, -200, 400, 400)
+process_material = SubResource("ParticleProcessMaterial_0wj7e")
+
+[node name="heartParticules2" type="GPUParticles2D" parent="CanvasLayer"]
+modulate = Color(0.807843, 0, 0.866667, 0.258824)
+position = Vector2(764, 968)
+amount = 20
+texture = ExtResource("1_p7blq")
+lifetime = 2.0
+preprocess = 10.0
+randomness = 1.0
+visibility_rect = Rect2(-200, -200, 400, 400)
+process_material = SubResource("ParticleProcessMaterial_khrpw")
+
+[node name="heartParticules4" type="GPUParticles2D" parent="CanvasLayer"]
+modulate = Color(0.807843, 0, 0.866667, 0.258824)
+position = Vector2(1067, 962)
+amount = 20
+texture = ExtResource("1_p7blq")
+lifetime = 2.0
+preprocess = 10.0
+randomness = 1.0
+visibility_rect = Rect2(-200, -200, 400, 400)
+process_material = SubResource("ParticleProcessMaterial_khrpw")
+
+[node name="heartParticules3" type="GPUParticles2D" parent="CanvasLayer"]
+modulate = Color(0.807843, 0, 0.866667, 0.258824)
+position = Vector2(998, 967)
+amount = 20
+texture = ExtResource("1_p7blq")
+lifetime = 2.0
+preprocess = 10.0
+randomness = 1.0
+visibility_rect = Rect2(-200, -200, 400, 400)
+process_material = SubResource("ParticleProcessMaterial_fu2ew")
+
+[node name="heartParticules6" type="GPUParticles2D" parent="CanvasLayer"]
+modulate = Color(0.807843, 0, 0.866667, 0.258824)
+position = Vector2(903, 967)
+amount = 20
+texture = ExtResource("1_p7blq")
+lifetime = 2.0
+preprocess = 10.0
+randomness = 1.0
+visibility_rect = Rect2(-200, -200, 400, 400)
+process_material = SubResource("ParticleProcessMaterial_fu2ew")
+
+[node name="GPUParticles2D" type="GPUParticles2D" parent="CanvasLayer"]
+position = Vector2(955, 377)
+texture = ExtResource("3_fx")
+lifetime = 3.64
+use_fixed_seed = true
+seed = 3714805690
+process_material = SubResource("ParticleProcessMaterial_4wpsh")
+
+[node name="Date" type="Label" parent="CanvasLayer"]
+offset_left = 160.0
+offset_top = 732.0
+offset_right = 1760.0
+offset_bottom = 865.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 5
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 110
+text = "Friday, December 11"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Join" type="Label" parent="CanvasLayer"]
+modulate = Color(0.820907, 0.511184, 0.857549, 1)
+offset_left = 560.0
+offset_top = 901.0
+offset_right = 1360.0
+offset_bottom = 1011.0
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/shadow_offset_x = 5
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/outline_size = 12
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 90
+text = "Join the playtest!"
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("4_join")
+
+[node name="Control" type="Control" parent="CanvasLayer"]
+layout_mode = 3
+anchors_preset = 0
+offset_left = 206.0
+offset_top = 65.0
+offset_right = 246.0
+offset_bottom = 105.0
+scale = Vector2(0.781401, 0.780331)
+
+[node name="LogoBig" type="TextureRect" parent="CanvasLayer/Control"]
+layout_mode = 0
+offset_left = 577.0
+offset_top = -20.0
+offset_right = 1342.0
+offset_bottom = 745.0
+texture = ExtResource("1_logo")
+expand_mode = 1
+
+[node name="RichTextLabel" type="RichTextLabel" parent="CanvasLayer/Control"]
+modulate = Color(0.820907, 0.511184, 0.857549, 1)
+layout_mode = 0
+offset_left = 571.0
+offset_top = 415.0
+offset_right = 1349.0
+offset_bottom = 607.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 15
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/shadow_offset_x = 5
+theme_override_fonts/normal_font = ExtResource("2_font")
+theme_override_font_sizes/normal_font_size = 120
+text = "Dark Side "
+horizontal_alignment = 1
+
+[node name="RichTextLabel2" type="RichTextLabel" parent="CanvasLayer/Control"]
+modulate = Color(0.820907, 0.511184, 0.857549, 1)
+layout_mode = 0
+offset_left = 567.0
+offset_top = 565.0
+offset_right = 1345.0
+offset_bottom = 639.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 15
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/shadow_offset_x = 5
+theme_override_fonts/normal_font = ExtResource("2_font")
+theme_override_font_sizes/normal_font_size = 50
+text = "Of "
+horizontal_alignment = 1
+
+[node name="RichTextLabel3" type="RichTextLabel" parent="CanvasLayer/Control"]
+modulate = Color(0.820907, 0.511184, 0.857549, 1)
+layout_mode = 0
+offset_left = 568.0
+offset_top = 636.0
+offset_right = 1346.0
+offset_bottom = 909.0
+scale = Vector2(1.00409, 0.752579)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 15
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/shadow_offset_x = 5
+theme_override_fonts/normal_font = ExtResource("2_font")
+theme_override_font_sizes/normal_font_size = 200
+text = "ZUN"
+horizontal_alignment = 1

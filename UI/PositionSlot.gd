@@ -81,6 +81,10 @@ func assign_character(character: Character, movetime:float):
 	character.update_ui()
 	#print(character.Charaname,"→ current_slot défini à ", self.name)
 
+	# Arrivée en combat (pas d'ancienne position) : ce n'est pas un trajet.
+	var travelling := old_slot != null
+	if travelling:
+		character.travels += 1
 	var tween = get_tree().create_tween()
 	tween.parallel().tween_property(character, "global_position", self.global_position, movetime).set_delay(0.2)
 	tween.parallel().tween_property(character, "scale", position_data.scale, movetime).set_delay(0.2)
@@ -91,6 +95,10 @@ func assign_character(character: Character, movetime:float):
 		character.CharaScale= position_data.scale
 		character.global_position=self.global_position
 		character.set_scale(position_data.scale)
+	if travelling:
+		character.travels -= 1
+		# Tombé à 0 de stamina en route : il s'affale une fois arrivé.
+		character.show_tired_pose()
 
 	if position_data.buff:
 		position_data.buff.apply(character, character)

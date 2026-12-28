@@ -10,6 +10,8 @@ class_name DialogueBubbleStyle
 @export var fill: Color = Color("d7c9ba")
 @export var border: Color = Color("846850")
 @export var text_color: Color = Color("3a2a22")
+## Passages en italique ([i]…[/i]) : actions et descriptions, en gris.
+@export var italic_color: Color = Color("626262")
 @export var deco: Color = Color("baaa99")
 
 @export_group("Onglet du nom")

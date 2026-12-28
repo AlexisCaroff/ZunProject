@@ -359,6 +359,7 @@ func _capture_character(cd: CharacterData) -> Dictionary:
 		"inquisition": cd.inquisition,
 		"peek": cd.peek,
 		"affinity": cd.affinity.duplicate(),
+		"talked_with": cd.talked_with.duplicate(),
 		"equipped": equipped,
 		"explo_cooldowns": explo_cooldowns,
 		"camp_skills_used": camp_used,
@@ -601,6 +602,10 @@ func _apply_character(cd: CharacterData, d: Dictionary) -> void:
 	for k in d.get("affinity", {}):
 		affinity[str(k)] = _as_int(d["affinity"][k])
 	cd.affinity = affinity
+	var talked: Array[String] = []
+	for k in d.get("talked_with", []):
+		talked.append(str(k))
+	cd.talked_with = talked
 
 	var equipped: Array[Equipment] = []
 	for entry in d.get("equipped", []):

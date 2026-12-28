@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="Skill" load_steps=8 format=3 uid="uid://daik6fj7sis15"]
+[gd_resource type="Resource" script_class="Skill" load_steps=9 format=3 uid="uid://daik6fj7sis15"]
 
 [ext_resource type="Texture2D" uid="uid://du3h3js8flb8e" path="res://characters/charatexture/demo characters/ENEMY_temptress_whip.png" id="1_cvhwe"]
 [ext_resource type="Script" uid="uid://dvysavdlqaph" path="res://actions/skillEffects/addcooldownEffect.gd" id="2_7pp0c"]
 [ext_resource type="Script" uid="uid://cpvgnrd2pjm2j" path="res://Skill.gd" id="2_vmp0o"]
 [ext_resource type="Script" uid="uid://bjsbovfjff2wo" path="res://actions/skillEffects/DamageEffect.gd" id="3_cvhwe"]
 [ext_resource type="Texture2D" uid="uid://bhhvdopw8nqlu" path="res://actions/actiontexture/vampire.png" id="4_w0udk"]
+[ext_resource type="AudioStream" uid="uid://6qp2imyr7jty" path="res://Audio/steal ennergi.mp3" id="sfx_drain"]
 
 [sub_resource type="Resource" id="Resource_2t4vb"]
 script = ExtResource("2_7pp0c")
@@ -24,6 +25,7 @@ descriptionName = "Drain"
 description = "Deals 10 + ATK - DEF physical damage and +2 cooldown on one random skill of the hero.
 Target: hero | Range: 3 | From: front row"
 icon = ExtResource("4_w0udk")
+attack_sound = ExtResource("sfx_drain")
 barkSkill = ""
 required_position = 1
 range = 3
@@ -49,4 +51,6 @@ caster_effect_anchor = 0
 target_effect_anchor = 2
 is_beneficial = false
 skip_target_return_anim = false
+uses_energy = false
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

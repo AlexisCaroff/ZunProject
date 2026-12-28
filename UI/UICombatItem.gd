@@ -8,14 +8,17 @@ var normal_scale: Vector2
 var equipement : Equipment = null
 @onready var label = $RichTextLabel
 
-## Clic sur un objet équipé. Seules les scènes qui le connectent
-## (exploration, porte) permettent de déséquiper : en combat, rien.
+## Clic droit > « Remove item » sur un objet équipé. Seules les scènes qui
+## le connectent (exploration, porte, campement, combat) permettent de
+## déséquiper.
 signal unequip_requested(item: Equipment)
 
-## Infobulle posée à DROITE de la case, pour ne pas recouvrir l'objet.
-## Repère local du slot (le cadre fait ~112 px, centré sur 0).
-@export var tooltip_offset: Vector2 = Vector2(66, -34)
-@export var tooltip_width: float = 260.0
+var _menu: PopupMenu = null
+
+## Infobulle de l'objet, à DROITE de la case pour ne pas la recouvrir.
+var _tip: ItemTooltip = null
+## Demi-côté du cadre de la case (~112 px, centré sur 0), repère local.
+const HALF_BOX := 56.0
 
 
 const ITEM_BOX := preload("res://UI/UI boxes/UI_combat_itembox.png")
@@ -23,25 +26,48 @@ const ITEM_BOX := preload("res://UI/UI boxes/UI_combat_itembox.png")
 
 func _ready():
 	_ensure_box()
+	# Le cadre (TextureRect) est parfois placé APRÈS le bouton dans la scène
+	# (case de droite en exploration) : il captait la souris, le clic droit
+	# n'arrivait jamais au bouton. Seul le bouton reçoit la souris.
+	for child in get_children():
+		if child is Control and child != button:
+			(child as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	button.connect("mouse_entered", over)
 	button.connect("mouse_exited",exit)
 	normal_scale= scale
 	
 	
-	button.pressed.connect(_on_pressed)
+	button.gui_input.connect(_on_button_input)
 
-	label.position = tooltip_offset
-	label.size = Vector2(tooltip_width, label.size.y)
-	label.fit_content = true
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	# Le grossissement au survol part du bord gauche, collé à la case.
-	label.pivot_offset = Vector2(0, label.size.y / 2)
+	# L'ancienne bulle de la scène n'est plus utilisée (cf. ItemTooltip).
+	label.visible = false
+	_tip = ItemTooltip.new()
+	add_child(_tip)
 
 
-func _on_pressed() -> void:
-	if equipement != null:
-		emit_signal("unequip_requested", equipement)
+func _on_button_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton and event.pressed
+			and event.button_index == MOUSE_BUTTON_RIGHT):
+		return
+	if equipement == null or unequip_requested.get_connections().is_empty():
+		return
+	button.accept_event()
+	_open_menu()
+
+
+## Petit menu contextuel à la souris.
+func _open_menu() -> void:
+	if _menu == null:
+		_menu = PopupMenu.new()
+		_menu.add_item("Remove item", 0)
+		_menu.add_theme_font_override("font", CardView.BODY_FONT)
+		_menu.add_theme_font_size_override("font_size", 22)
+		_menu.id_pressed.connect(func(_id: int):
+			if equipement != null:
+				emit_signal("unequip_requested", equipement))
+		add_child(_menu)
+	var mouse := Vector2i(get_viewport().get_mouse_position())
+	_menu.popup(Rect2i(mouse, Vector2i.ZERO))
 
 
 ## Le cadre doit rester visible, vide ou non. En combat il était la texture
@@ -67,26 +93,27 @@ func assigne_item(item:Equipment):
 	
 	equipement = item
 	texture= equipement.icon
-	label.bbcode_enabled = true
-	label.bbcode_text= "[b][color=AA55FF]%s[/color][/b]\n%s" % [equipement.name, equipement.description]
+	# Équipé alors que la souris est déjà sur la case : mouse_entered ne se
+	# redéclenchera pas, on affiche l'infobulle tout de suite.
+	if button != null and button.is_hovered():
+		over()
 func remove_item():
 	equipement = null
 	texture=null
-	if !label:
-		label = $RichTextLabel
-	label.bbcode_enabled = true
-	label.bbcode_text= "[b][color=AA55FF][/color][/b]\n%s"
+	if _tip != null:
+		_tip.hide_tip()
 func over():
-	if equipement:
-		label.visible = true
-		var tween = create_tween()
-		tween.tween_property(label, "scale", hover_scale, 0.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-		tween.tween_property(self, "self_modulate", hover_color, 0.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	
-	
-func exit():
-	label.visible = false
-	
+	if equipement == null:
+		return
+	var xf := get_global_transform_with_canvas()
+	var area := Rect2(xf.origin, Vector2.ZERO).grow(HALF_BOX * xf.get_scale().x)
+	_tip.show_item(equipement, button, area, false,
+			"" if unequip_requested.get_connections().is_empty() else "Right-click: remove")
 	var tween = create_tween()
-	tween.tween_property(label, "scale", normal_scale, 0.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, "self_modulate", hover_color, 0.1).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+
+func exit():
+	_tip.hide_tip()
+	var tween = create_tween()
 	tween.tween_property(self, "self_modulate", normal_color, 0.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)

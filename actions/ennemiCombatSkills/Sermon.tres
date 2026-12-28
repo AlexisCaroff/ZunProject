@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Skill" load_steps=10 format=3 uid="uid://cmpo3p42diyix"]
+[gd_resource type="Resource" script_class="Skill" load_steps=11 format=3 uid="uid://cmpo3p42diyix"]
 
 [ext_resource type="Texture2D" uid="uid://b2prk8wkajghq" path="res://characters/charatexture/demo characters/INQUISITION_inquisitor_whip.png" id="1_71118"]
 [ext_resource type="PackedScene" uid="uid://b6dlg108vd1bt" path="res://actions/skillEffects/FX/Scene/Sermon_FX.tscn" id="2_dho85"]
@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://ccyi8n3i3daxa" path="res://actions/actiontexture/heal.png" id="4_3bird"]
 [ext_resource type="Script" uid="uid://d34budn3ew6qb" path="res://actions/skillEffects/ConditionalEffect.gd" id="4_dho85"]
 [ext_resource type="Script" uid="uid://cpvgnrd2pjm2j" path="res://Skill.gd" id="5_hlfvf"]
+[ext_resource type="AudioStream" uid="uid://bbpuxnhnqlldk" path="res://Audio/combatMagic.mp3" id="sfx_magic"]
 
 [sub_resource type="Resource" id="Resource_3bird"]
 script = ExtResource("3_fkuie")
@@ -35,6 +36,7 @@ description = "+20 Guilt (minus target WILL). Heroes then above 50% Guilt also t
 Target: all heroes | Range: 3
 Never misses"
 icon = ExtResource("4_3bird")
+attack_sound = ExtResource("sfx_magic")
 barkSkill = ""
 required_position = 0
 range = 3
@@ -61,4 +63,6 @@ caster_effect_anchor = 0
 target_effect_anchor = 1
 is_beneficial = false
 skip_target_return_anim = false
+uses_energy = false
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

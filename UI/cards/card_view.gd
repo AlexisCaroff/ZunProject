@@ -110,19 +110,25 @@ func set_dimmed(on: bool) -> void:
 
 # ── Bandeau ─────────────────────────────────────────────────────────
 
-## Silhouettes des cibles, de gauche à droite.
+## Silhouettes des cibles, de gauche à droite. La silhouette blanche du
+## joueur de la carte (target_self) est toujours la plus à gauche, et
+## seulement si la carte lui fait autre chose qu'un gain d'affinité.
 func target_icons() -> Array[Texture2D]:
 	var o := target_other
+	var icons: Array[Texture2D] = []
+	if card.affects_user():
+		icons.append(target_self)
 	match card.target:
 		AffinityCard.Target.SELF:
-			return [target_self]
+			if icons.is_empty():
+				icons.append(target_self)
 		AffinityCard.Target.OTHER_ALLY:
-			return [o]
+			icons.append(o)
 		AffinityCard.Target.ANY_ALLY:
-			return [target_any]
-		AffinityCard.Target.OTHERS:
-			return [o, o, o]
-	return [o, o, o, target_self]   # ALL : tout le groupe
+			icons.append(target_any)
+		_:   # OTHERS et ALL : le reste du groupe
+			icons.append_array([o, o, o])
+	return icons
 
 
 func _fill_targets() -> void:

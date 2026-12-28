@@ -35,6 +35,10 @@ window/stretch/aspect.web="keep"
 
 import/blender/enabled=false
 
+[gui]
+
+theme/custom="res://UI/theme/no_focus_theme.tres"
+
 [rendering]
 
 renderer/rendering_method.mobile="gl_compatibility"

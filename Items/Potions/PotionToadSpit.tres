@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="Potion" load_steps=6 format=3 uid="uid://d3x6ir2t1nyfd"]
 
 [ext_resource type="Script" uid="uid://b3n5n3cjlruiy" path="res://Items/ItemScripts/Potion.gd" id="1_potion"]
-[ext_resource type="Texture2D" uid="uid://dcgqsow7pivwo" path="res://Items/ItemIcons/Loot_phyl.png" id="2_icon"]
+[ext_resource type="Texture2D" uid="uid://bd47f2r8a051o" path="res://Items/ItemIcons/LOOT_toadspit.png" id="2_icon"]
 [ext_resource type="Script" uid="uid://bkvdwvrmdt5aw" path="res://actions/skillEffects/Buff.gd" id="3_buff"]
 [ext_resource type="Texture2D" uid="uid://qx0s5ypu8xhq" path="res://UI/star.png" id="4_buff_icon"]
 
@@ -15,6 +15,8 @@ amount = 25
 duration = 999
 fights_left = 1
 tier = 0
+level = 0
+status_text = ""
 
 [resource]
 script = ExtResource("1_potion")

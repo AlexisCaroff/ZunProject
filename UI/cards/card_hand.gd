@@ -21,7 +21,9 @@ class_name CardHand
 signal card_dropped(card: AffinityCard)
 signal opened_changed(open: bool)
 
-const SMALL := 0.36
+## Taille des petites cartes : avec le panneau de 292 px de haut, une
+## rangée remplit la zone et le haut de la deuxième dépasse d'environ 12 px.
+const SMALL := 0.6
 const BIG := 1.275   # aperçu de la carte survolée (1.5 × 0.85)
 const PAD := 12.0
 const GAP := 8.0
@@ -205,7 +207,7 @@ func rebuild() -> void:
 		selected = null
 	var cell := CardView.SIZE * SMALL
 	# Exemplaires d'une même carte : une seule pile, dans l'ordre de la
-	# première apparition, avec le nombre dans l'angle en haut à droite.
+	# première apparition, avec le nombre dans l'angle en bas à droite.
 	var order: Array[AffinityCard] = []
 	var counts := {}
 	for card in cards:
@@ -226,7 +228,9 @@ func rebuild() -> void:
 			var back := CardView.make(card, SMALL)
 			back.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			back.position = Vector2.ONE * STACK_STEP * k
-			back.modulate = Color(0.75, 0.75, 0.75, 1)
+			# Hors campement, toute la pile est grisée avec la carte du dessus.
+			var k_back := 0.75 if playable else 0.75 * 0.55
+			back.modulate = Color(k_back, k_back, k_back, 1)
 			slot.add_child(back)
 		var v := CardView.make(card, SMALL)
 		slot.add_child(v)
@@ -249,17 +253,19 @@ func refresh_state() -> void:
 			continue
 		var card: AffinityCard = _views[v]
 		v.set_selected(card == selected)
-		v.set_dimmed(playable and refusal.is_valid() and refusal.call(card) != "")
+		# Hors campement (porte, combat, exploration) aucune carte n'est
+		# jouable : toutes grisées. L'aperçu en grand au survol reste normal.
+		v.set_dimmed(not playable or (refusal.is_valid() and refusal.call(card) != ""))
 	_refresh_preview()
 
 
-## Pastille du nombre d'exemplaires, dans l'angle en haut à droite.
+## Pastille du nombre d'exemplaires, dans l'angle en bas à droite.
 func _count_badge(n: int, cell: Vector2) -> Control:
-	var d := 24.0
+	var d := 30.0
 	var badge := Panel.new()
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	badge.size = Vector2(d, d)
-	badge.position = Vector2(cell.x - d * 0.75, 0.0)
+	badge.position = Vector2(cell.x - d * 0.75, cell.y - d * 0.75)
 	var st := StyleBoxFlat.new()
 	st.bg_color = Color(0.32, 0.18, 0.14)
 	st.border_color = CardView.GOLD_BRIGHT
@@ -273,7 +279,7 @@ func _count_badge(n: int, cell: Vector2) -> Control:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	l.add_theme_font_override("font", CardView.TITLE_FONT)
-	l.add_theme_font_size_override("font_size", 18)
+	l.add_theme_font_size_override("font_size", 22)
 	l.add_theme_color_override("font_color", Color(1, 0.96, 0.88))
 	badge.add_child(l)
 	return badge
@@ -290,8 +296,43 @@ func _on_hover(card: AffinityCard, entered: bool) -> void:
 
 
 func select(card: AffinityCard) -> void:
+	var changed := card != selected
 	selected = card
 	refresh_state()
+	if changed and card != null:
+		_bump_preview()
+
+
+## Petit rebond de l'aperçu en grand quand on sélectionne une carte.
+var _bump_tween: Tween = null
+
+func _bump_preview() -> void:
+	if not is_instance_valid(_preview):
+		return
+	if _bump_tween != null and _bump_tween.is_valid():
+		_bump_tween.kill()
+	# Grossit autour de son centre sans bouger : déplacer le pivot d'un
+	# Control déjà réduit (BIG) le décale, on compense une fois.
+	var pivot := CardView.SIZE * 0.5
+	_preview.scale = Vector2.ONE * BIG
+	if _preview.pivot_offset != pivot:
+		_preview.position -= (pivot - _preview.pivot_offset) * (1.0 - BIG)
+		_preview.pivot_offset = pivot
+	_bump_tween = _preview.create_tween()
+	_bump_tween.tween_property(_preview, "scale", Vector2.ONE * BIG * 1.06, 0.09) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_bump_tween.tween_property(_preview, "scale", Vector2.ONE * BIG, 0.16) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Vrai pendant qu'une carte est glissée (fantôme sous la souris).
+func is_dragging() -> bool:
+	return _dragging
+
+
+## Carte en cours de glisser-déposer (null sinon).
+func dragged_card() -> AffinityCard:
+	return _press_card if _dragging else null
 
 
 func _refresh_preview() -> void:
@@ -361,6 +402,10 @@ func _mouse_on_card() -> bool:
 
 func _start_ghost(card: AffinityCard) -> void:
 	_dragging = true
+	# La carte quitte la main : son aperçu en grand disparaît pendant le
+	# glisser (et revient si on la lâche dans le vide).
+	if is_instance_valid(_preview):
+		_preview.visible = false
 	_ghost = CardView.make(card, SMALL)
 	_ghost.top_level = true
 	_ghost.z_as_relative = false
@@ -374,6 +419,8 @@ func _start_ghost(card: AffinityCard) -> void:
 func _cancel_drag() -> void:
 	_press_card = null
 	_dragging = false
+	if is_instance_valid(_preview):
+		_preview.visible = true
 	if is_instance_valid(_ghost):
 		_ghost.queue_free()
 	_ghost = null

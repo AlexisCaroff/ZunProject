@@ -29,14 +29,16 @@ func apply(user: CharaCamp, target: CharaCamp):
 	if not dialogue_manager or file_path == "":
 		return
 
-	target.characterData.affinity[user.characterData.Charaname] += 20
-	user.characterData.affinity[target.characterData.Charaname] += 20
+	user.characterData.change_mutual_affinity(target.characterData, 20)
 
 	# load_dialogue détecte automatiquement les participants et configure le layout
 	dialogue_manager.load_dialogue(file_path)
 	dialogue_manager.start_dialogue()
 
 	dialogue_manager.dialogue_finished.connect(
-		func(): camp.After_camp_skill(user.camp.skillused),
+		func():
+			# Premier dialogue validé : le flirt devient possible entre eux.
+			user.characterData.mark_talked_with(target.characterData)
+			camp.After_camp_skill(user.camp.skillused),
 		CONNECT_ONE_SHOT
 	)

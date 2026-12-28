@@ -38,25 +38,24 @@ func  select_Chara():
 	if inventory == null or chara == null:
 		return
 	inventory.select_character(chara)
-func set_chara(character:CharacterData, affinity: int):
+## `talked` : le premier dialogue de camp a eu lieu. Sans lui la jauge monte,
+## mais aucun cristal ne s'allume (le premier l'exige, les suivants viennent
+## après lui).
+func set_chara(character:CharacterData, affinity: int, talked: bool):
 	chara=character
 	thetexture.texture=character.explorationPortrait
 	#thetexture.position = Vector2(-12.0,29.0)
 	#print(character.Charaname+ " is updated")
+	progressBar.max_value = CharacterData.AFFINITY_MAX
 	progressBar.value=affinity
-	update_affinity_crystals(affinity,AffinityCrystals)
+	update_affinity_crystals(affinity if talked else 0, AffinityCrystals)
 	
 func update_affinity_crystals(affinity: int, crystals: Array):
 	var count := 0
 
-	if affinity >= 90:
-		count = 3
-	elif affinity >= 60:
-		count = 2
-	elif affinity >=25:
-		count = 1
-	else:
-		count = 0
+	for step in CharacterData.AFFINITY_STEPS:
+		if affinity >= step:
+			count += 1
 
 	# Activer/désactiver automatiquement
 	for i in range(crystals.size()):

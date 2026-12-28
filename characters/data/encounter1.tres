@@ -1,22 +1,25 @@
-[gd_resource type="Resource" script_class="CombatEncounter" load_steps=10 format=3 uid="uid://cbfjexgqn4it1"]
+[gd_resource type="Resource" script_class="CombatEncounter" load_steps=9 format=3 uid="uid://cbfjexgqn4it1"]
 
+[ext_resource type="Script" uid="uid://dmxcru3ra8jg" path="res://lvl/CombatEncounter.gd" id="1_enc"]
 [ext_resource type="Script" uid="uid://csjs6vf5actyx" path="res://scripts/cards/affinity_card.gd" id="1_rtttf"]
-[ext_resource type="PackedScene" path="res://characters/CharacterEnemyStoneSlime.tscn" id="2_rtttf"]
-[ext_resource type="PackedScene" uid="uid://5086yfcspq70" path="res://characters/CharacterEnemySlimePile.tscn" id="2_vipsv"]
-[ext_resource type="Texture2D" uid="uid://c8uxagkudf0xe" path="res://UI/doorebuscade/PEEK_scare_nymphM.png" id="4_p2gta"]
-[ext_resource type="PackedScene" path="res://characters/CharacterEnemyThugF.tscn" id="4_r52qh"]
-[ext_resource type="Script" uid="uid://ha2eko5otag4" path="res://Items/ItemScripts/Equipement.gd" id="5_r52qh"]
-[ext_resource type="Resource" uid="uid://cvdyu43xainie" path="res://Items/itemsRessources/Armor.tres" id="6_morhg"]
-[ext_resource type="Script" uid="uid://dmxcru3ra8jg" path="res://lvl/CombatEncounter.gd" id="7_1m0pg"]
-[ext_resource type="PackedScene" path="res://characters/CharacterEnemyThug.tscn" id="8_thug"]
+[ext_resource type="Script" uid="uid://ha2eko5otag4" path="res://Items/ItemScripts/Equipement.gd" id="2_equip"]
+[ext_resource type="Texture2D" uid="uid://rvyp8c647a" path="res://UI/doorebuscade/PEEK_scare_slime.png" id="3_ambush"]
+[ext_resource type="PackedScene" path="res://characters/CharacterEnemyStoneSlime.tscn" id="e_stone"]
+[ext_resource type="PackedScene" path="res://characters/CharacterEnemyThug.tscn" id="e_thug"]
+[ext_resource type="PackedScene" path="res://characters/CharacterEnemyThugF.tscn" id="e_thugf"]
+[ext_resource type="Resource" uid="uid://cvdyu43xainie" path="res://Items/itemsRessources/Armor.tres" id="l_armor"]
 
 [resource]
-script = ExtResource("7_1m0pg")
-enemy_scenes = Array[PackedScene]([ExtResource("8_thug"), ExtResource("2_rtttf"), ExtResource("2_vipsv"), ExtResource("4_r52qh")])
-enemy_slots = Array[int]([])
-loots = Array[ExtResource("5_r52qh")]([ExtResource("6_morhg")])
+script = ExtResource("1_enc")
+enemy_scenes = Array[PackedScene]([ExtResource("e_stone"), ExtResource("e_thug"), ExtResource("e_thugf")])
+enemy_slots = Array[int]([0, 1, 2])
+loots = Array[ExtResource("2_equip")]([ExtResource("l_armor")])
 description = ""
-imageEmbuscade = ExtResource("4_p2gta")
+imageEmbuscade = ExtResource("3_ambush")
+enemy_stamina_scale = 0.8
+enemy_attack_bonus = -2
+opening_bark_speaker = ""
+opening_bark_text = ""
 card_drop_chance = -1.0
 card_pool = Array[ExtResource("1_rtttf")]([])
 metadata/_custom_type_script = "uid://dmxcru3ra8jg"

@@ -103,11 +103,14 @@ animation_Start_Delay = 0.2
 
 [node name="RichTextLabel" type="RichTextLabel" parent="HBoxContainer/Control/chara"]
 layout_mode = 0
-offset_left = -8.0
+offset_left = -20.0
 offset_top = 111.0
-offset_right = 110.0
+offset_right = 120.0
 offset_bottom = 218.0
-text = "+5 Affinity with all party members"
+theme_override_fonts/normal_font = ExtResource("2_a5iy6")
+theme_override_font_sizes/normal_font_size = 24
+text = "+5 affinity
+with party"
 horizontal_alignment = 1
 script = ExtResource("5_w7a3p")
 animation_Start_Delay = 0.4
@@ -130,11 +133,14 @@ animation_Start_Delay = 0.2
 
 [node name="RichTextLabel" type="RichTextLabel" parent="HBoxContainer/Control2/chara"]
 layout_mode = 0
-offset_left = -8.0
+offset_left = -20.0
 offset_top = 111.0
-offset_right = 110.0
+offset_right = 120.0
 offset_bottom = 218.0
-text = "+5 Affinity with all party members"
+theme_override_fonts/normal_font = ExtResource("2_a5iy6")
+theme_override_font_sizes/normal_font_size = 24
+text = "+5 affinity
+with party"
 horizontal_alignment = 1
 script = ExtResource("5_w7a3p")
 animation_Start_Delay = 0.4
@@ -157,11 +163,14 @@ animation_Start_Delay = 0.2
 
 [node name="RichTextLabel" type="RichTextLabel" parent="HBoxContainer/Control3/chara"]
 layout_mode = 0
-offset_left = -8.0
+offset_left = -20.0
 offset_top = 111.0
-offset_right = 110.0
+offset_right = 120.0
 offset_bottom = 218.0
-text = "+5 Affinity with all party members"
+theme_override_fonts/normal_font = ExtResource("2_a5iy6")
+theme_override_font_sizes/normal_font_size = 24
+text = "+5 affinity
+with party"
 horizontal_alignment = 1
 script = ExtResource("5_w7a3p")
 animation_Start_Delay = 0.4
@@ -184,11 +193,14 @@ animation_Start_Delay = 0.2
 
 [node name="RichTextLabel" type="RichTextLabel" parent="HBoxContainer/Control4/chara"]
 layout_mode = 0
-offset_left = -8.0
+offset_left = -20.0
 offset_top = 111.0
-offset_right = 110.0
+offset_right = 120.0
 offset_bottom = 218.0
-text = "+5 Affinity with all party members"
+theme_override_fonts/normal_font = ExtResource("2_a5iy6")
+theme_override_font_sizes/normal_font_size = 24
+text = "+5 affinity
+with party"
 horizontal_alignment = 1
 script = ExtResource("5_w7a3p")
 animation_Start_Delay = 0.4

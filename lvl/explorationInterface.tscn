@@ -33,9 +33,9 @@
 [ext_resource type="Texture2D" uid="uid://cd52c3qv1laol" path="res://UI/UI inventory/UI_inventory_box_pack.png" id="36_bagbox"]
 [ext_resource type="Texture2D" uid="uid://bnqsm6vdxfcwy" path="res://UI/UI boxes/UI_button_map_on.png" id="36_ersvk"]
 [ext_resource type="Texture2D" uid="uid://k8pjtttjj3t0" path="res://UI/UI inventory/UI_inventory_button_bag.png" id="37_bagicon"]
-[ext_resource type="Texture2D" uid="uid://cfdyo8xe6oc4d" path="res://UI/WillPowerIcon.png" id="37_j0o3j"]
+[ext_resource type="Texture2D" uid="uid://d120smmt4wcmt" path="res://UI/UI buffs/UI_buff_FOCUS_outline.png" id="37_j0o3j"]
 [ext_resource type="Texture2D" uid="uid://blaxr6boo4hkf" path="res://UI/buffDeff.png" id="38_dip6q"]
-[ext_resource type="Texture2D" uid="uid://2whv8qtlghmo" path="res://UI/attack.png" id="39_0fyrk"]
+[ext_resource type="Texture2D" uid="uid://dt458g7hedwp0" path="res://lvl/Tuto/UI_attack.png" id="39_dip6q"]
 [ext_resource type="Texture2D" uid="uid://c1gp1kt7n8v64" path="res://UI/GuiltIcon.png" id="40_nvbu6"]
 [ext_resource type="Texture2D" uid="uid://mrdo8u7sgwwq" path="res://UI/lustIcon.png" id="41_gdhh8"]
 [ext_resource type="Texture2D" uid="uid://c3jrt50dlc2fd" path="res://UI/Stamina.png" id="42_2rhrc"]
@@ -145,9 +145,9 @@ autowrap_mode = 3
 [node name="charaPortrait" type="TextureRect" parent="."]
 z_index = 6
 layout_mode = 0
-offset_left = 104.0
+offset_left = 120.0
 offset_top = 809.0
-offset_right = 250.0
+offset_right = 266.0
 offset_bottom = 955.0
 expand_mode = 1
 
@@ -491,7 +491,7 @@ flat = true
 
 [node name="Items" type="Sprite2D" parent="."]
 z_index = 8
-position = Vector2(226, 981)
+position = Vector2(242, 981)
 scale = Vector2(0.782237, 0.782237)
 
 [node name="Item1" type="Sprite2D" parent="Items"]
@@ -792,9 +792,8 @@ scale = Vector2(0.35, 0.35)
 texture = ExtResource("36_ersvk")
 
 [node name="WillPowerIcon" type="Sprite2D" parent="."]
-modulate = Color(0.222684, 0.533742, 0.748564, 1)
 position = Vector2(503.032, 1014.75)
-scale = Vector2(0.2258, 0.2311)
+scale = Vector2(0.2, 0.2)
 texture = ExtResource("37_j0o3j")
 
 [node name="BuffDeff" type="Sprite2D" parent="."]
@@ -803,10 +802,9 @@ scale = Vector2(0.669, 0.669)
 texture = ExtResource("38_dip6q")
 
 [node name="Attack" type="Sprite2D" parent="."]
-modulate = Color(0.286275, 0.576471, 0.784314, 1)
-position = Vector2(305.645, 1011.75)
-scale = Vector2(0.375, 0.3205)
-texture = ExtResource("39_0fyrk")
+position = Vector2(305.416, 1011.75)
+scale = Vector2(0.32, 0.32)
+texture = ExtResource("39_dip6q")
 
 [node name="GuiltIcon" type="Sprite2D" parent="."]
 modulate = Color(0.266667, 0.294118, 0.364706, 1)
@@ -829,10 +827,10 @@ texture = ExtResource("42_2rhrc")
 [node name="charaPortraitFrame" type="TextureRect" parent="."]
 z_index = 5
 layout_mode = 0
-offset_left = 87.0
-offset_top = 799.0
-offset_right = 272.0
-offset_bottom = 975.0
+offset_left = 102.0
+offset_top = 791.0
+offset_right = 287.0
+offset_bottom = 967.0
 mouse_filter = 2
 texture = ExtResource("ex_frame")
 expand_mode = 1

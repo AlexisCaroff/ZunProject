@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Skill" load_steps=8 format=3 uid="uid://dopuwtv1moav3"]
+[gd_resource type="Resource" script_class="Skill" load_steps=11 format=3 uid="uid://dopuwtv1moav3"]
 
 [ext_resource type="Texture2D" uid="uid://byggyb14q3eet" path="res://characters/charatexture/demo characters/HERO_mystic_cc_shield.png" id="1_gk65l"]
 [ext_resource type="PackedScene" uid="uid://8g1pn7hwc331" path="res://actions/skillEffects/FX/Scene/shield_fx.tscn" id="2_mwdh1"]
@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" uid="uid://blaxr6boo4hkf" path="res://UI/buffDeff.png" id="4_gk65l"]
 [ext_resource type="Texture2D" uid="uid://bwuqlyu77xyb6" path="res://actions/actiontexture/UI icons/ICON_mystic_cc_harden.png" id="5_gk65l"]
 [ext_resource type="Script" uid="uid://cpvgnrd2pjm2j" path="res://Skill.gd" id="5_jbk0m"]
+[ext_resource type="Texture2D" uid="uid://bpli24lif7u8i" path="res://UI/UI buffs/UI_buff_ENERGY.png" id="6_energy"]
+[ext_resource type="AudioStream" uid="uid://bbpuxnhnqlldk" path="res://Audio/combatMagic.mp3" id="sfx_magic"]
 
 [sub_resource type="Resource" id="Resource_mdx25"]
 script = ExtResource("2_r53j6")
@@ -17,19 +19,32 @@ duration = 3
 tier = 0
 metadata/_custom_type_script = "uid://c3dw018knk8mk"
 
+[sub_resource type="Resource" id="Resource_energy"]
+script = ExtResource("2_r53j6")
+name = "Energy"
+uitexture = ExtResource("6_energy")
+affected_stat = 5
+amount = 1
+duration = 3
+tier = 3
+metadata/_custom_type_script = "uid://c3dw018knk8mk"
+
 [resource]
 script = ExtResource("5_jbk0m")
 name = "Shield"
 descriptionName = "Harden"
-description = "Apply Guarded +3.
+description = "Apply Guarded +3 and Energy +3.
+Energy strikes back when attacked.
+Starts the fight on cooldown.
 Target: self"
 icon = ExtResource("5_gk65l")
+attack_sound = ExtResource("sfx_magic")
 barkSkill = ""
 required_position = 0
 range = 3
 ImageSkill = ExtResource("1_gk65l")
 the_target_type = 2
-effects = Array[Resource]([SubResource("Resource_mdx25")])
+effects = Array[Resource]([SubResource("Resource_mdx25"), SubResource("Resource_energy")])
 two_target_Type = false
 the_second_target_type = 0
 second_effects = Array[Resource]([])
@@ -37,7 +52,7 @@ usable_when_horny = false
 needtarget = true
 Actiontype = "attack"
 cost = 0
-cooldown = 2
+cooldown = 4
 current_cooldown = 0
 precision = 120
 allways_hit = true
@@ -50,4 +65,6 @@ caster_effect_anchor = 0
 target_effect_anchor = 2
 is_beneficial = true
 skip_target_return_anim = false
+uses_energy = false
+starts_on_cooldown = true
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

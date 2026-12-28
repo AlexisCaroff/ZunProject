@@ -49,6 +49,21 @@ func can_be_played_by(cd: CharacterData) -> bool:
 	return cd != null and (is_for_anyone() or cd.Charaname == user_name)
 
 
+## Vrai si la carte fait au joueur lui-même autre chose qu'un gain
+## d'affinité (soin, buff…) : il est alors dessiné parmi les cibles.
+func affects_user() -> bool:
+	for e in effects:
+		if e == null or e is AffinityCampEffect:
+			continue
+		if e.get("also_user") == true:
+			return true
+		if target == Target.SELF or target == Target.ALL:
+			if e.get("skip_user") == true:
+				continue
+			return true
+	return false
+
+
 func target_label() -> String:
 	match target:
 		Target.SELF:

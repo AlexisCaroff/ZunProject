@@ -1,18 +1,51 @@
 extends Sprite2D
+## Image de tutoriel plein écran : un clic passe à la page suivante, puis ferme.
+
+## Émis quand la dernière page est refermée.
+signal closed
+
+## Pages affichées après l'image de départ (texture du nœud).
+@export var next_pages: Array[Texture2D] = []
+## Temps minimum d'affichage d'une page (s) : un double-clic ne saute rien.
+const MIN_PAGE_TIME := 0.35
+
 @onready var button =$HideTuto
-@onready var ButtonShowTuto=$"../ShowTuto"
+@onready var ButtonShowTuto = get_node_or_null("../ShowTuto")
+var _first_page: Texture2D
+var _page := 0
+var _page_msec := 0
 var gm : GameManager
 func _ready() -> void:
-	button.connect("button_down",hideTuto)
+	_first_page = texture
+	_page_msec = Time.get_ticks_msec()
+	visibility_changed.connect(_on_visibility_changed)
+	button.connect("button_down", _on_click)
 	if ButtonShowTuto != null:
 		ButtonShowTuto.connect("button_down",showTuto)
 	gm = get_tree().root.get_node("GameManager") as GameManager
 	if gm.current_room_Ressource.ennemikilled==true:
 		self.visible= false
 	call_deferred("_lift_above_hud")
+func _on_visibility_changed() -> void:
+	if visible:
+		_page = 0
+		texture = _first_page
+		_page_msec = Time.get_ticks_msec()
+
+func _on_click() -> void:
+	if Time.get_ticks_msec() - _page_msec < MIN_PAGE_TIME * 1000.0:
+		return
+	if _page < next_pages.size():
+		texture = next_pages[_page]
+		_page += 1
+		_page_msec = Time.get_ticks_msec()
+		return
+	hideTuto()
+
 func hideTuto():
 	self.visible= false
 	GameState.Pause=false
+	closed.emit()
 func showTuto():
 	self.visible= true
 

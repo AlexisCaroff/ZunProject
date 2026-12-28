@@ -69,8 +69,13 @@ var current_bark   : Bark      = null
 var current_skill  : Skill     = null
 var cam            : Camera
 var ShadowBackground : Sprite2D
-var getattacked    : bool      = false
+var getattacked    : bool      = false:
+	set(value):
+		getattacked = value
+		_update_lust_fx_visibility()
 var attacking      : bool      = false
+## Déplacements en cours d'une position à une autre (PositionSlot.assign_character).
+var travels        : int       = 0
 var turncount      : int       = 0
 
 # ── Variables d'animation ─────────────────────────────────
@@ -118,6 +123,8 @@ func _ready():
 		add_child(hornyParticules)
 		hornyParticules.position.y += characterData.headPosition.y
 		hornyParticules.setParticulesAlpha(0.0)
+		if _frenzy_fx != null:
+			_set_lust_mist_behind(true)
 
 	for buff in characterData.buffs:
 		add_buff(buff)
@@ -132,17 +139,28 @@ func _ready():
 		buff.apply_to(self.characterData)
 
 
+## Compétences déjà créées pendant ce combat, par fichier. Changer de masque
+## (ChangeSkill) reprend les mêmes au lieu d'en refaire des neuves : leur
+## recharge est gardée, et continue de passer quand le masque est rangé.
+var skill_pool: Dictionary = {}
+
 func _updateSkills(updated_skills: Array[Resource]):
 	skills.clear()
 	for s in updated_skills:
 		if s == null:
 			push_error("Une ressource de compétence est nulle dans %s" % name)
 			continue
-		var inst = s.duplicate()
+		var key = s.resource_path if s.resource_path != "" else s
+		var is_new := not skill_pool.has(key)
+		if is_new:
+			skill_pool[key] = s.duplicate()
+		var inst = skill_pool[key]
 		inst.owner = self
-		var base_cd    = inst.cooldown
+		var base_cd    = s.cooldown
 		var reduced_cd = max(0, base_cd - get_equipement_cooldown_reduction_for(inst))
 		inst.cooldown  = reduced_cd
+		if is_new and inst.starts_on_cooldown:
+			inst.current_cooldown = reduced_cd
 		skills.append(inst)
 
 
@@ -244,6 +262,8 @@ func add_buff(buff: Buff, source: Character = null):
 func update_buffs() -> void:
 	for i in range(buffs.size() - 1, -1, -1):
 		var buff: Buff = buffs[i]
+		if buff.is_energy():
+			continue   # ne s'use pas avec les tours (cf. consume_energy)
 		if buff.is_ladder():
 			if buff.fresh:
 				buff.fresh = false
@@ -252,7 +272,7 @@ func update_buffs() -> void:
 			if buff.level == 0:
 				remove_buff_at(i)
 				continue
-		else:
+		elif buff.status_text == "":
 			buff.duration -= 1
 			if buff.duration <= 0:
 				remove_buff_at(i)
@@ -261,6 +281,30 @@ func update_buffs() -> void:
 			buff_icons[i].refresh()
 	# precision et immobilized sont recalculés par update_stats() via apply_to()
 	update_stats()
+
+
+## Dégâts du prochain stack d'énergie (0 = pas d'énergie).
+func energy_damage() -> int:
+	for buff in buffs:
+		if buff.is_energy():
+			return buff.amount
+	return 0
+
+
+## Dépense un stack d'énergie et renvoie ses dégâts (0 = pas d'énergie).
+func consume_energy() -> int:
+	for i in buffs.size():
+		var buff: Buff = buffs[i]
+		if not buff.is_energy():
+			continue
+		var dmg := buff.amount
+		buff.set_level(buff.level - 1)
+		if buff.level <= 0:
+			remove_buff_at(i)
+		elif i < buff_icons.size() and is_instance_valid(buff_icons[i]):
+			buff_icons[i].refresh()
+		return dmg
+	return 0
 
 
 func remove_buff_at(index: int):
@@ -329,6 +373,114 @@ func process_taunt():
 #  UI
 # ═══════════════════════════════════════════════════════════
 
+## Debuff « Frenzy » affiché tant que la lust est au max (100) : le
+## personnage perd le contrôle (CombatManager, « Horniness max »).
+const FRENZY_ICON := preload("res://UI/UI buffs/UI_debuff_FRENZY.png")
+const FRENZY_NAME := "Frenzy"
+
+func _sync_frenzy() -> void:
+	if characterData == null:
+		return
+	var on := characterData.current_horniness >= 100
+	var idx := -1
+	for i in buffs.size():
+		if buffs[i].name == FRENZY_NAME and buffs[i].status_text != "":
+			idx = i
+			break
+	if on and idx < 0:
+		var b := Buff.new()
+		b.name = FRENZY_NAME
+		b.stat = Buff.Stat.OTHER
+		b.amount = 0
+		b.duration = 1
+		b.icon = FRENZY_ICON
+		b.description = "The character loses control."
+		b.status_text = "The character loses control."
+		add_buff(b)
+	elif not on and idx >= 0:
+		remove_buff_at(idx)
+	_sync_frenzy_fx(on)
+
+
+## Halo de charme (FX_charm001 _under) DERRIÈRE la tête tant que le
+## personnage a perdu le contrôle (lust au max). Oscille et pulse.
+const FRENZY_FX_TEX := preload("res://actions/skillEffects/FX/FX_charm001 _under.png")
+## Taille du halo (échelle de l'image 1024 px).
+const FRENZY_FX_SCALE := 0.2
+## Respiration du halo : il grandit puis rétrécit de cette part (0.15 = ±15 %).
+const FRENZY_FX_BREATH := 0.15
+## Durée (s) d'un agrandissement, puis d'un rétrécissement.
+const FRENZY_FX_BREATH_TIME := 0.8
+## Balancement du halo (radians, de chaque côté).
+const FRENZY_FX_SWAY := 0.04
+var _frenzy_fx: Sprite2D = null
+
+## Centre de la tête, dans le repère du personnage. headPosition.x ne tombe
+## pas dessus : on part de l'axe du personnage, corrigé par frenzy_offset.
+func head_center() -> Vector2:
+	var off := characterData.frenzy_offset
+	# Sens habituel : seuls les ennemis (hors Inquisition) sont retournés.
+	var usual := not characterData.is_player_controlled and not characterData.inquisition
+	if sprite.flip_h != usual:
+		off.x = -off.x
+	return Vector2(off.x, characterData.headPosition.y + off.y)
+
+
+func _sync_frenzy_fx(on: bool) -> void:
+	if on and _frenzy_fx == null:
+		var fx := Sprite2D.new()
+		fx.name = "FrenzyFX"
+		fx.texture = FRENZY_FX_TEX
+		fx.position = head_center()
+		fx.scale = Vector2.ONE * FRENZY_FX_SCALE * 0.6
+		fx.modulate.a = 0.0
+		add_child(fx)
+		move_child(fx, 0)   # dessiné avant le sprite : sous la tête
+		_frenzy_fx = fx
+		_update_lust_fx_visibility()
+		_set_lust_mist_behind(true)
+		var t_in := fx.create_tween().set_parallel(true)
+		t_in.tween_property(fx, "modulate:a", 1.0, 0.35)
+		t_in.tween_property(fx, "scale", Vector2.ONE * FRENZY_FX_SCALE, 0.35) 				.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		# Une fois apparu, il grandit et rétrécit en boucle.
+		t_in.chain().tween_callback(func():
+			var breath := fx.create_tween().set_loops()
+			for k in [1.0 + FRENZY_FX_BREATH, 1.0 - FRENZY_FX_BREATH]:
+				breath.tween_property(fx, "scale", Vector2.ONE * FRENZY_FX_SCALE * k,
+						FRENZY_FX_BREATH_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT))
+		var sway := fx.create_tween().set_loops()
+		sway.tween_property(fx, "rotation", FRENZY_FX_SWAY, 1.6).set_trans(Tween.TRANS_SINE)
+		sway.tween_property(fx, "rotation", -FRENZY_FX_SWAY, 1.6).set_trans(Tween.TRANS_SINE)
+		var pulse := fx.create_tween().set_loops()
+		pulse.tween_property(fx, "self_modulate:a", 0.7, 0.9).set_trans(Tween.TRANS_SINE)
+		pulse.tween_property(fx, "self_modulate:a", 1.0, 0.9).set_trans(Tween.TRANS_SINE)
+	elif not on and _frenzy_fx != null:
+		var fx := _frenzy_fx
+		_frenzy_fx = null
+		_set_lust_mist_behind(false)
+		if is_instance_valid(fx):
+			var t_out := fx.create_tween()
+			t_out.tween_property(fx, "modulate:a", 0.0, 0.3)
+			t_out.tween_callback(fx.queue_free)
+
+
+## La brume de lust passe devant le personnage ; pendant la Frenzy elle
+## voilait le visage : elle rejoint alors le halo, derrière lui.
+## Brume et halo de lust cachés tant que le personnage est la cible d'une
+## action (agrandi au centre) ; rendus une fois revenu à sa place.
+func _update_lust_fx_visibility() -> void:
+	for fx in [hornyParticules, _frenzy_fx]:
+		if is_instance_valid(fx):
+			fx.visible = not getattacked
+
+
+func _set_lust_mist_behind(behind: bool) -> void:
+	if not is_instance_valid(hornyParticules):
+		return
+	hornyParticules.z_index = 0 if behind else 40
+	move_child(hornyParticules, 0 if behind else -1)
+
+
 func update_ui():
 	if hp_Jauge == null and _current_slot != null:
 		_current_slot.Set_CharaUI()
@@ -351,6 +503,7 @@ func update_ui():
 		hornyParticules.setParticulesAlpha(characterData.current_horniness / 100.0)
 	elif hornyParticules:
 		hornyParticules.setParticulesAlpha(0.0)
+	_sync_frenzy()
 	for i in range(skills.size()):
 		if i < dotsActions.size():
 			var dot   = dotsActions[i]
@@ -394,7 +547,7 @@ func can_act() -> bool:
 
 
 func reduce_cooldowns() -> void:
-	for skill in skills:
+	for skill in skill_pool.values():
 		# Le tour où la capacité a servi ne compte pas dans sa recharge.
 		if skill.current_cooldown > 0 and skill.used_turn != turncount:
 			skill.current_cooldown -= 1
@@ -418,7 +571,13 @@ func start_turn():
 			dmg += buff.amount
 		if buff.name == "poisonHorny":
 			dmgHorny += buff.amount
-	if dmg > 0:
+	# Les deux poisons agissent, même portés en même temps. Le premier n'est
+	# pas attendu : next_turn() teste stamina et lust juste après cet appel,
+	# les deux jauges doivent donc bouger tout de suite.
+	if dmg > 0 and dmgHorny > 0:
+		take_damage(self, DamageEffect.Stat.HORNY, dmgHorny, false)
+		await take_damage(self, DamageEffect.Stat.STAMINA, dmg, false)
+	elif dmg > 0:
 		await take_damage(self, DamageEffect.Stat.STAMINA, dmg, false)
 	elif dmgHorny > 0:
 		await take_damage(self, DamageEffect.Stat.HORNY, dmgHorny, false)
@@ -675,8 +834,7 @@ func show_bark(text: String, wait: float = 2.0, display_time: float = -1.0):
 	if display_time > 0.0:
 		current_bark.display_time = display_time
 	add_child(current_bark)
-	current_bark.set_text(text)
-	current_bark.position = Vector2(-60, -240)
+	current_bark.set_text(text, characterData.Charaname, head_center())
 	if wait < 0.0:
 		await current_bark.tree_exited
 		return
@@ -695,7 +853,7 @@ func slur():
 func add_affinity(target: Character, amount: int):
 	var key := target.characterData.Charaname
 	if characterData.affinity.has(key):
-		characterData.affinity[key] = clampi(characterData.affinity[key] + amount, 0, 100)
+		characterData.change_affinity(key, amount)
 
 
 func reduce_affinity(target: Character, amount: int):
@@ -719,12 +877,30 @@ func is_tired() -> bool:
 	return characterData != null and characterData.current_stamina <= 0
 
 
+## Seul endroit qui affiche la pose fatiguée. Un personnage qui tombe à 0 de
+## stamina pendant une attaque ne s'affale qu'une fois revenu à sa place :
+## en attendant il garde sa pose, et after_skilluse / assign_character
+## rappellent cette fonction à l'arrivée. S'il était déjà affalé, il le reste.
+func show_tired_pose() -> void:
+	if not is_tired() or characterData.dead_portrait_texture == null:
+		return
+	var slumped := sprite.texture == characterData.dead_portrait_texture
+	if not slumped and (getattacked or attacking or travels > 0):
+		return
+	sprite.texture = characterData.dead_portrait_texture
+	# ── Cas spécial : persos à 2 sprites (ex. MommyBoss) ──
+	# pivotcorps n'a pas de texture "morte" → on le masque pour
+	# ne pas avoir le corps vivant sous une tête morte.
+	var corpse_pivot := get_node_or_null("pivotcorps") as Node2D
+	if corpse_pivot:
+		corpse_pivot.visible = false
+
+
 ## Sprite « touché », sauf pour un personnage fatigué qui garde son sprite
 ## « dead portrait » pendant qu'on le frappe.
 func _show_hit_texture() -> void:
 	if is_tired():
-		if characterData.dead_portrait_texture != null:
-			sprite.texture = characterData.dead_portrait_texture
+		show_tired_pose()
 		return
 	show_hit_pose()
 
@@ -746,15 +922,18 @@ func show_hit_pose() -> void:
 	await get_tree().create_timer(HIT_POSE_TIME).timeout
 	if not is_instance_valid(self) or token != _hit_pose_token:
 		return
+	# Encore devant, pris dans l'animation d'attaque (charme de la nymphe…) :
+	# la pose reste jusqu'au retour à la place (after_skilluse la rend).
+	if getattacked:
+		return
 	if characterData.Hit_texture != null and sprite.texture != characterData.Hit_texture:
 		return  # une autre pose a déjà pris la place (attaque, etc.)
 	_restore_pose()
 
 
 func _restore_pose() -> void:
-	if characterData.current_stamina <= 0:
-		if characterData.dead_portrait_texture != null:
-			sprite.texture = characterData.dead_portrait_texture
+	if is_tired():
+		show_tired_pose()
 		return
 	sprite.texture = characterData.portrait_texture
 	if characterData.current_horniness >= characterData.max_horniness and lust_pose_texture != null:
@@ -776,14 +955,7 @@ func resetVisuel():
 		elif lust_pose_texture != null:
 			sprite.texture = lust_pose_texture
  
-	if characterData and characterData.current_stamina == 0:
-		sprite.texture = characterData.dead_portrait_texture
-		# ── Cas spécial : persos à 2 sprites (ex. MommyBoss) ──
-		# pivotcorps n'a pas de texture "morte" → on le masque pour
-		# ne pas avoir le corps vivant sous une tête morte.
-		var corpse_pivot := get_node_or_null("pivotcorps") as Node2D
-		if corpse_pivot:
-			corpse_pivot.visible = false
+	show_tired_pose()
  
 	if characterData.current_stamina > 0:
 		modulate = Color(1.0, 1.0, 1.0)
@@ -1034,6 +1206,8 @@ func animate_attack(targets: Array, skill: Skill) -> void:
 
 	# ── VFX caster ───────────────────────────────────────────
 	_spawn_vfx(current_skill.caster_effect_scene, current_skill.caster_effect_anchor)
+	# Son de la compétence, au début de l'attaque (héros comme ennemis).
+	cm._play_skill_sound(current_skill)
 
 	# ── Mise en place ─────────────────────────────────────────
 	z_index         = 20
@@ -1148,7 +1322,26 @@ func _on_attack(targets: Array) -> void:
 	ret.parallel().tween_property(cam,              "position",   Vector2(960, 540), T_BACK)
 
 	await ret.finished
+	if current_skill.skip_target_return_anim:
+		await _bring_back_unmoved(targets, T_BACK)
 	after_skilluse(targets)
+
+
+## La compétence devait déplacer ses cibles, mais le déplacement n'a pas eu
+## lieu (cible ou occupant inamovible…) : elles reviennent à leur place au
+## lieu de rester devant jusqu'au tour suivant.
+func _bring_back_unmoved(targets: Array, time: float) -> void:
+	var back: Tween = null
+	for tgt in targets:
+		if not is_instance_valid(tgt) or tgt._current_slot == null or tgt.travels > 0:
+			continue
+		if tgt.global_position.distance_to(tgt._current_slot.global_position) < 2.0:
+			continue
+		if back == null:
+			back = create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+		back.tween_property(tgt, "global_position", tgt._current_slot.global_position, time)
+	if back != null:
+		await back.finished
 
 
 func after_skilluse(targets: Array) -> void:
@@ -1156,8 +1349,10 @@ func after_skilluse(targets: Array) -> void:
 	if buff_bar: buff_bar.visible = true
 	sprite.self_modulate = Color(1.0, 1.0, 1.0, 1.0)
 
-	# Reset caster
+	# Reset caster (tombé à 0 de stamina pendant son attaque : il s'affale ici)
 	sprite.texture = characterData.portrait_texture
+	if not targets.has(self):
+		show_tired_pose()
 	if _current_slot:
 		z_index = _current_slot.z_index
 		# scale déjà remis par le tween dans _on_attack
@@ -1177,10 +1372,12 @@ func after_skilluse(targets: Array) -> void:
 		if tgt._current_slot:
 			tgt.z_index = tgt._current_slot.z_index
 			tgt.scale   = tgt._current_slot.position_data.scale
-		if tgt.characterData.current_stamina > 0:
-			tgt.sprite.texture   = tgt.characterData.portrait_texture
-		elif tgt.characterData.dead_portrait_texture != null:
-			tgt.sprite.texture   = tgt.characterData.dead_portrait_texture
+		# Retour à la pose normale seulement maintenant, la cible revenue à
+		# sa place (pose de lust max ou K.O. comprises).
+		if tgt != self:
+			tgt._restore_pose()
+		else:
+			show_tired_pose()
 
 	emit_signal("skill_animation_finished")
 

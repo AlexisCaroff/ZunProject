@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Skill" load_steps=9 format=3 uid="uid://cvpggc0yt3l4o"]
+[gd_resource type="Resource" script_class="Skill" load_steps=10 format=3 uid="uid://cvpggc0yt3l4o"]
 
 [ext_resource type="Texture2D" uid="uid://6wgub085a7ty" path="res://characters/charatexture/demo characters/ENEMY_nymph_F_charm.png" id="1_ngyod"]
 [ext_resource type="PackedScene" uid="uid://cpy83ejqmg2hn" path="res://actions/skillEffects/FX/Scene/charmNymphe.tscn" id="2_8tx68"]
@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://c6ptbylmpvkdy" path="res://actions/CampSkill/masturbIcon.png" id="4_ngyod"]
 [ext_resource type="Script" uid="uid://cpvgnrd2pjm2j" path="res://Skill.gd" id="5_nar82"]
 [ext_resource type="PackedScene" uid="uid://8j60vwihncpy" path="res://actions/skillEffects/FX/Scene/charmed.tscn" id="8_nar82"]
+[ext_resource type="AudioStream" uid="uid://bbpuxnhnqlldk" path="res://Audio/combatMagic.mp3" id="sfx_magic"]
 
 [sub_resource type="Resource" id="Resource_d6f35"]
 script = ExtResource("3_gfmg3")
@@ -22,6 +23,7 @@ descriptionName = "Charm"
 description = "+25 Lust (minus target WILL).
 Target: hero | Range: 1"
 icon = ExtResource("4_ngyod")
+attack_sound = ExtResource("sfx_magic")
 barkSkill = ""
 required_position = 1
 range = 1
@@ -50,4 +52,6 @@ caster_effect_anchor = 0
 target_effect_anchor = 1
 is_beneficial = false
 skip_target_return_anim = false
+uses_energy = false
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

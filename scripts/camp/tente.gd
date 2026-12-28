@@ -268,8 +268,7 @@ func _on_tente_button_button_down() -> void:
 		
 		
 		var littlebuff := load("res://characters/kink/loveMightBuff.tres")
-		twoInside[0].characterData.affinity[twoInside[1].characterData.Charaname] += 10
-		twoInside[1].characterData.affinity[twoInside[0].characterData.Charaname] += 10
+		twoInside[0].characterData.change_mutual_affinity(twoInside[1].characterData, 10)
 		print (twoInside[0].characterData.Charaname+" and "+ twoInside[1].characterData.Charaname +" love "+str(twoInside[1].characterData.affinity[twoInside[0].characterData.Charaname]))
 		if not love_scene_packed:
 			push_error("❌ Impossible de charger la scène : " + scene_path)
@@ -308,8 +307,7 @@ func loved_one_go_out():
 		chara.campposition.visible = true
 	for char in twoInside:
 		char.characterData.current_horniness= max(0, char.characterData.current_horniness - 20)
-	twoInside[0].characterData.affinity[twoInside[1].characterData.Charaname] += 10
-	twoInside[1].characterData.affinity[twoInside[0].characterData.Charaname] += 10
+	twoInside[0].characterData.change_mutual_affinity(twoInside[1].characterData, 10)
 	print (twoInside[0].characterData.Charaname+" and "+ twoInside[1].characterData.Charaname +" love "+str(twoInside[1].characterData.affinity[twoInside[0].characterData.Charaname]))
 	
 	await get_tree().process_frame

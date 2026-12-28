@@ -9,7 +9,7 @@
 [ext_resource type="Script" uid="uid://cpvgnrd2pjm2j" path="res://Skill.gd" id="7_gnc4b"]
 [ext_resource type="Texture2D" uid="uid://d0tdm2yxlo1w3" path="res://characters/charatexture/demo characters/HERO_mystic_ranged_idle.png" id="8_girr8"]
 [ext_resource type="Resource" uid="uid://cdwv568jxr37u" path="res://actions/HerosCombatSkills/acidArrow2.tres" id="11_crp1g"]
-[ext_resource type="Resource" uid="uid://fxica5dgq572" path="res://actions/HerosCombatSkills/StickyNe2t.tres" id="12_3e84b"]
+[ext_resource type="Resource" uid="uid://dwpbkalkpl5p2" path="res://actions/HerosCombatSkills/drainRanged.tres" id="12_3e84b"]
 [ext_resource type="Resource" uid="uid://celpxos31e3k2" path="res://actions/HerosCombatSkills/mitraille2.tres" id="13_girr8"]
 
 [sub_resource type="Resource" id="Resource_q2veb"]
@@ -53,4 +53,6 @@ caster_effect_anchor = 0
 target_effect_anchor = 1
 is_beneficial = true
 skip_target_return_anim = false
+uses_energy = false
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

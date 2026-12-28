@@ -4,13 +4,13 @@
 [ext_resource type="Script" uid="uid://bx35gsfx53hqh" path="res://scripts/Characters/CharacterData.gd" id="2_data"]
 [ext_resource type="Script" uid="uid://cf2k68rgsdle0" path="res://characters/charatexture/braines/Ai_brain.gd" id="3_brain"]
 [ext_resource type="Script" uid="uid://ha2eko5otag4" path="res://Items/ItemScripts/Equipement.gd" id="4_equip"]
-[ext_resource type="Script" path="res://scripts/exploration/ExplorationSkill.gd" id="5_exploskill"]
+[ext_resource type="Script" uid="uid://d35547qcdy43f" path="res://scripts/exploration/ExplorationSkill.gd" id="5_exploskill"]
 [ext_resource type="Script" uid="uid://dmwb4vh0ycukv" path="res://scripts/camp/CampSkill.gd" id="6_campskill"]
 [ext_resource type="Texture2D" uid="uid://qfml2ojbw0gr" path="res://characters/charatexture/demo characters/ENEMY_thugF_idle.png" id="7_idle"]
 [ext_resource type="Texture2D" uid="uid://bje2hku4spkqq" path="res://characters/charatexture/demo characters/ENEMY_thugF_hit.png" id="8_hit"]
 [ext_resource type="Texture2D" uid="uid://dsux5esvm6idj" path="res://characters/charatexture/demo characters/ENEMY_thugF_down.png" id="9_down"]
-[ext_resource type="Texture2D" uid="uid://b0yhh4guwwtsh" path="res://characters/exploPortrait/AdictExploPortrait.png" id="10_exploportrait"]
-[ext_resource type="Texture2D" uid="uid://dk5o25ag7k1yc" path="res://characters/characterInitiative/Addict_Ini_Portrait.png" id="11_iniportrait"]
+[ext_resource type="Texture2D" uid="uid://dfjllkerqjy2u" path="res://characters/exploPortrait/ThugFExploPortrait.png" id="10_exploportrait"]
+[ext_resource type="Texture2D" uid="uid://cvtl05hbhl2uv" path="res://characters/characterInitiative/ThugFIniPortrait.png" id="11_iniportrait"]
 [ext_resource type="Resource" uid="uid://brygm74u3ky7r" path="res://actions/ennemiCombatSkills/thugFSlimeThrow.tres" id="12_throw"]
 [ext_resource type="Resource" uid="uid://1nlu038uhsvj" path="res://actions/HerosCombatSkills/move.tres" id="13_move"]
 
@@ -23,6 +23,8 @@ metadata/_custom_type_script = "uid://cf2k68rgsdle0"
 [resource]
 script = ExtResource("2_data")
 headPosition = Vector2(10, -120)
+frenzy_offset = Vector2(-12, 32)
+camp_head = Vector2(0, 0)
 torso_Position = Vector2(0, 0)
 portrait_texture = ExtResource("7_idle")
 explorationPortrait = ExtResource("10_exploportrait")

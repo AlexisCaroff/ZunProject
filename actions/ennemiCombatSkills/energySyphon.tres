@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="Skill" load_steps=8 format=3 uid="uid://cwxukwuwcmaka"]
+[gd_resource type="Resource" script_class="Skill" load_steps=9 format=3 uid="uid://cwxukwuwcmaka"]
 
 [ext_resource type="Texture2D" uid="uid://dv6wvl4ulee8e" path="res://characters/charatexture/demo characters/INQUISITION_chainmaiden_grab.png" id="1_vf8rk"]
 [ext_resource type="Script" uid="uid://bjsbovfjff2wo" path="res://actions/skillEffects/DamageEffect.gd" id="3_ovvd6"]
 [ext_resource type="Texture2D" uid="uid://ccnq4lbltabiy" path="res://actions/actiontexture/tentacles.png" id="4_xi680"]
 [ext_resource type="Script" uid="uid://cpvgnrd2pjm2j" path="res://Skill.gd" id="5_c0ok3"]
 [ext_resource type="Script" uid="uid://bp8u5at2ojgse" path="res://actions/skillEffects/healEffect.gd" id="6_2rco6"]
+[ext_resource type="AudioStream" uid="uid://6qp2imyr7jty" path="res://Audio/steal ennergi.mp3" id="sfx_drain"]
 
 [sub_resource type="Resource" id="Resource_3q5jt"]
 script = ExtResource("3_ovvd6")
@@ -26,6 +27,7 @@ descriptionName = "Chain"
 description = "Deals 30 + ATK - DEF physical damage.
 Target: hero | Range: 3"
 icon = ExtResource("4_xi680")
+attack_sound = ExtResource("sfx_drain")
 barkSkill = ""
 required_position = 0
 range = 3
@@ -51,4 +53,6 @@ caster_effect_anchor = 0
 target_effect_anchor = 1
 is_beneficial = false
 skip_target_return_anim = false
+uses_energy = false
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

@@ -135,25 +135,8 @@ func _ready():
 	#explo_skill_button.connect("button_down",_on_explo_skill_button_pressed)
 	_setup_buff_row()
 	load_characters_from_gamestat()
-	if gm.combat_just_ended:
-		print("💚 Post-combat heal sur l'équipe.")
-		for chara in characters:
-			chara.characterData.current_stamina = min(
-				chara.characterData.max_stamina,
-				chara.characterData.current_stamina + 10
-			)
-			chara.characterData.current_horniness = max(
-				0,
-				chara.characterData.current_horniness - 5
-			)
-			chara.animate_heal(10, chara)
-			chara.update_display()
-
-		gm.combat_just_ended = false
-	else:
-
-		for chara in characters:
-			chara.update_display()
+	for chara in characters:
+		chara.update_display()
 	selected_character =characters[0]
 	selected_character.animate_selected()
 	var history_overlay: Node = null
@@ -331,7 +314,7 @@ func selectCharacter(thechara: CharaExplo):
 			if chara.tags.is_empty():
 				kinks_block.text = "Kinks: [color=AAAAAA][i]none[/i][/color]"
 			else:
-				kinks_block.text = "Kinks: %s" % ", ".join(chara.tags)
+				kinks_block.text = "Kinks: %s" % ", ".join(chara.kink_labels())
 		Def.bbcode_enabled = true
 		Att.bbcode_enabled = true
 		WillPower.bbcode_enabled = true
@@ -342,6 +325,9 @@ func selectCharacter(thechara: CharaExplo):
 		_show_stat(Att, chara, "attack")
 		_show_stat(Def, chara, "defense")
 		_show_stat(WillPower, chara, "willpower")
+		StatHover.pack_stat_row([[get_node_or_null("../Attack"), Att],
+				[get_node_or_null("../BuffDeff"), Def],
+				[get_node_or_null("../WillPowerIcon"), WillPower]])
 
 		Stamina.text = "%d / %d" % [chara.current_stamina, chara.max_stamina]
 		StaminaProgressBar.max_value= chara.max_stamina
@@ -612,6 +598,7 @@ func _align_hud() -> void:
 	_align_menu_button()
 	_align_stat_row()
 	# Survol immédiat d'une stat (icône OU valeur) : détail + grossissement.
+	StatHover.use_will_icon(get_node_or_null("../WillPowerIcon"))
 	var hover = STAT_HOVER.new(get_parent())
 	for p in [["../Attack", Att, "attack"], ["../BuffDeff", Def, "defense"],
 			["../WillPowerIcon", WillPower, "willpower"]]:
@@ -712,6 +699,8 @@ func _align_stat_row() -> void:
 
 # ── Colonne de portraits (charaPortraitFrame1..4) : clic = sélection ──
 func _setup_portrait_column() -> void:
+	PORTRAIT_COLUMN.fit_selected(selected_portrait,
+			get_node_or_null("../charaPortraitFrame") as Control)
 	var frames: Array = []
 	for i in 4:
 		frames.append(get_node_or_null("../charaPortraitFrame%d" % (i + 1)))

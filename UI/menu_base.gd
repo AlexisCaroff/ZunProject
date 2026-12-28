@@ -24,6 +24,9 @@ func _ready():
 	button_glossaire.pressed.connect(_on_glossaire_pressed)
 	button_didacticiel.pressed.connect(_on_didacticiel_pressed)
 	button_quit.pressed.connect(_on_quit_pressed)
+	# Liens de soutien sous le logo : ouverts dans le navigateur.
+	_link_button("CanvasLayer/SupportLinks/ButtonSubscribeStar", SUBSCRIBESTAR_URL)
+	_link_button("CanvasLayer/SupportLinks/ButtonPatreon", PATREON_URL)
 	
 	AudioManager.register_tracks(
 		[preload("res://Audio/Music/Track_01.ogg"),
@@ -36,6 +39,18 @@ func _ready():
 	)
 	AudioManager.play()
 	
+const SUBSCRIBESTAR_URL := "https://subscribestar.art/dastardly_devil"
+const PATREON_URL := "https://www.patreon.com/darksideofzun"
+
+
+func _link_button(path: String, url: String) -> void:
+	var b := get_node_or_null(path) as Button
+	if b == null:
+		return
+	b.tooltip_text = url
+	b.pressed.connect(func(): OS.shell_open(url))
+
+
 func _on_start_pressed():
 	
 	if game_manager:

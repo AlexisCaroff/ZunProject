@@ -21,11 +21,13 @@
 [ext_resource type="Resource" uid="uid://1nlu038uhsvj" path="res://actions/HerosCombatSkills/move.tres" id="19_vhhps"]
 [ext_resource type="Texture2D" uid="uid://xvf1umygybrb" path="res://camp_imgs/Camp_char_sit_M.png" id="20_ouxh7"]
 [ext_resource type="Resource" uid="uid://c6j1kpehg33nh" path="res://actions/CampSkill/identifyMystic.tres" id="30_ident"]
-[ext_resource type="Texture2D" uid="uid://dpas0vv64msmk" path="res://characters/demo characters peek/HERO_mystic_peek.png" id="99_peektex"]
+[ext_resource type="Texture2D" uid="uid://dmclmyh2dcf5e" path="res://characters/demo characters peek/HERO_mystic_peek.png" id="99_peektex"]
 
 [resource]
 script = ExtResource("14_a4wx8")
 headPosition = Vector2(-22, -90)
+frenzy_offset = Vector2(25, 4)
+camp_head = Vector2(-9, -192)
 torso_Position = Vector2(0, 0)
 portrait_texture = ExtResource("13_1l0ed")
 explorationPortrait = ExtResource("11_g0sk4")
@@ -65,7 +67,7 @@ Chara_position = 2
 max_stamina = 100
 max_stress = 100
 max_horniness = 100
-current_stamina = 90
+current_stamina = 100
 current_stress = 0
 current_horniness = 0
 isOneshot = false

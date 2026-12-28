@@ -32,6 +32,11 @@ func apply(theuser: CharaCamp, target: CharaCamp):
 			theuser.characterData.Charaname, target.characterData.Charaname])
 		return
 
+	if not theuser.characterData.has_talked_with(target.characterData):
+		print("💬 %s et %s n'ont pas encore dialogué : pas de flirt." % [
+			theuser.characterData.Charaname, target.characterData.Charaname])
+		return
+
 	var file_path := ""
 	match target.characterData.Charaname:
 		"Priestess": file_path = dialoguePriest
@@ -61,6 +66,5 @@ func apply(theuser: CharaCamp, target: CharaCamp):
 func afterdialog(target):
 	the_tente=camp.TheTente
 	the_tente.startlove(user, target)
-	target.characterData.affinity[user.characterData.Charaname] += 20
-	user.characterData.affinity[target.characterData.Charaname] += 20
+	user.characterData.change_mutual_affinity(target.characterData, 20)
 	camp.After_camp_skill(user.camp.skillused)

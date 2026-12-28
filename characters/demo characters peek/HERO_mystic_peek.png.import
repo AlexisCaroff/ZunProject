@@ -2,22 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dpas0vv64msmk"
-path.bptc="res://.godot/imported/HERO_mystic_peek.png-94bad1468383d89e2348efa5e456dd0c.bptc.ctex"
+uid="uid://dmclmyh2dcf5e"
+path="res://.godot/imported/HERO_mystic_peek.png-94bad1468383d89e2348efa5e456dd0c.ctex"
 metadata={
-"imported_formats": ["s3tc_bptc"],
-"vram_texture": true
+"vram_texture": false
 }
 
 [deps]
 
 source_file="res://characters/demo characters peek/HERO_mystic_peek.png"
-dest_files=["res://.godot/imported/HERO_mystic_peek.png-94bad1468383d89e2348efa5e456dd0c.bptc.ctex"]
+dest_files=["res://.godot/imported/HERO_mystic_peek.png-94bad1468383d89e2348efa5e456dd0c.ctex"]
 
 [params]
 
-compress/mode=2
-compress/high_quality=true
+compress/mode=0
+compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
 compress/normal_map=0

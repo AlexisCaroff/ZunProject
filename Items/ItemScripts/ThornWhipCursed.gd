@@ -29,3 +29,10 @@ func on_skill_use(user: Character, skill: Skill, target: Character):
 	
 
 	target.add_buff(buff)
+
+func special_effects() -> Array:
+	var out: Array = [["Priestess' Whip on an ally: +%d Lust instead of its usual effect" % horny_increase, false]]
+	if buff != null:
+		out.append(["Priestess' Whip on an ally: %s %+d for %d turns" % [
+				buff.display_name(), buff.amount, buff.duration], true])
+	return out

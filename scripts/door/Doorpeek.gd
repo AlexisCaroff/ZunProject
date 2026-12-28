@@ -3,16 +3,14 @@ extends Button
 @onready var peekscene                    = $"../SubViewportContainer"
 @onready var doorbutton                   = $"../Door"
 @onready var pose2                        = $"../pose2"
-var big_size   = Vector2(1.2, 1.2)
-var startsize  = Vector2(1.0, 1.0)
+var big_size   = Vector2(1.0, 1.0)
+var startsize  = Vector2(.8, 0.8)
 var current_tween: Tween = null
 @onready var sub_viewport   = $"../SubViewportContainer/SubViewport"
 @onready var ExitPeekButton = $"../ExitPeek"
 
 
 func _ready() -> void:
-	if doorbutton.locked:
-		disabled = true
 	var empty := StyleBoxEmpty.new()
 	add_theme_stylebox_override("focus", empty)
 
@@ -39,7 +37,9 @@ var _opening: bool = false
 
 
 func _on_button_down() -> void:
-	if doorbutton.locked or _opening:
+	# Porte verrouillée : on regarde quand même par la serrure, mais on ne
+	# voit rien (cf. Door.startpeeking / peek.set_blind).
+	if _opening:
 		return
 	_opening = true
 	disabled = true

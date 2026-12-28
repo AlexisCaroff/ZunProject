@@ -240,7 +240,7 @@ func _ensure_detail() -> void:
 	_detail_text = Label.new()
 	_detail_text.add_theme_font_override("font", DETAIL_FONT)
 	_detail_text.add_theme_font_size_override("font_size", DETAIL_FONT_SIZE)
-	_detail_text.add_theme_color_override("font_color", Color.WHITE)
+	_detail_text.add_theme_color_override("font_color", STAT_HOVER.text_color())
 	_detail_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_detail_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_detail_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -298,6 +298,8 @@ static func _trimmed(src: Texture2D) -> Texture2D:
 ## Texte du détail, comme sous les personnages : « Attack +5 » puis
 ## « 3 turns », précédé du nom du buff quand il en porte un.
 func _describe(b: Buff) -> String:
+	if b.is_energy():
+		return "%s\n%s" % [b.display_name(), b.energy_text()]
 	var keys := Buff.Stat.keys()
 	var stat_name := "Effet"
 	if b.stat >= 0 and b.stat < keys.size():

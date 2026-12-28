@@ -1,26 +1,39 @@
-[gd_resource type="Resource" script_class="Skill" load_steps=9 format=3 uid="uid://5fcbub8rim5w"]
+[gd_resource type="Resource" script_class="Skill" load_steps=12 format=3 uid="uid://5fcbub8rim5w"]
 
 [ext_resource type="Texture2D" uid="uid://divgajf7h32wb" path="res://characters/charatexture/demo characters/HERO_warrior_axe.png" id="1_kw8bn"]
-[ext_resource type="AudioStream" uid="uid://daejgs7ixjjp3" path="res://actions/sound/Weapon Sword Whips 01.wav" id="2_gqpxp"]
+[ext_resource type="AudioStream" uid="uid://oy6hle0jg3m5" path="res://Audio/dragon-studio-sword-slice-393847.mp3" id="2_gqpxp"]
 [ext_resource type="PackedScene" uid="uid://cnsfkllro1fsp" path="res://actions/skillEffects/FX/Scene/slashAttack.tscn" id="3_lmpag"]
 [ext_resource type="Texture2D" uid="uid://d24gv8aeirsdm" path="res://actions/actiontexture/UI icons/ICON_warrior_slash.png" id="5_b5v2w"]
 [ext_resource type="Script" uid="uid://bjsbovfjff2wo" path="res://actions/skillEffects/DamageEffect.gd" id="5_gqpxp"]
 [ext_resource type="Script" uid="uid://cpvgnrd2pjm2j" path="res://Skill.gd" id="6_ynqil"]
 [ext_resource type="PackedScene" uid="uid://cqea4mekfk8gb" path="res://actions/skillEffects/FX/Scene/hit_standar.tscn" id="7_rl4tf"]
+[ext_resource type="Script" uid="uid://c3dw018knk8mk" path="res://actions/skillEffects/BuffEffect.gd" id="8_guard"]
+[ext_resource type="Texture2D" uid="uid://blaxr6boo4hkf" path="res://UI/buffDeff.png" id="9_guard"]
 
 [sub_resource type="Resource" id="Resource_lmpag"]
 script = ExtResource("5_gqpxp")
 MagicDMG = false
-amount = 30
+amount = 25
 damage_target_stat = 0
 metadata/_custom_type_script = "uid://bjsbovfjff2wo"
+
+[sub_resource type="Resource" id="Resource_guard"]
+script = ExtResource("8_guard")
+name = "Guarded"
+uitexture = ExtResource("9_guard")
+affected_stat = 1
+amount = 5
+duration = 1
+tier = 1
+start_level = 1
+metadata/_custom_type_script = "uid://c3dw018knk8mk"
 
 [resource]
 script = ExtResource("6_ynqil")
 name = "Large swing"
-descriptionName = "Heavy swing"
-description = "Deal 30 physical dmg.
-Target: enemy | Range: 1 | Cost 4 stam"
+descriptionName = "Cautious swing"
+description = "Deal 25 physical dmg and gain Guarded +1 for 1 turn.
+Target: enemy | Range: 1"
 icon = ExtResource("5_b5v2w")
 attack_sound = ExtResource("2_gqpxp")
 barkSkill = ""
@@ -29,14 +42,14 @@ range = 3
 ImageSkill = ExtResource("1_kw8bn")
 the_target_type = 5
 effects = Array[Resource]([SubResource("Resource_lmpag")])
-two_target_Type = false
-the_second_target_type = 1
-second_effects = Array[Resource]([])
+two_target_Type = true
+the_second_target_type = 2
+second_effects = Array[Resource]([SubResource("Resource_guard")])
 usable_when_horny = false
 needtarget = true
 Actiontype = "attack"
-cost = 4
-cooldown = 4
+cost = 0
+cooldown = 1
 current_cooldown = 0
 precision = 100
 allways_hit = false
@@ -50,4 +63,6 @@ caster_effect_anchor = 0
 target_effect_anchor = 2
 is_beneficial = false
 skip_target_return_anim = false
+uses_energy = false
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

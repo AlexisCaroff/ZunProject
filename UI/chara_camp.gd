@@ -132,7 +132,35 @@ func gomasturbate():
 	
 signal skill_animation_started
 signal skill_animation_finished
+## Retours visuels d'un même personnage (chiffres, bulles) joués l'un après
+## l'autre : une carte qui donne +5 lust et +10 stamina affiche les deux
+## nombres à FX_GAP d'intervalle au lieu de les superposer.
+const FX_GAP := 0.5
+var _fx_ready_msec := 0
+
+
+## Attend son tour dans la file des retours visuels de ce personnage.
+func _wait_fx_turn() -> void:
+	var now := Time.get_ticks_msec()
+	var start := maxi(now, _fx_ready_msec)
+	_fx_ready_msec = start + int(FX_GAP * 1000.0)
+	if start > now:
+		await get_tree().create_timer((start - now) / 1000.0).timeout
+
+
+## Une carte à plusieurs effets ne fait rebondir chaque personnage qu'une
+## fois : le campement pose un numéro de « groupe » pendant qu'il applique
+## les effets (bounce_group) ; un rebond déjà joué pour ce groupe est sauté.
+## Le groupe est lu à l'appel, avant toute attente : 0 = pas de groupe.
+var bounce_group := 0
+var _bounced_group := 0
+
+
 func animate_heal(damage:int, source:CharaCamp, color=null):
+	var g := bounce_group
+	await _wait_fx_turn()
+	if not is_inside_tree():
+		return
 	emit_signal("skill_animation_started")
 	var effect_instance = healEffectScene.instantiate()
 	get_tree().current_scene.add_child(effect_instance)
@@ -140,14 +168,14 @@ func animate_heal(damage:int, source:CharaCamp, color=null):
 	if effect_instance.has_method("setup"):
 		effect_instance.setup(damage,color)
 		
-	await _bounce(Vector2(1.0, 1.05))
+	await _bounce(Vector2(1.0, 1.05), g)
 	emit_signal("skill_animation_finished")
 
 
 func animate_selected():
 	emit_signal("skill_animation_started")
 	
-	await _bounce(Vector2(1.0, 1.1))
+	await _bounce(Vector2(1.0, 1.1), bounce_group)
 	emit_signal("skill_animation_finished")
 
 
@@ -157,7 +185,11 @@ var _bounce_tween: Tween = null
 ## _ready) — et non à la taille du moment : des clics rapprochés repartaient
 ## d'une taille déjà étirée et le personnage restait bloqué ainsi. Un nouveau
 ## clic coupe l'animation en cours au lieu de s'empiler dessus.
-func _bounce(stretch: Vector2) -> void:
+func _bounce(stretch: Vector2, group := 0) -> void:
+	if group != 0:
+		if group == _bounced_group:
+			return
+		_bounced_group = group
 	if _bounce_tween and _bounce_tween.is_valid():
 		_bounce_tween.kill()
 	scale = CharaScale
@@ -172,59 +204,61 @@ func _bounce(stretch: Vector2) -> void:
 # ════════════════════════════════════════════════════════════════════
 
 const BUBBLE_FONT := preload("res://UI/Euphorigenic.otf")
-var _bubble: Control = null
+var _bubble: CanvasGroup = null
 
-## Petite bulle noire, texte blanc, au-dessus de la tête ; disparaît seule.
+## Petite bulle au-dessus de la tête ; disparaît seule.
 func say(text: String, duration: float = 2.5) -> void:
+	await _wait_fx_turn()
+	if not is_inside_tree():
+		return
 	if is_instance_valid(_bubble):
 		_bubble.queue_free()
 	var panel := PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0, 0, 0, 0.88)
-	style.set_corner_radius_all(10)
-	style.content_margin_left = 14
-	style.content_margin_right = 14
-	style.content_margin_top = 8
-	style.content_margin_bottom = 8
-	panel.add_theme_stylebox_override("panel", style)
+	# Même apparence que les bulles de dialogue (cf. Bark).
+	var st := Bark.style_for(characterData.Charaname if characterData != null else "")
+	panel.add_theme_stylebox_override("panel", Bark.bubble_box(st))
 	var label := Label.new()
 	label.text = text
 	label.add_theme_font_override("font", BUBBLE_FONT)
-	label.add_theme_font_size_override("font_size", 24)
-	label.add_theme_color_override("font_color", Color.WHITE)
+	label.add_theme_font_size_override("font_size", Bark.CAMP_FONT_SIZE)
+	label.add_theme_color_override("font_color", st.text_color)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	panel.add_child(label)
 	# Posée dans le camp et non sur le personnage : son étirement ne la
 	# déforme pas, et elle passe au-dessus des autres personnages.
 	var host: Node = camp if camp != null else get_parent()
-	host.add_child(panel)
-	panel.z_index = 50
-	panel.z_as_relative = false
-	_bubble = panel
-	panel.modulate.a = 0.0
+	var group := Bark.make_group()
+	host.add_child(group)
+	group.add_child(panel)
+	group.z_index = 50
+	group.z_as_relative = false
+	_bubble = group
 	await get_tree().process_frame
-	if not is_instance_valid(panel):
+	if not is_instance_valid(group):
 		return
-	panel.global_position = _head_top() - Vector2(panel.size.x * 0.5, panel.size.y + 12)
-	var tween := panel.create_tween()
-	tween.tween_property(panel, "modulate:a", 1.0, 0.15)
+	# Bulle un peu plus haut : la queue descend vers la tête.
+	var head := _head_center()
+	panel.global_position = head - Vector2(panel.size.x * 0.5, panel.size.y + Bark.CAMP_HEAD_GAP)
+	panel.add_child(Bark.make_tail(st, Rect2(Vector2.ZERO, panel.size),
+			head - panel.global_position))
+	var tween := group.create_tween()
+	tween.tween_property(group, "self_modulate:a", 1.0, 0.15)
 	tween.tween_interval(duration)
-	tween.tween_property(panel, "modulate:a", 0.0, 0.3)
-	tween.tween_callback(panel.queue_free)
+	tween.tween_property(group, "self_modulate:a", 0.0, 0.3)
+	tween.tween_callback(group.queue_free)
 
 
-## Point au-dessus de la tête, en coordonnées globales. On s'aligne sur la
-## flèche de ciblage (nœud Arrow), placée dans la scène juste au-dessus du
-## personnage assis. get_global_rect() du sprite ne convenait pas : il ignore
-## les échelles des parents (×2, ×1.2…) et inclut le vide au-dessus de la pose.
-@export var bubble_offset: Vector2 = Vector2(0, -20)
+## Centre de la tête, en coordonnées globales : réglé par personnage
+## (camp_head), sinon déduit de la flèche de ciblage (nœud Arrow), placée
+## dans la scène au-dessus du personnage assis.
+func _head_center() -> Vector2:
+	if characterData != null and characterData.camp_head != Vector2.ZERO:
+		return global_position + characterData.camp_head
+	return (Arrow.global_position if Arrow != null
+			else global_position + Vector2(0, -250)) + Vector2(0, 50)
 
-func _head_top() -> Vector2:
-	if Arrow != null:
-		return Arrow.global_position + bubble_offset
-	return global_position + Vector2(0, -250) + bubble_offset
-	
+
 func _updateSkills(updated_skills: Array[CampSkill] ):
 	camp_skills.clear()
 	for s in updated_skills:

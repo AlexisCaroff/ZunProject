@@ -26,8 +26,10 @@ var heroes_are_embushed : bool = false
 var characters: Array[CharacterData] = []
 @onready var portraits = $"../Portraits".get_children()
 var selected_character: CharacterData
-@onready var doorRight:=$"../../DoorrDungeonHall"
-@onready var doorLeft:=$"../../DoorlDungeonHall"
+## Battants : à la racine de la scène, ou dans « Opening » (découpés dans
+## l'image de fond). Une porte à un seul battant n'a que le gauche.
+@onready var doorRight := _find_leaf("DoorrDungeonHall")
+@onready var doorLeft := _find_leaf("DoorlDungeonHall")
 var locked : bool =false
 @export var Blocked : bool =false
 @export var keyName: String = "key1"
@@ -68,6 +70,9 @@ var animation: bool=false
 @onready var peek_pose: Node2D = get_node_or_null("../PositionPeek")
 ## Duree du glissement du personnage vers la porte au peek.
 @export var peek_slide_time: float = 0.45
+## Taille du personnage devant la porte, par rapport à sa taille dans la
+## formation : il s'y réduit en s'approchant et la reprend au retour.
+@export var peek_chara_scale: float = 0.9
 ## Temps de lecture entre l'arrivee du personnage devant la porte et
 ## l'ouverture de la vue de peek, qui masque toute la scene.
 @export var peek_start_delay: float = 0.8
@@ -276,6 +281,7 @@ func _show_tuto_after(tuto: CanvasItem, dialogue: Node) -> void:
 const STAT_HOVER := preload("res://UI/stat_hover.gd")
 
 func _setup_stat_hover() -> void:
+	StatHover.use_will_icon(get_node_or_null("../WillPowerIcon"))
 	if not compact_stats:
 		return
 	var hover = STAT_HOVER.new(get_parent())
@@ -367,6 +373,8 @@ func _refresh_selected() -> void:
 
 
 func _setup_portrait_column() -> void:
+	PORTRAIT_COLUMN.fit_selected(chara_portrait,
+			get_node_or_null("../charaPortraitFrame") as Control)
 	var frames: Array = []
 	for i in 4:
 		frames.append(get_node_or_null("../charaPortraitFrame%d" % (i + 1)))
@@ -535,8 +543,10 @@ func _on_button_down() -> void:
 		animation=true
 		disabled = true
 		var keyfound: bool = false
+		# La clé ne sert qu'à une porte encore verrouillée : repasser par une
+		# porte déjà ouverte la consommait (cave, donc boss, inaccessibles).
 		for item in Game_Manager.inventory:
-			if item.name == keyName:
+			if locked and item.name == keyName:
 				keyfound = true
 				locked = false
 				Game_Manager.inventory.erase(item)
@@ -574,7 +584,7 @@ func _on_button_down() -> void:
 func _play_enter_animation() -> void:
 	_close_peek_view()
 	var cam := _door_camera()
-	if doorLeft:
+	if doorLeft != null or doorRight != null:
 		open_door(enter_time)
 	Game_Manager.sceneTransition.fade_out(enter_time)
 	if cam != null:
@@ -637,6 +647,12 @@ func _advance_in_room():
 
 func startpeeking():
 	peek_scene.door = self
+	# Porte verrouillée : vue noire, sans ennemis ni jauge de détection, et
+	# la salle n'est pas révélée sur la carte.
+	if locked:
+		peek_scene.set_blind()
+		GameState.current_phase = GameStat.GamePhase.PEEK
+		return
 	# La salle derrière la porte est entrevue : à demi révélée sur la carte.
 	Game_Manager.current_room_Ressource.peeked = true
 	donjon_map.peek_next_Room(Game_Manager.current_room_Ressource, viewport)
@@ -758,6 +774,9 @@ func selectCharacter(chara: CharacterData):
 			for pair in [[Att, "attack"], [Def, "defense"], [WillPower, "willpower"]]:
 				var lbl: RichTextLabel = pair[0]
 				lbl.text = " %d" % chara.stat_breakdown(pair[1]).total
+			StatHover.pack_stat_row([[get_node_or_null("../AttackIcon"), Att],
+					[get_node_or_null("../DefenceIcon"), Def],
+					[get_node_or_null("../WillPowerIcon"), WillPower]])
 		else:
 			Att.text = "Attack: %d [color=AAAAAA] [i](Base %d + Bonus %d)[/i][/color]" % [
 			chara.attack, chara.base_attack, (chara.attack - chara.base_attack)]
@@ -780,7 +799,7 @@ func selectCharacter(chara: CharacterData):
 		if chara.tags.is_empty():
 			kinks.text = "Kinks: [color=AAAAAA][i]none[/i][/color]"
 		else:
-			kinks.text = "Kinks: %s" % ", ".join(chara.tags)
+			kinks.text = "Kinks: %s" % ", ".join(chara.kink_labels())
 		if buff_row != null:
 			buff_row.show_for(chara)
 		
@@ -789,14 +808,23 @@ func selectCharacter(chara: CharacterData):
 func open_door(duration:float):
 	var tween = create_tween()
 	tween.set_ease(Tween.EASE_IN)
-	var targetScale =doorLeft.scale.y*0.2
 	tween.parallel().tween_property(Doortext, "modulate:a",0.0 , 0.3)
 	tween.parallel().tween_property(peekButton, "modulate:a",0.0 , 0.3)
 	tween.parallel().tween_property(embuscadeUI, "modulate:a",0.0 , 0.3)
-	tween.parallel().tween_property(doorLeft, "scale:y",targetScale , duration)
-	tween.parallel().tween_property(doorRight, "scale:y",targetScale , duration)
-	tween.parallel().tween_property(doorRight, "skew",0.2 , duration)
-	tween.parallel().tween_property(doorLeft, "skew",-0.2 , duration)
+	for leaf: Node2D in [doorLeft, doorRight]:
+		if leaf == null:
+			continue
+		tween.parallel().tween_property(leaf, "scale:y", leaf.scale.y * 0.2, duration)
+		tween.parallel().tween_property(leaf, "skew", -0.2 if leaf == doorLeft else 0.2, duration)
+
+
+func _find_leaf(leaf_name: String) -> Node2D:
+	for path in ["../../", "../../Opening/"]:
+		var leaf := get_node_or_null(path + leaf_name) as Node2D
+		if leaf != null:
+			return leaf
+	return null
+
 	
 func _on_return_pressed() -> void:
 	if Game_Manager == null:
@@ -841,12 +869,12 @@ func on_peek_enter() -> void:
 	_peek_rest_texture = selected_node.sprite.texture
 	# PositionPeek vit dans l'espace de la scene porte, les silhouettes dans
 	# celui de DoorHeroPosition : on convertit plutot que de supposer les deux
-	# reperes alignes. L'echelle n'est pas touchee — le marqueur n'en porte pas,
-	# l'appliquer ferait bondir le personnage a la taille d'exploration.
+	# reperes alignes. L'echelle du marqueur n'est pas utilisee : celle du
+	# peek est relative a la taille du personnage (peek_chara_scale).
 	var target_pos: Vector2 = hero_root.to_local(peek_pose.global_position)
 	# Le zoom démarre avec le pas du personnage et dure jusqu'au peek.
 	_peek_zoom_in()
-	await _tween_chara(selected_node, target_pos, selected_node.scale)
+	await _tween_chara(selected_node, target_pos, _peek_rest_scale * peek_chara_scale)
 
 	# Une fois EN PLACE devant la porte, le personnage prend sa pose de peek.
 	# Le sprite reste ainsi pendant la pause de lecture puis toute la duree du

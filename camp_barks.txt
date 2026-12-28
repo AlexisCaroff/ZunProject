@@ -1,0 +1,78 @@
+BARKS DE FEEDBACK DU CAMP
+=========================
+Bulles qui s'affichent au-dessus des personnages au camp (CharaCamp.say).
+Texte entre {accolades} = rempli par le jeu.
+Fichier source indiqué entre crochets pour chaque groupe.
+
+
+1. JOUER UNE CARTE D'AFFINITÉ — carte refusée
+---------------------------------------------
+Dit par : le personnage sélectionné (celui qui joue la carte).
+[scripts/camp/campement.gd — card_refusal() / play_card()]
+
+- Carte réutilisable (∞) déjà jouée pendant ce camp :
+    "Already played at this camp."
+
+- Carte réservée à un autre personnage :
+    "Only the {Hunter / Mystic / Priestess / Warrior} can play this card."
+
+- Pas assez de points de camp :
+    "Not enough camp points."
+
+- Carte « sur un autre allié » déposée sur le lanceur lui-même :
+    "I should play this on someone else."
+
+- (Aucun personnage sélectionné : le texte "Select a character first." existe
+  mais ne s'affiche pas, faute de personnage pour le dire.)
+
+
+2. JOUER UNE CARTE D'AFFINITÉ — effets
+--------------------------------------
+Dit par : chaque personnage touché par l'effet.
+
+- Gain d'affinité nul (affinité 0 pour ce personnage) :
+    "..."
+  [CampAffinityEffect.gd — toutes les cartes qui donnent de l'affinité]
+
+- Bonus de combat pour les prochains combats :
+    "{ATK / DEF / INIT / WILL / EVA} {+N} ({N} fights)"
+  [CampFightBuffEffect.gd]
+  Cartes : Sparring       → "ATK +3 (2 fights)", "DEF +3 (2 fights)"
+           Teamwork       → "INIT +4 (2 fights)"
+           Maintenance    → "ATK +5 (1 fights)", "DEF +5 (1 fights)"
+
+- Jauge qui monte selon la foi du personnage :
+    "+{N} Guilt"   ou   "+{N} Lust"
+  [CampFaithStatEffect.gd]
+  Carte : Sermon → les zélotes (sauf le lanceur) : "+5 Guilt"
+
+
+3. COMPÉTENCE DE CAMP « ASSESSMENT » (Mystique)
+-----------------------------------------------
+Dit par : la Mystique, après validation de l'examen.
+[CampIdentifyEffect.gd]
+
+- Au moins un objet corrompu trouvé :
+    "Corrupted: {objet1, objet2, ...}."
+
+- Rien de nouveau à examiner :
+    "I have nothing new to examine."
+
+- Objets examinés, aucun corrompu :
+    "Nothing here is corrupted."
+
+
+4. COMPÉTENCE « FLIRT » (inviter dans la tente) — cible refusée
+---------------------------------------------------------------
+Dit par : celui des deux qui n'est pas intéressé (précisé à chaque ligne).
+[scripts/camp/campement.gd — love_refusal() / show_love_refusal()]
+
+- Le lanceur n'est pas attiré par le genre de la cible (dit par le LANCEUR,
+  prioritaire si aucun des deux n'est attiré) :
+    "Sorry, I'm not into {genre de la cible : women / men / people like you}."
+
+- La cible n'est pas attirée par le genre du lanceur (dit par la CIBLE) :
+    "Sorry, I'm not into {genre du lanceur : women / men / people like you}."
+
+- (dit par la CIBLE) Affinité trop basse (si un minimum est réglé, love_min_affinity) :
+    "We're not close enough yet."

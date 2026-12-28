@@ -46,6 +46,8 @@ texture = ExtResource("17_qed37")
 position = Vector2(-77, 23)
 scale = Vector2(1.2, 1.2)
 script = ExtResource("7_065j3")
+min_scale = 1.0
+max_scale = 1.05
 min_duration = 1.0
 max_duration = 1.5
 

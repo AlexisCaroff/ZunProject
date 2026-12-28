@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://divgajf7h32wb" path="res://characters/charatexture/demo characters/HERO_warrior_axe.png" id="1_g7ohb"]
 [ext_resource type="Script" uid="uid://cpvgnrd2pjm2j" path="res://Skill.gd" id="1_jdsf0"]
-[ext_resource type="AudioStream" uid="uid://daejgs7ixjjp3" path="res://actions/sound/Weapon Sword Whips 01.wav" id="2_g7ohb"]
+[ext_resource type="AudioStream" path="res://Audio/dragon-studio-sword-slice-393847.mp3" id="2_g7ohb"]
 [ext_resource type="Script" uid="uid://holgglh06ynn" path="res://actions/HerosCombatSkills/SkillEffect.gd" id="3_i4eos"]
 [ext_resource type="PackedScene" uid="uid://cnsfkllro1fsp" path="res://actions/skillEffects/FX/Scene/slashAttack.tscn" id="3_lcj03"]
 [ext_resource type="Texture2D" uid="uid://d24gv8aeirsdm" path="res://actions/actiontexture/UI icons/ICON_warrior_slash.png" id="5_g7ohb"]

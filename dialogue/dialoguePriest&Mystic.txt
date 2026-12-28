@@ -1,4 +1,4 @@
-Priestess : The priestess points to the mystic with her whip.
+Priestess : [i]The priestess points to the mystic with her whip.[/i]
 You, daemon-wielder. What do you know about these heretics?
 How did you find this place?
 
@@ -15,7 +15,7 @@ Priestess : …And that led you to this ruins?
 
 Mystic: The visions led me chillwards, but I did not know where to. But the power in these ruins is part of the whirlpool. It taints the local spirits.
 
-Priestess : The priestess sneers:
+Priestess : [i]The priestess sneers:[/i]
 And what of your daemons, barbarian? Will they not be tainted as well?
 
 Mystic:I can feel the corruption trying to turn them, but it does not reach them. 

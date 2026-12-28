@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Skill" load_steps=11 format=3 uid="uid://dnm6o3wuw8ysw"]
+[gd_resource type="Resource" script_class="Skill" load_steps=12 format=3 uid="uid://dnm6o3wuw8ysw"]
 
 [ext_resource type="Texture2D" uid="uid://c3m2sa2rmcyut" path="res://characters/charatexture/demo characters/ENEMY_slimepile_hit.png" id="1_6osws"]
 [ext_resource type="PackedScene" uid="uid://bs3fpvadagy2e" path="res://actions/damageEffect/horny_particulesAttack.tscn" id="2_if2sg"]
@@ -8,10 +8,11 @@
 [ext_resource type="Texture2D" uid="uid://yyl7yyr5j4rv" path="res://UI/poisonHorny.png" id="5_bufficon"]
 [ext_resource type="Texture2D" uid="uid://bw10cun1t2x4g" path="res://actions/actiontexture/poison.png" id="6_icon"]
 [ext_resource type="PackedScene" uid="uid://cqea4mekfk8gb" path="res://actions/skillEffects/FX/Scene/hit_standar.tscn" id="8_fx"]
+[ext_resource type="AudioStream" uid="uid://dff0j6a6agrdd" path="res://Audio/projectile.mp3" id="sfx_projectile"]
 
 [sub_resource type="Resource" id="Resource_slimepoison"]
 script = ExtResource("3_buff")
-name = "Poison Horny"
+name = "poisonHorny"
 uitexture = ExtResource("5_bufficon")
 affected_stat = 5
 amount = 5
@@ -33,6 +34,7 @@ descriptionName = "Slime Spray"
 description = "+10 Lust (minus target WILL), then Corruption +1 step (Lust at the start of each of its turns).
 Target: all heroes (one hit roll each) | Range: 3 | From: back row"
 icon = ExtResource("6_icon")
+attack_sound = ExtResource("sfx_projectile")
 barkSkill = ""
 required_position = 2
 range = 3
@@ -60,4 +62,6 @@ caster_effect_anchor = 1
 target_effect_anchor = 1
 is_beneficial = false
 skip_target_return_anim = false
+uses_energy = false
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

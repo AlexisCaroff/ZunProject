@@ -118,7 +118,7 @@ offset_right = -67.0
 offset_bottom = 21.0
 theme_override_fonts/font = ExtResource("16_kia6w")
 theme_override_font_sizes/font_size = 15
-text = "Horny:"
+text = "Lust:"
 
 [node name="HornyProgressBar" type="ProgressBar" parent="horny"]
 modulate = Color(0.905484, 0, 1, 1)

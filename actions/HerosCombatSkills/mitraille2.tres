@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="Skill" load_steps=9 format=3 uid="uid://celpxos31e3k2"]
 
 [ext_resource type="Texture2D" uid="uid://bjl3tx6extox8" path="res://characters/charatexture/demo characters/HERO_mystic_ranged_shootbig.png" id="1_44xuo"]
-[ext_resource type="AudioStream" uid="uid://pyc1twsxl48d" path="res://actions/sound/Hammer1 (mp3cut.net).wav" id="2_qrpiw"]
+[ext_resource type="AudioStream" uid="uid://dff0j6a6agrdd" path="res://Audio/projectile.mp3" id="2_qrpiw"]
 [ext_resource type="PackedScene" uid="uid://cctqpui77aw5" path="res://actions/skillEffects/FX/Scene/spitMystic_FX.tscn" id="3_u5tsq"]
 [ext_resource type="Texture2D" uid="uid://df4q4tno1vx4c" path="res://actions/actiontexture/UI icons/ICON_mystic_rang_spray.png" id="5_e0qpi"]
 [ext_resource type="Script" uid="uid://bjsbovfjff2wo" path="res://actions/skillEffects/DamageEffect.gd" id="5_qrpiw"]
@@ -20,6 +20,7 @@ script = ExtResource("6_fq4on")
 name = "mitaille"
 descriptionName = "Slime rain"
 description = "Deal 5 magic dmg.
+Spends 1 Energy to add its dmg.
 Target: all enemies | Range: 3"
 icon = ExtResource("5_e0qpi")
 attack_sound = ExtResource("2_qrpiw")
@@ -50,4 +51,6 @@ caster_effect_anchor = 0
 target_effect_anchor = 2
 is_beneficial = false
 skip_target_return_anim = false
+uses_energy = true
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

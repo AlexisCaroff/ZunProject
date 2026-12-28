@@ -43,7 +43,7 @@ func _process(_delta):
 	if texture == null:
 		return
 	var hovering = Rect2(Vector2.ZERO, texture.size).has_point(texture.get_local_mouse_position()) \
-			and is_visible_in_tree()
+			and is_visible_in_tree() and not DialogueShield.active
 	if hovering == _hovering:
 		return
 	_hovering = hovering
@@ -67,7 +67,7 @@ func refresh():
 	if _badge != null:
 		_badge.visible = buff.is_ladder()
 		if buff.is_ladder():
-			_badge.text = ("%d" % buff.amount) if buff.is_poison() else ("%+d" % buff.amount)
+			_badge.text = ("%d" % buff.amount) if buff.is_poison() or buff.is_energy() else ("%+d" % buff.amount)
 			_badge.add_theme_color_override("font_color", _color())
 	if _tip != null and _tip.visible:
 		_show_tip()
@@ -76,6 +76,8 @@ func refresh():
 func _color() -> Color:
 	if buff.is_poison():
 		return Color("e070ff")
+	if buff.is_energy():
+		return Color("7fe0ff")
 	return Color.WHITE if buff.amount >= 0 else Color("ff7a6b")
 
 
@@ -92,9 +94,14 @@ func _describe() -> String:
 			effect = "Takes %d stamina damage at turn start" % buff.amount
 		elif buff.name == "poisonHorny":
 			effect = "Gains %d lust at turn start" % buff.amount
+		elif buff.is_energy():
+			effect = buff.energy_text()
 		else:
 			effect = "%s %+d" % [STAT_LABEL.get(buff.stat, "Stat"), buff.amount]
 		out += "\n[color=%s]%s[/color]" % [col, effect]
+	elif buff.status_text != "":
+		out += "
+[color=%s]%s[/color]" % [col, buff.status_text]
 	else:
 		if buff.fights_left > 0:
 			out += "\n[color=#b5a993]%s[/color]" % ("This fight" if buff.fights_left == 1 else "%d fights" % buff.fights_left)
@@ -107,11 +114,11 @@ func _describe() -> String:
 func _show_tip() -> void:
 	if _tip == null or buff == null:
 		return
-	_tip_text.text = _describe()
+	_tip_text.text = STAT_HOVER.ink(_describe())
 	var ladder := buff.is_ladder()
 	_tip_ladder.visible = ladder
 	if ladder:
-		_tip_ladder.text = "[right][font_size=16]%s[/font_size][/right]" % buff.ladder_bbcode(true)
+		_tip_ladder.text = "[right][font_size=16]%s[/font_size][/right]" % STAT_HOVER.ink(buff.ladder_bbcode(true))
 	# Largeurs mesurées sur le texte (pas de retour à la ligne).
 	_fit_width(_tip_text, 120.0 if not ladder else 0.0)
 	if ladder:
@@ -120,6 +127,13 @@ func _show_tip() -> void:
 	_tip.reset_size()
 	_tip.size = _tip.get_combined_minimum_size()
 	_tip.position = Vector2(texture.size.x * 0.5 - _tip.size.x * 0.5, -_tip.size.y - 6.0)
+	# Entière à l'écran : les personnages du bord la faisaient déborder.
+	var xf := get_global_transform_with_canvas()
+	var k := xf.get_scale().x
+	if k > 0.0:
+		var left := (xf * _tip.position).x
+		var right_max := get_viewport_rect().size.x - 8.0 - _tip.size.x * k
+		_tip.position.x += (clampf(left, 8.0, maxf(8.0, right_max)) - left) / k
 	STAT_HOVER.pop_in(_tip)
 
 
@@ -136,10 +150,7 @@ func _make_tip_label() -> RichTextLabel:
 	l.scroll_active = false
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	l.add_theme_font_override("normal_font", FONT)
-	l.add_theme_font_override("bold_font", FONT)
-	l.add_theme_font_size_override("normal_font_size", 15)
-	l.add_theme_font_size_override("bold_font_size", 15)
+	STAT_HOVER.dress(l, 15)
 	return l
 
 

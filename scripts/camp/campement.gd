@@ -35,6 +35,9 @@ var move_mode: bool = false
 var DoorNumber:int =0
 var gm : GameManager
 var skillused : CampSkill =null
+## Vrai pendant le choix de la cible d'une compétence. Un clic ailleurs
+## que sur une cible valide annule (plus de croix de sortie).
+var _targeting := false
 var campPoints: int = 10
 ## Stamina rendue à chaque héros en quittant le camp, si des points de camp
 ## ont été dépensés.
@@ -60,8 +63,32 @@ var skillcampmode : bool = true
 	$CharactersPanelAffinity/chara3
 ]
 
+## Fond du camp = fond (ZunBg) de la scène d'exploration de la salle où
+## l'on campe. Lu dans le PackedScene sans l'instancier ; la taille affichée
+## reste celle prévue dans campement.tscn.
+func _use_room_background() -> void:
+	var room = gm.current_room_Ressource if gm != null else null
+	if room == null or room.exploration_scene == null or background == null:
+		return
+	var state: SceneState = room.exploration_scene.get_state()
+	for i in state.get_node_count():
+		if state.get_node_name(i) != "ZunBg" or str(state.get_node_path(i, true)) != ".":
+			continue
+		for k in state.get_node_property_count(i):
+			if state.get_node_property_name(i, k) == "texture":
+				var tex := state.get_node_property_value(i, k) as Texture2D
+				if tex != null and tex != background.texture:
+					var shown: Vector2 = background.texture.get_size() * background.scale
+					background.texture = tex
+					background.scale = shown / tex.get_size()
+				return
+
+
 func _ready():
+	_make_action_label_rich()
+	StatHover.use_will_icon(get_node_or_null("WillPowerIcon"))
 	gm = get_tree().root.get_node("GameManager") as GameManager
+	_use_room_background()
 	MenuPerso.characters = gm.characters
 	load_characters_from_gamestat()
 	# Comme en exploration : les icônes se collent derrière le libellé
@@ -82,6 +109,8 @@ func _ready():
 		#donjon_map.move_to_position(donjon_map.curentposition)
 	
 	changeSelectedCharacter(selected_chara)
+	for cd in gm.characters:
+		cd.affinity_changed.connect(_on_affinity_changed)
 	campPointLabel = $Box2/CampPoint
 	campPointLabel.text= str(campPoints)
 	
@@ -96,14 +125,16 @@ func _ready():
 const CAMP_FIRST_DIALOGUE := "res://dialogue/tuto/campFirst.tres"
 
 ## Première entrée au camp de la partie : dialogue de l'équipe, puis le
-## didacticiel du camp (intro4, nœud Intro2 de la scène).
+## didacticiel du camp (tuto_camp, nœud Intro2 de la scène).
 func _first_camp_intro() -> void:
+	# Pris avant le dialogue : l'image change ensuite de parent (tuto.gd la
+	# place au-dessus du HUD) et ne serait plus trouvée ici.
+	var tuto := get_node_or_null("Intro2") as CanvasItem
 	var res := load(CAMP_FIRST_DIALOGUE) as HistoryScene
 	if res != null:
 		var overlay := gm.show_history_scene(res)
 		await overlay.history_finished
-	var tuto := get_node_or_null("Intro2") as CanvasItem
-	if tuto != null and is_inside_tree():
+	if is_instance_valid(tuto) and is_inside_tree():
 		tuto.visible = true
 	
 #func startLovescene():
@@ -271,6 +302,8 @@ func _setup_bottom_hud() -> void:
 
 func _show_hud(view: String) -> void:
 	hud_view = view
+	if view != "bag" and _assess_ui != null:
+		_close_assessment()
 	var map_box := $SubViewportContainer as CanvasItem
 	map_box.visible = view == "map"
 	contourMap.visible = view == "map"
@@ -326,22 +359,67 @@ func _on_card_dropped(card: AffinityCard) -> void:
 	play_card(card, target)
 
 
+# ── Survol d'un personnage avec une carte glissée ──────────────────
+## Tant que la carte passe au-dessus d'un personnage, il montre sa flèche
+## de cible et son contour, comme une cible de compétence.
+var _card_hover: CharaCamp = null
+
+func _process(_delta: float) -> void:
+	var target: CharaCamp = null
+	if card_hand != null and is_instance_valid(card_hand) and card_hand.is_dragging():
+		target = _chara_under_mouse()
+		var card: AffinityCard = card_hand.dragged_card()
+		if target != null and card != null and card.target == AffinityCard.Target.OTHER_ALLY \
+				and target == selected_chara:
+			target = null   # carte à jouer sur quelqu'un d'autre
+	if target == _card_hover:
+		if target != null:
+			target.Selector.visible = true
+		return
+	_set_card_hover(_card_hover, false)
+	_card_hover = target
+	_set_card_hover(target, true)
+
+
+func _set_card_hover(c: CharaCamp, on: bool) -> void:
+	if c == null or not is_instance_valid(c):
+		return
+	c.Arrow.visible = on or c.targetable
+	# Pendant le glisser, la souris est captée par la carte : le survol du
+	# bouton de la place ne se déclenche pas, on l'allume donc ici.
+	c.Selector.visible = on
+	var mat := c.sprite.material as ShaderMaterial
+	if mat != null:
+		mat.set_shader_parameter("enabled", on or c == selected_chara)
+
+
+## Personnage sous la souris : même zone que le survol normal, le bouton
+## de sa place (CampPosition). Le cadre de l'image du personnage est bien
+## plus large que lui et débordait sur ses voisins.
+## Les zones de deux voisins se chevauchent un peu : on garde alors celle
+## dont le centre est le plus proche de la souris.
 func _chara_under_mouse() -> CharaCamp:
-	for c in characters:
-		if not (c is CharaCamp) or not is_instance_valid(c):
+	var best: CharaCamp = null
+	var best_d := INF
+	for slot in slots:
+		if not (slot is CampPosition) or slot.occupant == null \
+				or not is_instance_valid(slot.occupant):
 			continue
-		var spr = c.sprite
-		if spr is Control:
-			if (spr as Control).get_global_rect().has_point(spr.get_global_mouse_position()):
-				return c
-		elif spr is Sprite2D:
-			if (spr as Sprite2D).get_rect().has_point(spr.get_local_mouse_position()):
-				return c
-	return null
+		var btn := slot.get_node_or_null("Button") as Control
+		if btn == null or not btn.is_visible_in_tree():
+			continue
+		var r := btn.get_global_rect()
+		var m := btn.get_global_mouse_position()
+		if r.has_point(m) and absf(m.x - r.get_center().x) < best_d:
+			best_d = absf(m.x - r.get_center().x)
+			best = slot.occupant
+	return best
 
 
 ## Joue `card` : le personnage sélectionné en est l'auteur, `target` est le
 ## personnage sur lequel la carte a été déposée.
+var _card_fx_group := 0
+
 func play_card(card: AffinityCard, target: CharaCamp) -> void:
 	var user := selected_chara
 	var why := card_refusal(card, user)
@@ -376,18 +454,27 @@ func play_card(card: AffinityCard, target: CharaCamp) -> void:
 		TheTente.masturbin_go_out()
 
 	mark_camp_used()
+	AudioManager.play_sfx("validate")
 	campPoints -= card.cost
 	campPointLabel.text = str(campPoints)
 	if card.reusable:
 		_reusable_played.append(card)
 	else:
 		gm.remove_card(card)
+	# Un seul rebond par personnage pour toute la carte (cf. CharaCamp.bounce_group).
+	_card_fx_group += 1
+	for c in characters:
+		if c is CharaCamp:
+			c.bounce_group = _card_fx_group
 	user.animate_selected()
 	for effect in card.effects:
 		if effect == null:
 			continue
 		for t in targets:
 			effect.apply(user, t)
+	for c in characters:
+		if c is CharaCamp:
+			c.bounce_group = 0
 	for c in characters:
 		if c is CharaCamp:
 			c.update_display()
@@ -407,9 +494,29 @@ func refresh_buffs(character: CharacterData) -> void:
 ## Même remplissage qu'en exploration (exploration_manager.gd).
 func update_equipment_icons(character: CharacterData) -> void:
 	for slot in item_slots:
+		if not slot.unequip_requested.is_connected(_on_unequip_requested):
+			slot.unequip_requested.connect(_on_unequip_requested)
 		slot.remove_item()
 	for i in range(min(character.equipped_items.size(), item_slots.size())):
 		item_slots[i].assigne_item(character.equipped_items[i])
+
+
+## Clic droit > Remove item sur un objet du héros affiché : il retourne
+## dans le sac d'équipe.
+func _on_unequip_requested(item: Equipment) -> void:
+	if selected_chara == null or item == null:
+		return
+	var chara := selected_chara.characterData
+	var idx := chara.equipped_items.find(item)
+	if idx < 0:
+		return
+	chara.equipped_items.remove_at(idx)
+	gm.add_to_inventory(item)
+	DoorInventory.recompute_stats(chara)
+	updateUICharacter(chara)
+	selected_chara.update_display()
+	if hud_view == "bag" and inventory_panel != null:
+		inventory_panel.refresh(gm.inventory)
 
 
 ## Équipement modifié depuis le menu personnage : on redessine la fiche du
@@ -428,30 +535,8 @@ func select_character(chara: CharacterData) -> void:
 			return
 
 
-func updateUICharacter(character:CharacterData):
-	portraitCharaselect.texture = character.explorationPortrait
-	CharacterName.text = character.Name
-	if kinks_line == null:
-		kinks_line = KinksLabel.after_name(CharacterName)
-	KinksLabel.show_for(kinks_line, character)
-	# Même présentation qu'en exploration : l'icône dit la stat, le libellé
-	# ne porte que la valeur.
-	character.recompute_stats()
-	AttLabel.text = " %d" % character.attack
-	DefLabel.text = " %d" % character.defense
-	WillPowerLabel.text = " %d" % character.willpower
-	Stamina.text = "%d / %d" % [character.current_stamina, character.max_stamina]
-	StaminaBar.max_value = character.max_stamina
-	StaminaBar.value=character.current_stamina
-	guilt.text = "%d / %d" % [character.current_stress, character.max_stress]
-	guiltBar.max_value=character.max_stress
-	guiltBar.value=character.current_stress
-	horny.text = "%d / %d" % [character.current_horniness, character.max_horniness]
-	hornyBar.max_value = character.max_horniness
-	hornyBar.value =character.current_horniness
-	refresh_buffs(character)
-	update_equipment_icons(character)
-	
+## Jauges d'affinité du haut, pour le héros affiché.
+func refresh_affinity(character: CharacterData) -> void:
 	var other_members : Array = []
 	for c in characters:
 		if c.characterData != character:
@@ -471,7 +556,7 @@ func updateUICharacter(character:CharacterData):
 			var value := 0
 			if character.affinity.has(target.characterData.Charaname):
 				value = character.affinity[target.characterData.Charaname]
-			slot.set_chara(target.characterData, value)
+			slot.set_chara(target.characterData, value, character.has_talked_with(target.characterData))
 		
 
 			
@@ -481,9 +566,41 @@ func updateUICharacter(character:CharacterData):
 
 		else:
 			slot.visible = false
+
+
+func _on_affinity_changed() -> void:
+	if selected_chara != null:
+		refresh_affinity(selected_chara.characterData)
+
+
+func updateUICharacter(character:CharacterData):
+	portraitCharaselect.texture = character.explorationPortrait
+	CharacterName.text = character.Name
+	if kinks_line == null:
+		kinks_line = KinksLabel.after_name(CharacterName)
+	KinksLabel.show_for(kinks_line, character)
+	# Même présentation qu'en exploration : l'icône dit la stat, le libellé
+	# ne porte que la valeur.
+	character.recompute_stats()
+	AttLabel.text = " %d" % character.attack
+	DefLabel.text = " %d" % character.defense
+	WillPowerLabel.text = " %d" % character.willpower
+	StatHover.pack_stat_row([[get_node_or_null("AttackIcon"), AttLabel],
+			[get_node_or_null("DefenceIcon"), DefLabel],
+			[get_node_or_null("WillPowerIcon"), WillPowerLabel]])
+	Stamina.text = "%d / %d" % [character.current_stamina, character.max_stamina]
+	StaminaBar.max_value = character.max_stamina
+	StaminaBar.value=character.current_stamina
+	guilt.text = "%d / %d" % [character.current_stress, character.max_stress]
+	guiltBar.max_value=character.max_stress
+	guiltBar.value=character.current_stress
+	horny.text = "%d / %d" % [character.current_horniness, character.max_horniness]
+	hornyBar.max_value = character.max_horniness
+	hornyBar.value =character.current_horniness
+	refresh_buffs(character)
+	update_equipment_icons(character)
 	
-	
-	
+	refresh_affinity(character)
 	selected_chara.update_display()
 	MenuPerso.select_character(MenuPerso.selected_character)
 	
@@ -496,6 +613,7 @@ func mark_camp_used() -> void:
 
 
 func After_camp_skill(skill: CampSkill):
+	_unlight_skill_button()
 	campPoints -= skill.cost
 	
 	campPointLabel.text= str(campPoints)
@@ -505,7 +623,7 @@ func After_camp_skill(skill: CampSkill):
 					c.update_display()
 	skill.used =true
 	skillused=null
-	exitButton.visible = false
+	_targeting = false
 	
 	
 	
@@ -559,7 +677,7 @@ func show_chara_actions(thechara: CharaCamp):
 		mat.set_shader_parameter("enabled", false)
 		mat.set_shader_parameter("outline_direction", Vector2.ZERO)
 		btn.material = mat
-		btn.Actiontext = skill.name
+		btn.Actiontext = skill.tooltip_bbcode(28)
 		if skill.cost>campPoints:
 			btn.disabled=true
 		if skill.used && not skill.name== "Dialogue":
@@ -571,6 +689,35 @@ func show_chara_actions(thechara: CharaCamp):
 		
 		
 		
+## Le libellé de survol des compétences (LabelAction) est un Label dans la
+## scène : on le remplace par un RichTextLabel au même endroit pour afficher
+## nom + description comme en combat (CombatInterface.tscn).
+func _make_action_label_rich() -> void:
+	var old := get_node_or_null("LabelAction") as Label
+	if old == null:
+		return
+	var rtl := RichTextLabel.new()
+	rtl.bbcode_enabled = true
+	rtl.fit_content = true
+	rtl.scroll_active = false
+	rtl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rtl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	rtl.position = old.position
+	rtl.size = old.size
+	rtl.z_index = old.z_index
+	rtl.visible = old.visible
+	var f := old.get_theme_font("font")
+	if f != null:
+		rtl.add_theme_font_override("normal_font", f)
+	rtl.add_theme_font_size_override("normal_font_size", 22)
+	var idx := old.get_index()
+	remove_child(old)
+	old.queue_free()
+	rtl.name = "LabelAction"
+	add_child(rtl)
+	move_child(rtl, idx)
+
+
 ## Vrai si ce camp skill mene a une scene d'amour : c'est le seul cas ou
 ## l'attirance filtre les cibles.
 func _skill_is_romantic(skill: CampSkill) -> bool:
@@ -587,18 +734,29 @@ func _skill_is_romantic(skill: CampSkill) -> bool:
 @export var love_min_affinity: int = 0
 
 
-## Raison pour laquelle `target` refuse une action d'amour de `user`, dite
-## par `target` ; "" si rien ne s'y oppose.
+## Raison qui empêche une action d'amour de `user` vers `target` ; "" si
+## rien ne s'y oppose. Dite par `target`, sauf si c'est `user` qui n'est pas
+## attiré : il le dit alors lui-même (cf. show_love_refusal).
 func love_refusal(user: CharaCamp, target: CharaCamp) -> String:
 	var u: CharacterData = user.characterData
 	var t: CharacterData = target.characterData
+	if not u.is_attracted_to(t):
+		return "Sorry, I'm not into %s." % _kind_plural(t)
 	if not t.is_attracted_to(u):
 		return "Sorry, I'm not into %s." % _kind_plural(u)
-	if not u.is_attracted_to(t):
-		return "%s isn't into %s like me." % [u.Name, _kind_plural(t)]
+	if not u.has_talked_with(t):
+		return "We should talk first."
 	if love_min_affinity > 0 and int(u.affinity.get(t.Charaname, 0)) < love_min_affinity:
 		return "We're not close enough yet."
 	return ""
+
+
+## Compétence « Dialogue » : une conversation (CampDialogueEffect).
+func _is_dialogue(skill: CampSkill) -> bool:
+	for e in skill.effects:
+		if e is CampDialogueEffect:
+			return true
+	return false
 
 
 func _kind_plural(c: CharacterData) -> String:
@@ -611,17 +769,56 @@ func _kind_plural(c: CharacterData) -> String:
 
 
 ## Clic sur un personnage que l'action d'amour en cours ne peut pas viser :
-## il explique pourquoi dans une bulle (cf. CampPosition).
+## une bulle explique pourquoi (cf. CampPosition), au-dessus de celui des
+## deux qui n'est pas intéressé.
 func show_love_refusal(target: CharaCamp) -> bool:
-	# exitButton visible = on est bien en train de choisir une cible.
-	if skillused == null or not exitButton.visible or not _skill_is_romantic(skillused) \
+	# Dialogue déjà eu avec ce personnage : chaque conversation ne se joue
+	# qu'une fois par partie.
+	if skillused != null and _targeting and _is_dialogue(skillused) \
+			and selected_chara != null and target != selected_chara \
+			and selected_chara.characterData.has_talked_with(target.characterData):
+		target.say("We already had that talk.")
+		return true
+	# _targeting = on est bien en train de choisir une cible.
+	if skillused == null or not _targeting or not _skill_is_romantic(skillused) \
 			or selected_chara == null or target == selected_chara:
 		return false
 	var reason := love_refusal(selected_chara, target)
 	if reason == "":
 		return false
-	target.say(reason)
+	var user := selected_chara
+	var speaker := target
+	if not user.characterData.is_attracted_to(target.characterData):
+		speaker = user
+	speaker.say(reason)
 	return true
+
+
+# ── Contour du bouton de compétence choisi (comme en combat) ─────────
+
+## Même réglage que CombatManager.OUTLINE_WIDTH_SELECTED.
+const SKILL_OUTLINE_WIDTH := 4.0
+var _lit_skill_button: Control = null
+
+
+## Allume le contour de `btn` jusqu'à ce que la compétence soit utilisée
+## (After_camp_skill) ou abandonnée (cancel_targeting, fermeture du sac
+## d'examen ou du choix de potion).
+func _light_skill_button(btn: Control) -> void:
+	_unlight_skill_button()
+	if btn == null or not (btn.material is ShaderMaterial):
+		return
+	var mat := btn.material as ShaderMaterial
+	mat.set_shader_parameter("outline_color", Color.WHITE)
+	mat.set_shader_parameter("outline_width", SKILL_OUTLINE_WIDTH)
+	mat.set_shader_parameter("enabled", true)
+	_lit_skill_button = btn
+
+
+func _unlight_skill_button() -> void:
+	if is_instance_valid(_lit_skill_button) and _lit_skill_button.material is ShaderMaterial:
+		(_lit_skill_button.material as ShaderMaterial).set_shader_parameter("enabled", false)
+	_lit_skill_button = null
 
 
 func _on_camp_skill_pressed(skill: CampSkill, user: CharaCamp, btn: Control = null) -> void:
@@ -631,6 +828,20 @@ func _on_camp_skill_pressed(skill: CampSkill, user: CharaCamp, btn: Control = nu
 		return
 	if skill.cost>campPoints:
 		return
+	# Une autre compétence était en train de viser : on repart de zéro.
+	if _targeting:
+		cancel_targeting()
+	# Assessment : sac ouvert, objets à examiner en évidence et gros bouton
+	# de validation au-dessus du sac ; rien ne se passe avant la validation.
+	if _is_assessment(skill):
+		if _assess_ui != null:
+			_close_assessment()
+		else:
+			_open_assessment(skill, user)
+			_light_skill_button(btn)
+		return
+	if _assess_ui != null:
+		_close_assessment()
 	# Make potion : on choisit d'abord la potion dans un cadre au-dessus du
 	# bouton ; la compétence ne s'applique qu'une fois la potion choisie.
 	var craft := _craft_effect(skill)
@@ -639,12 +850,14 @@ func _on_camp_skill_pressed(skill: CampSkill, user: CharaCamp, btn: Control = nu
 			_close_potion_picker()
 		else:
 			_open_potion_picker(skill, user, craft, btn)
+			_light_skill_button(btn)
 		return
 	if not TheTente.twoInside.is_empty(): 
 		TheTente.loved_one_go_out()
 	if TheTente.somoneInside != null:
 		TheTente.masturbin_go_out()
 	skillused= skill
+	_light_skill_button(btn)
 	match skill.target_type:
 		CampSkill.TargetType.SELF:
 			user.set_targetable(true)
@@ -653,11 +866,21 @@ func _on_camp_skill_pressed(skill: CampSkill, user: CharaCamp, btn: Control = nu
 			# Un skill romantique ne peut viser que les allies dont l'attirance
 			# est reciproque (tiree en debut de partie par TasteRollMenu).
 			var romantic := _skill_is_romantic(skill)
+			var dialogue := _is_dialogue(skill)
+			var any_target := false
 			for c in characters:
 				if c is CharaCamp and c != user:
 					if romantic and love_refusal(user, c) != "":
 						continue
+					# Une conversation ne se rejoue pas.
+					if dialogue and user.characterData.has_talked_with(c.characterData):
+						continue
 					c.set_targetable(true)
+					any_target = true
+			if dialogue and not any_target:
+				user.say("I've already talked with everyone.")
+				skillused = null
+				return
 
 		CampSkill.TargetType.ALL_ALLIES:
 			# S'applique tout de suite : pas de cible à choisir, donc pas de
@@ -665,7 +888,87 @@ func _on_camp_skill_pressed(skill: CampSkill, user: CharaCamp, btn: Control = nu
 			var targets: Array[CharaCamp] = characters
 			skill.use(user, targets)
 			return
-	exitButton.visible=true
+	_targeting = true
+
+
+# ── Assessment : examen des objets ──────────────────────────────────
+
+var _assess_ui: Control = null
+
+
+func _is_assessment(skill: CampSkill) -> bool:
+	for e in skill.effects:
+		if e is IdentifyCampEffect:
+			return true
+	return false
+
+
+func _open_assessment(skill: CampSkill, user: CharaCamp) -> void:
+	_show_hud("bag")
+	inventory_panel.set_assess_scan(true)
+	var n := ItemIdentity.unknown_count()
+
+	var layer := CanvasLayer.new()
+	layer.layer = 50
+	add_child(layer)
+	_assess_ui = Control.new()
+	_assess_ui.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_assess_ui.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(_assess_ui)
+	_assess_ui.tree_exited.connect(layer.queue_free)
+
+	var b := Button.new()
+	b.text = ("Assess %d item%s" % [n, "" if n == 1 else "s"]) if n > 0 else "Nothing to examine"
+	b.disabled = n == 0
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_override("font", CardView.TITLE_FONT)
+	b.add_theme_font_size_override("font_size", 34)
+	b.add_theme_color_override("font_color", CardView.GOLD_BRIGHT)
+	b.add_theme_color_override("font_hover_color", Color(1, 1, 0.9))
+	b.add_theme_color_override("font_disabled_color", Color(0.55, 0.52, 0.48))
+	for st_name in ["normal", "hover", "pressed", "disabled"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = Color(0.1, 0.07, 0.06, 0.95) if st_name != "hover" else Color(0.22, 0.14, 0.08, 0.97)
+		sb.border_color = CardView.GOLD if st_name != "disabled" else Color(0.4, 0.36, 0.3)
+		sb.set_border_width_all(3)
+		sb.set_corner_radius_all(12)
+		sb.set_content_margin_all(14)
+		b.add_theme_stylebox_override(st_name, sb)
+	# À gauche de la rangée de boutons du HUD (cartes, fiche, sac, carte),
+	# centré verticalement sur elle.
+	b.size = Vector2(420, 72)
+	var row := Rect2(1537, 719, 357, 104)   # repli si les boutons manquent
+	var found := false
+	var btns: Array = map_bag_buttons.values()
+	if card_hand != null:
+		btns.append(card_hand.toggle_button)
+	for x in btns:
+		if x is Control and is_instance_valid(x) and x.visible:
+			var r: Rect2 = (x as Control).get_global_rect()
+			row = r if not found else row.merge(r)
+			found = true
+	b.position = Vector2(row.position.x - b.size.x - 14.0,
+			row.get_center().y - b.size.y / 2.0)
+	b.set_meta("no_click_sfx", true)
+	b.pressed.connect(func():
+		AudioManager.play_sfx("validate")
+		# skill.use() finit par After_camp_skill(skillused).
+		skillused = skill
+		_close_assessment()
+		skill.use(user, characters)
+		inventory_panel.refresh(gm.inventory)
+		if selected_chara == user:
+			show_chara_actions(user))
+	_assess_ui.add_child(b)
+
+
+func _close_assessment() -> void:
+	_unlight_skill_button()
+	if inventory_panel != null:
+		inventory_panel.set_assess_scan(false)
+	if is_instance_valid(_assess_ui):
+		_assess_ui.queue_free()
+	_assess_ui = null
 
 
 # ── Make potion : cadre de choix de la potion ───────────────────────
@@ -760,6 +1063,7 @@ func _open_potion_picker(skill: CampSkill, user: CharaCamp, craft: CraftPotionCa
 
 
 func _close_potion_picker() -> void:
+	_unlight_skill_button()
 	_hide_potion_tooltip()
 	if is_instance_valid(_potion_picker):
 		_potion_picker.queue_free()
@@ -779,24 +1083,11 @@ func _show_potion_tooltip(p: Potion, near: Control) -> void:
 	var inv := MenuPerso as InventoryUI
 	var width := 390.0
 	var pad := Vector2(22, 16)
-	var frame_margin := 26
-	var backdrop_color := Color.BLACK
-	var frame_tex: Texture2D = null
 	var name_lbl: RichTextLabel = null
 	var desc_lbl: RichTextLabel = null
 	if inv != null:
 		width = inv.tooltip_width
 		pad = inv.tooltip_padding
-		frame_margin = inv.tooltip_frame_margin
-		backdrop_color = inv.tooltip_backdrop_color
-		if inv.tooltip_panel != null:
-			var fr := inv.tooltip_panel.get_node_or_null("Frame") as NinePatchRect
-			if fr != null:
-				frame_tex = fr.texture
-			else:
-				var old := inv.tooltip_panel.get_node_or_null("UiConvoBox3") as Sprite2D
-				if old != null:
-					frame_tex = old.texture
 		if inv.tooltip_name != null:
 			name_lbl = inv.tooltip_name.duplicate() as RichTextLabel
 		if inv.tooltip_desc != null:
@@ -808,35 +1099,15 @@ func _show_potion_tooltip(p: Potion, near: Control) -> void:
 
 	var outer := PanelContainer.new()
 	outer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var bg := StyleBoxFlat.new()
-	bg.bg_color = backdrop_color
-	outer.add_theme_stylebox_override("panel", bg)
-	var inner := PanelContainer.new()
-	inner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var st: StyleBox
-	if frame_tex != null:
-		var tx := StyleBoxTexture.new()
-		tx.texture = frame_tex
-		tx.texture_margin_left = frame_margin
-		tx.texture_margin_top = frame_margin
-		tx.texture_margin_right = frame_margin
-		tx.texture_margin_bottom = frame_margin
-		st = tx
-	else:
-		var fl := StyleBoxFlat.new()
-		fl.draw_center = false
-		fl.border_color = CardView.GOLD
-		fl.set_border_width_all(2)
-		st = fl
+	var st := StatHover.bubble_style()
 	st.content_margin_left = pad.x
 	st.content_margin_right = pad.x
 	st.content_margin_top = pad.y
 	st.content_margin_bottom = pad.y
-	inner.add_theme_stylebox_override("panel", st)
-	outer.add_child(inner)
+	outer.add_theme_stylebox_override("panel", st)
 	var box := VBoxContainer.new()
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	inner.add_child(box)
+	outer.add_child(box)
 	for l in [name_lbl, desc_lbl]:
 		l.visible = true
 		l.position = Vector2.ZERO
@@ -847,13 +1118,15 @@ func _show_potion_tooltip(p: Potion, near: Control) -> void:
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		l.custom_minimum_size = Vector2(width - pad.x * 2.0, 0)
 		box.add_child(l)
+	StatHover.dress(name_lbl, 28)
+	StatHover.dress(desc_lbl, 21)
 	name_lbl.text = p.name
 	var txt := ""
 	if p.description != "":
 		txt += "[i]%s[/i]
 " % p.description
 	txt += p.effects_bbcode()
-	desc_lbl.text = txt
+	desc_lbl.text = StatHover.ink(txt)
 	_potion_picker.add_child(outer)
 	_potion_tip = outer
 
@@ -913,11 +1186,35 @@ func focus_on_room(room: Node2D):
 
 
 func _on_exit_button_button_down() -> void:
+	cancel_targeting()
+
+
+## Quitte le mode ciblage sans utiliser la compétence.
+func cancel_targeting() -> void:
+	_unlight_skill_button()
 	for c in characters:
-				if c is CharaCamp:
-					c.set_targetable(false)
-	skillused=null
+		if c is CharaCamp:
+			c.set_targetable(false)
+	skillused = null
+	_targeting = false
 	exitButton.visible = false
+
+
+func is_targeting() -> bool:
+	return _targeting and skillused != null
+
+
+## Clic dans le vide (décor, rien d'interactif) pendant le ciblage : on
+## annule. Les clics sur l'UI et les personnages passent par leurs boutons
+## et n'arrivent pas ici.
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventMouseButton and event.pressed
+			and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	if _targeting:
+		cancel_targeting()
+	if _assess_ui != null:
+		_close_assessment()
 
 func _on_button_button_down() -> void:
 	_leave_camp()
@@ -948,4 +1245,8 @@ func toggleshowMap():
 	QuitmapButton.visible = !QuitmapButton.visible
 	contourMap.visible= !contourMap.visible
 func showMenuPerso():
-	MenuPerso.visible=true
+	# Le menu vit dans son CanvasLayer (caché par défaut dans la scène) :
+	# rendre visible la racine ne suffit pas, showMenu() ouvre le calque.
+	MenuPerso.visible = true
+	if MenuPerso.has_method("showMenu"):
+		MenuPerso.showMenu()

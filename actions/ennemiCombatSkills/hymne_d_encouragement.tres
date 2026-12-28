@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Skill" load_steps=11 format=3 uid="uid://dibkowmk40eu3"]
+[gd_resource type="Resource" script_class="Skill" load_steps=12 format=3 uid="uid://dibkowmk40eu3"]
 
 [ext_resource type="Texture2D" uid="uid://cwag18576qdi3" path="res://characters/charatexture/demo characters/INQUISITION_inquisitor_heal.png" id="1_eh7me"]
 [ext_resource type="PackedScene" uid="uid://benwaylhwqxxj" path="res://actions/skillEffects/FX/Scene/Priere_FX.tscn" id="2_4w7hc"]
@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://sb35k7bfa5ry" path="res://actions/actiontexture/priere.png" id="6_8vcuv"]
 [ext_resource type="Script" uid="uid://cpvgnrd2pjm2j" path="res://Skill.gd" id="7_yd43b"]
 [ext_resource type="PackedScene" uid="uid://bcvy3uxu0ox5h" path="res://actions/skillEffects/FX/Scene/boosted.tscn" id="9_hyp3f"]
+[ext_resource type="AudioStream" uid="uid://boojd4tvwsm6a" path="res://Audio/healingMagic.mp3" id="sfx_heal"]
 
 [sub_resource type="Resource" id="Resource_k0qpg"]
 script = ExtResource("3_4w7hc")
@@ -32,6 +33,7 @@ description = "All allies: cooldowns -2 and Might +3 steps.
 Target: all allies, itself included
 Never misses | Cost 5"
 icon = ExtResource("6_8vcuv")
+attack_sound = ExtResource("sfx_heal")
 barkSkill = ""
 required_position = 0
 range = 3
@@ -59,4 +61,6 @@ caster_effect_anchor = 0
 target_effect_anchor = 1
 is_beneficial = true
 skip_target_return_anim = false
+uses_energy = false
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

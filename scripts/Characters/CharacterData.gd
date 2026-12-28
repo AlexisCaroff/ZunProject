@@ -1,6 +1,12 @@
 extends Resource
 class_name CharacterData
 @export var headPosition: Vector2= Vector2(1.0,-310.0)
+## Centre de la tête en combat, à partir de l'axe du personnage et de
+## headPosition.y : place le halo Frenzy et les barks.
+@export var frenzy_offset: Vector2 = Vector2.ZERO
+## Centre de la tête au camp, en pixels écran depuis l'origine du personnage
+## (position assise) : place ses bulles. Zéro = flèche de ciblage.
+@export var camp_head: Vector2 = Vector2.ZERO
 @export var torso_Position  : Vector2  = Vector2(0.0,0.0)
 @export var portrait_texture: Texture2D
 @export var explorationPortrait:Texture2D
@@ -53,6 +59,43 @@ enum Presentation { FEMININE, MASCULINE, ANDROGYNOUS }
 
 # ---- Affinity
 @export var affinity: Dictionary[String, int] = {}
+## Affinité à atteindre pour chacune des trois étapes (les trois cristaux).
+const AFFINITY_STEPS: Array[int] = [50, 120, 180]
+## Affinité maximale, et bout de la jauge.
+const AFFINITY_MAX := 200
+## Émis à chaque changement : le camp et la fiche personnage redessinent
+## leurs jauges d'affinité.
+signal affinity_changed
+
+## Seul endroit qui modifie l'affinité : bornée, et l'interface est prévenue.
+func change_affinity(other_name: String, amount: int) -> void:
+	affinity[other_name] = clampi(int(affinity.get(other_name, 0)) + amount, 0, AFFINITY_MAX)
+	affinity_changed.emit()
+
+
+## Même changement des deux côtés.
+func change_mutual_affinity(other: CharacterData, amount: int) -> void:
+	change_affinity(other.Charaname, amount)
+	other.change_affinity(Charaname, amount)
+
+
+## Charaname des personnages avec qui un premier dialogue de camp a été mené
+## jusqu'au bout. Il faut en passer par là avant de pouvoir flirter.
+var talked_with: Array[String] = []
+
+func has_talked_with(other: CharacterData) -> bool:
+	return other != null and talked_with.has(other.Charaname)
+
+
+## Retient le dialogue des deux côtés.
+func mark_talked_with(other: CharacterData) -> void:
+	if not talked_with.has(other.Charaname):
+		talked_with.append(other.Charaname)
+	if not other.talked_with.has(Charaname):
+		other.talked_with.append(Charaname)
+	# Le premier cristal dépend du dialogue : jauges à redessiner.
+	affinity_changed.emit()
+	other.affinity_changed.emit()
 # --- Stats de combat
 @export var base_max_stamina: int = 100
 @export var base_max_stress: int = 100
@@ -205,8 +248,24 @@ const KINK_STAT_BONUS := {
 	"sadist": {"attack": 2},
 	"maso": {"evasion": -2},
 }
+## Noms affichés des kinks. Les tags restent les identifiants du code, des
+## .tres et des sauvegardes : ne renommer qu'ici.
+const KINK_LABELS := {
+	"dom": "dominant",
+	"sub": "submissive",
+	"exib": "exhibitionist",
+	"depraved": "debased",
+}
 const _BUFF_STAT_OF := {"attack": 0, "defense": 1, "willpower": 3, "evasion": 4}
 const _STAT_LABEL := {"attack": "Attack", "defense": "Defense", "willpower": "Willpower", "evasion": "Evasion"}
+
+
+## Noms affichés des kinks du personnage, dans l'ordre des tags.
+func kink_labels() -> Array[String]:
+	var out: Array[String] = []
+	for t in tags:
+		out.append(KINK_LABELS.get(t, t))
+	return out
 
 
 ## Décompose une stat ("attack", "defense", "willpower", "evasion") :
@@ -220,7 +279,7 @@ func stat_breakdown(stat: String, combat_buffs = null) -> Dictionary:
 	for t in tags:
 		if KINK_STAT_BONUS.has(t) and KINK_STAT_BONUS[t].has(stat):
 			kinks += int(KINK_STAT_BONUS[t][stat])
-			kink_names.append(t)
+			kink_names.append(KINK_LABELS.get(t, t))
 	var equipment := 0
 	for eq in equipped_items:
 		if eq != null:

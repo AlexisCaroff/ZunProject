@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Skill" load_steps=12 format=3 uid="uid://nri716ki3ipb"]
+[gd_resource type="Resource" script_class="Skill" load_steps=13 format=3 uid="uid://nri716ki3ipb"]
 
 [ext_resource type="Texture2D" uid="uid://dflxvs46sww1w" path="res://characters/charatexture/demo characters/ENEMY_nymph_F_shoot.png" id="1_vb7f5"]
 [ext_resource type="PackedScene" uid="uid://b0xlvqrqes381" path="res://actions/skillEffects/FX/Scene/spitEnnemy_FX.tscn" id="2_n6mpd"]
@@ -9,10 +9,11 @@
 [ext_resource type="Texture2D" uid="uid://bw10cun1t2x4g" path="res://actions/actiontexture/poison.png" id="5_n6mpd"]
 [ext_resource type="Script" uid="uid://cpvgnrd2pjm2j" path="res://Skill.gd" id="6_rvxo8"]
 [ext_resource type="PackedScene" uid="uid://8j60vwihncpy" path="res://actions/skillEffects/FX/Scene/charmed.tscn" id="9_j3em7"]
+[ext_resource type="AudioStream" uid="uid://bbpuxnhnqlldk" path="res://Audio/combatMagic.mp3" id="sfx_magic"]
 
 [sub_resource type="Resource" id="Resource_jrqoj"]
 script = ExtResource("2_vb7f5")
-name = "Poison Horny"
+name = "poisonHorny"
 uitexture = ExtResource("3_w1vbh")
 affected_stat = 6
 amount = 12
@@ -30,10 +31,11 @@ metadata/_custom_type_script = "uid://bjsbovfjff2wo"
 [resource]
 script = ExtResource("6_rvxo8")
 name = "Poison"
-descriptionName = "Horny Poison"
+descriptionName = "Lust Poison"
 description = "+10 Lust (minus target WILL), then Corruption +3 steps (Lust at the start of each of its turns).
 Target: hero | Range: 3"
 icon = ExtResource("5_n6mpd")
+attack_sound = ExtResource("sfx_magic")
 barkSkill = ""
 required_position = 0
 range = 3
@@ -62,4 +64,6 @@ caster_effect_anchor = 0
 target_effect_anchor = 1
 is_beneficial = false
 skip_target_return_anim = false
+uses_energy = false
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

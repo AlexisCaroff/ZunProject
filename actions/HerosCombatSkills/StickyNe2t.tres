@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="Skill" load_steps=12 format=3 uid="uid://fxica5dgq572"]
 
 [ext_resource type="Texture2D" uid="uid://bjl3tx6extox8" path="res://characters/charatexture/demo characters/HERO_mystic_ranged_shootbig.png" id="1_6tc8b"]
-[ext_resource type="AudioStream" uid="uid://pyc1twsxl48d" path="res://actions/sound/Hammer1 (mp3cut.net).wav" id="2_u4587"]
+[ext_resource type="AudioStream" uid="uid://dff0j6a6agrdd" path="res://Audio/projectile.mp3" id="2_u4587"]
 [ext_resource type="PackedScene" uid="uid://cctqpui77aw5" path="res://actions/skillEffects/FX/Scene/spitMystic_FX.tscn" id="3_a8cui"]
 [ext_resource type="Script" uid="uid://c3dw018knk8mk" path="res://actions/skillEffects/BuffEffect.gd" id="5_bu4o1"]
 [ext_resource type="Texture2D" uid="uid://btvnbxbbjq1w4" path="res://UI/debuffDeff.png" id="6_0vupr"]

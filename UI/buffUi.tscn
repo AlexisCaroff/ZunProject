@@ -10,6 +10,7 @@ corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
+corner_detail = 1
 
 [node name="Buff" type="Control"]
 z_index = 15

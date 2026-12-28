@@ -32,6 +32,23 @@ position = Vector2(1313.31, 542)
 scale = Vector2(0.781352, 0.79562)
 texture = ExtResource("1_efjw8")
 
+[node name="Opening" type="Polygon2D" parent="."]
+clip_children = 2
+position = Vector2(1313.31, 542)
+scale = Vector2(0.781352, 0.79562)
+color = Color(0, 0, 0, 1)
+polygon = PackedVector2Array(-236, 137.5, -236, -388.5, -228, -413.5, -211, -456.5, -186, -488.5, -158, -518.5, -128, -538.5, -83, -552.5, -38, -556.5, 12, -556.5, 57, -548.5, 102, -533.5, 142, -503.5, 167, -468.5, 179, -428.5, 184, -388.5, 187, -278.5, 187, 137.5)
+
+[node name="DoorlDungeonHall" type="Node2D" parent="Opening"]
+position = Vector2(-236, -188.5)
+rotation = 1.5708
+
+[node name="Panel" type="Polygon2D" parent="Opening/DoorlDungeonHall"]
+rotation = -1.5708
+texture = ExtResource("1_efjw8")
+polygon = PackedVector2Array(0, 326, 0, -200, 8, -225, 25, -268, 50, -300, 78, -330, 108, -350, 153, -364, 198, -368, 248, -368, 293, -360, 338, -345, 378, -315, 403, -280, 415, -240, 420, -200, 423, -90, 423, 326)
+uv = PackedVector2Array(1002, 826, 1002, 300, 1010, 275, 1027, 232, 1052, 200, 1080, 170, 1110, 150, 1155, 136, 1200, 132, 1250, 132, 1295, 140, 1340, 155, 1380, 185, 1405, 220, 1417, 260, 1422, 300, 1425, 410, 1425, 826)
+
 [node name="exploUI" parent="." instance=ExtResource("bgb_1")]
 position = Vector2(0, 30)
 

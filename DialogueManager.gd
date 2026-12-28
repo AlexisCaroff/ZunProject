@@ -25,6 +25,10 @@ var scene: PackedScene = preload("res://UI/dialogue_ui.tscn")
 # ex: {"Hooded figure": "Inquisitor", "Inquisitor.": "Inquisitor"}
 @export var portrait_aliases: Dictionary = {}
 
+## Speakers qui ne sont qu'un autre portrait d'un héros (HunterC = le Hunter
+## sans son masque) : le nom affiché est celui du héros.
+const PORTRAIT_VARIANTS := {"HunterC": "Hunter"}
+
 # Slots qui n'apparaissent PAS dans le layout initial — ils entrent dynamiquement
 # quand leur speaker parle pour la première fois.
 # ex: ["Inquisitor"] → le slot Inquisitor est absent au début, apparaît à la 1re réplique
@@ -81,6 +85,7 @@ func _ready():
 	else:
 		ui = $DialogueUI
 	ui.visible = false
+	ui.add_to_group(ButtonJournal.DIALOGUE_GROUP)
 
 	if is_Choice:
 		if choix == null:
@@ -94,6 +99,7 @@ func _ready():
 			choix.Choice1.text = text_choice1
 			choix.Choice2.text = text_choice2
 		choix.visible = false
+		choix.add_to_group(ButtonJournal.DIALOGUE_GROUP)
 		if external_choice_receiver:
 			if external_choice_receiver.has_method("_on_Choice1_button_down"):
 				choix.Choice1.pressed.connect(external_choice_receiver._on_Choice1_button_down)
@@ -103,6 +109,9 @@ func _ready():
 
 func _input(event):
 	if not event.is_pressed():
+		return
+	# Clic sur le journal (Save / Quit) : le dialogue n'avance pas.
+	if dialogue_started and ButtonJournal.click_is_for_journal(self, event):
 		return
 
 	# Clic gauche ou Espace → ligne suivante
@@ -136,11 +145,13 @@ func load_dialogue(file_path: String):
 		if raw.strip_edges() == "":
 			continue
 
-		var parts = raw.split(":", false, 2)
-		if parts.size() >= 2:
+		# Seul le premier « : » sépare le nom du texte : les suivants font
+		# partie de la réplique (avant, ce qui les suivait était perdu).
+		var colon := raw.find(":")
+		var speaker := raw.substr(0, colon).strip_edges() if colon > 0 else ""
+		var text := raw.substr(colon + 1).strip_edges() if colon > 0 else ""
+		if text != "" and _is_speaker_name(speaker):
 			# Ligne avec speaker → nouvelle réplique
-			var speaker := parts[0].strip_edges()
-			var text    := parts[1].strip_edges()
 			dialogue_lines.append({"speaker": speaker, "text": text})
 
 			# Ignore les speakers sans portrait
@@ -196,6 +207,12 @@ func load_dialogue(file_path: String):
 		ui.setup_layout(participants.size())
 
 	print("Participants (slots):", participants)
+
+
+## Un nom est court et sans balise : une phrase de description qui contient
+## « : » reste la suite de la réplique en cours.
+func _is_speaker_name(s: String) -> bool:
+	return s != "" and s.length() <= 24 and not s.contains("[")
 
 
 func start_dialogue():
@@ -347,6 +364,9 @@ func _resolve_slot(speaker: String) -> String:
 ## et retourne son Name personnalisé. Fallback sur le speaker brut si introuvable.
 func _resolve_display_name(speaker: String) -> String:
 	var slot_name := _resolve_slot(speaker)
+	if PORTRAIT_VARIANTS.has(slot_name):
+		slot_name = PORTRAIT_VARIANTS[slot_name]
+		speaker = slot_name
 	if _gm != null:
 		for chara: CharacterData in _gm.characters:
 			if chara.Charaname == slot_name:

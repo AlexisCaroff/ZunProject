@@ -19,7 +19,9 @@ const COUNT_INSET := Vector2(10.0, 8.0)
 @onready var inventory_grid = $CanvasLayer/InventoryGrid
 @onready var slots_panel = $CanvasLayer/EquipmentSlots
 @onready var drag_icon = $CanvasLayer/DragIcon
-@onready var Selected_Chara_icon =$CanvasLayer/pivot/HerosTexture1
+## Dans CharaClip, qui coupe ce qui dépasse au-dessus du cadre (lance du
+## Hunter). Cherché par nom : le chemin peut changer dans l'éditeur.
+@onready var Selected_Chara_icon: TextureRect = find_child("HerosTexture1", true, false)
 @onready var Charaname=$CanvasLayer/Charaname
 @onready var Att=$CanvasLayer/AttLabel
 @onready var Def=$CanvasLayer/DefLabel
@@ -57,6 +59,8 @@ const COUNT_INSET := Vector2(10.0, 8.0)
 ## selon le tirage du TasteRollMenu. Mêmes icônes que ce menu.
 @onready var attraction_fem: CanvasItem = get_node_or_null("CanvasLayer/UiInventoryGenderF")
 @onready var attraction_masc: CanvasItem = get_node_or_null("CanvasLayer/UiInventoryGenderM")
+## Bord droit à ne pas dépasser pour la bulle de survol des symboles.
+const ATTRACTION_BUBBLE_RIGHT := 1375.0
 const ATTRACTION_ON := Color(1, 1, 1, 1)
 const ATTRACTION_OFF := Color(0.28, 0.28, 0.28, 1)
 # --- Camp skill / Assist
@@ -89,10 +93,6 @@ var tooltip_desc: RichTextLabel = null
 @export var tooltip_width: float = 390.0
 ## Marge intérieure entre le cadre et le texte (horizontale, verticale).
 @export var tooltip_padding: Vector2 = Vector2(22, 16)
-## Épaisseur des bords du cadre conservée à l'identique quelle que soit la
-## taille (découpe 9-slices de la texture).
-@export var tooltip_frame_margin: int = 26
-@export var tooltip_backdrop_color: Color = Color(0, 0, 0, 1)
 @export_group("")
 
 ## Incrémenté à chaque affichage/masquage : une infobulle dont le tour est
@@ -119,7 +119,10 @@ signal potion_used(potion: Potion, target: CharacterData)
 func _ready():
 
 	_setup_tooltip()
+	_setup_attraction_hover()
+	_setup_equipment_hover()
 	gm = get_tree().root.get_node("GameManager") as GameManager
+	_build_counters()
 	hideMenu()
 	gm.inventory_changed.connect(_on_inventory_changed)
 	startMenuButton.connect("button_down", startmenu)
@@ -144,6 +147,8 @@ func _ready():
 	if characters.is_empty():
 		characters=gm.characters
 	select_character(characters[0])
+	for cd in gm.characters:
+		cd.affinity_changed.connect(_on_affinity_changed)
 	ButtonCharacter1.connect("button_down",nextChara)
 	ButtonCharacter2.connect("button_down",lastChara)
 	update_inventory_ui()
@@ -197,8 +202,8 @@ func select_character(chara:CharacterData):
 	else:
 		chara.recompute_stats()
 
-	for tag in chara.tags:
-		KinksList.text += tag + "\n"
+	for kink in chara.kink_labels():
+		KinksList.text += kink + "\n"
 	_show_attraction(chara)
 	Charaname.text=chara.Charaname
 	Def.bbcode_enabled = true
@@ -267,10 +272,16 @@ func select_character(chara:CharacterData):
 
 	# --- Camp Skill : affichage comme une action de combat ---
 	if CampsSkill != null:
-		if chara.camp_skill_resources.size() > 0 and chara.camp_skill_resources[0] != null:
-			var camp_skill = chara.camp_skill_resources[0]
-			CampsSkill.Actiontext = camp_skill.name 
-			
+		# La compétence propre au personnage (pas Masturbate / Dialogue /
+		# Flirt, que tout le monde a) ; Guerrière et Prêtresse n'en ont pas.
+		var camp_skill: CampSkill = null
+		for s in chara.camp_skill_resources:
+			if s != null and not s.is_common():
+				camp_skill = s
+				break
+		if camp_skill != null:
+			CampsSkill.Actiontext = camp_skill.tooltip_bbcode(19)
+			CampsSkill.disabled = false
 			CampsSkill.icon = camp_skill.icon
 			CampsSkill.label = LabelAction
 			
@@ -285,6 +296,11 @@ func select_character(chara:CharacterData):
 	if AssistEffect != null:
 		AssistEffect.text = chara.assist
 
+	refresh_affinity(chara)
+
+
+## Jauges d'affinité du personnage affiché.
+func refresh_affinity(chara: CharacterData) -> void:
 	var other_members : Array = []
 	for c in characters:
 		if c != chara:
@@ -304,7 +320,7 @@ func select_character(chara:CharacterData):
 			var value := 0
 			if chara.affinity.has(target.Charaname):
 				value = chara.affinity[target.Charaname]
-			slot.set_chara(target, value)
+			slot.set_chara(target, value, chara.has_talked_with(target))
 
 
 
@@ -315,6 +331,10 @@ func select_character(chara:CharacterData):
 		else:
 			slot.visible = false
 
+
+func _on_affinity_changed() -> void:
+	if selected_character != null:
+		refresh_affinity(selected_character)
 
 
 # --------------------------------------------------------------------
@@ -338,15 +358,19 @@ func position_label_under(button: Control):
 
 	# Empêcher le label de sortir de l'écran
 	var viewport_size : Vector2 = get_viewport().get_visible_rect().size
-	target_pos.x = clamp(target_pos.x, 0, viewport_size.x - label_size.x)
+	# Marge : le libellé grossit de 20 % autour de son centre (action_Button).
+	var side: float = label_size.x * 0.1 + 8.0
+	target_pos.x = clamp(target_pos.x, side, viewport_size.x - label_size.x - side)
 	target_pos.y = clamp(target_pos.y, 0, viewport_size.y - label_size.y)
 
 	LabelAction.global_position = target_pos
 
 
-## Le label (et son fond : carré noir + cadre) prend la hauteur du texte :
+## Le label (et sa bulle) prend la hauteur du texte :
 ## les descriptions de skills font plusieurs lignes.
 const LABEL_BASE_HEIGHT := 79.0
+## Largeur maximale ; la bulle se resserre sur son texte.
+const LABEL_MAX_WIDTH := 408.0
 
 func _fit_label_height() -> void:
 	var rtl := LabelAction as RichTextLabel
@@ -355,18 +379,20 @@ func _fit_label_height() -> void:
 	if not rtl.bbcode_enabled:
 		rtl.bbcode_enabled = true
 		rtl.scroll_active = false
+		# Bulle des dialogues à la place du carré noir et du cadre.
+		var style := StatHover.bubble_style()
+		style.content_margin_left = 14
+		style.content_margin_right = 14
+		rtl.add_theme_stylebox_override("normal", style)
+		StatHover.dress(rtl, 18)
+		for old in ["ColorRect", "UiConvoBox3"]:
+			var n := rtl.get_node_or_null(old) as CanvasItem
+			if n != null:
+				n.visible = false
 		rtl.text = rtl.text
+	StatHover.hug_width(rtl, LABEL_MAX_WIDTH)
 	var h := maxf(LABEL_BASE_HEIGHT, rtl.get_content_height() + 16.0)
 	rtl.size.y = h
-	var bg := rtl.get_node_or_null("ColorRect") as Control
-	if bg != null:
-		bg.size.y = h
-	var frame := rtl.get_node_or_null("UiConvoBox3") as Sprite2D
-	if frame != null:
-		if not frame.has_meta("base_scale_y"):
-			frame.set_meta("base_scale_y", frame.scale.y)
-		frame.position.y = h * 0.5
-		frame.scale.y = float(frame.get_meta("base_scale_y")) * h / LABEL_BASE_HEIGHT
 	rtl.set_pivot_offset(rtl.size / 2)
 
 
@@ -708,13 +734,10 @@ func _combat_turn_is_usable() -> bool:
 ## Le son de la gorgée. L'AudioManager ne gère que la musique : on passe
 ## par un lecteur jetable, libéré tout seul à la fin du son.
 func _play_potion_sound(potion: Potion) -> void:
-	if potion.use_sound == null:
-		return
-	var player := AudioStreamPlayer.new()
-	player.stream = potion.use_sound
-	add_child(player)
-	player.finished.connect(player.queue_free)
-	player.play()
+	if potion.use_sound != null:
+		AudioManager.play_stream(potion.use_sound)
+	else:
+		AudioManager.play_sfx("potion")
 
 
 ## Hors combat, joue le VFX de soin sur le héros correspondant dans la
@@ -738,12 +761,110 @@ func _animate_explo_target(cd: CharacterData, potion: Potion) -> void:
 func _show_attraction(chara: CharacterData) -> void:
 	if attraction_fem != null:
 		attraction_fem.modulate = ATTRACTION_ON if chara.attracted_to_feminine else ATTRACTION_OFF
-		if attraction_fem is Control:
-			(attraction_fem as Control).tooltip_text = "Attracted to women" if chara.attracted_to_feminine else "Not attracted to women"
 	if attraction_masc != null:
 		attraction_masc.modulate = ATTRACTION_ON if chara.attracted_to_masculine else ATTRACTION_OFF
-		if attraction_masc is Control:
-			(attraction_masc as Control).tooltip_text = "Attracted to men" if chara.attracted_to_masculine else "Not attracted to men"
+
+
+## Survol des deux symboles d'attirance : bulle immédiate (même style que le
+## détail des stats) qui dit ce que le symbole signifie pour ce personnage.
+func _setup_attraction_hover() -> void:
+	var hover := StatHover.new(canvasLayer)
+	_attach_attraction(hover, attraction_fem as Control, func() -> String:
+		return "Attracted to fem traits" if selected_character.attracted_to_feminine 				else "Not attracted to fem traits")
+	_attach_attraction(hover, attraction_masc as Control, func() -> String:
+		return "Attracted to masc traits" if selected_character.attracted_to_masculine 				else "Not attracted to masc traits")
+
+
+func _attach_attraction(hover: StatHover, symbol: Control, get_text: Callable) -> void:
+	if symbol == null:
+		return
+	symbol.tooltip_text = ""
+	symbol.mouse_filter = Control.MOUSE_FILTER_STOP
+	symbol.mouse_entered.connect(func():
+		if selected_character == null:
+			return
+		hover._show(get_text.call(), symbol)
+		# Sous le symbole : au-dessus, la bulle cacherait les titres. Elle
+		# reste dans le cadre de gauche.
+		var bubble: Panel = hover._bubble
+		bubble.position = Vector2(
+				minf(symbol.position.x, ATTRACTION_BUBBLE_RIGHT - bubble.size.x),
+				symbol.position.y + symbol.size.y * symbol.scale.y + 4.0))
+	symbol.mouse_exited.connect(hover._hide)
+
+
+# ── Compteurs captures / cristaux, à droite du titre « Inventory » ──
+const PRISONER_TEX := preload("res://UI/UI boxes/UI_prisoner.png")
+const CRYSTAL_TEX := preload("res://UI/UI boxes/UI_crystal.png")
+## Zone des compteurs ; ils sont calés sur son bord droit, aligné sur la grille.
+const COUNTERS_RECT := Rect2(1580, 132, 230, 46)
+var _prisoner_count: Label = null
+var _crystal_count: Label = null
+
+
+func _build_counters() -> void:
+	var row := HBoxContainer.new()
+	row.name = "Counters"
+	row.alignment = BoxContainer.ALIGNMENT_END
+	row.add_theme_constant_override("separation", 20)
+	row.position = COUNTERS_RECT.position
+	row.size = COUNTERS_RECT.size
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	canvasLayer.add_child(row)
+	# Sous l'infobulle des objets, qui doit passer par-dessus.
+	canvasLayer.move_child(row, inventory_grid.get_index() + 1)
+	_prisoner_count = _make_counter(row, PRISONER_TEX, "Captures")
+	_crystal_count = _make_counter(row, CRYSTAL_TEX, "Crystals")
+	gm.resources_changed.connect(_on_resources_changed)
+	_on_resources_changed(gm.money, gm.prisoners)
+
+
+func _make_counter(row: Control, tex: Texture2D, tip: String) -> Label:
+	var box := HBoxContainer.new()
+	box.add_theme_constant_override("separation", 6)
+	box.tooltip_text = tip
+	row.add_child(box)
+	var icon := TextureRect.new()
+	icon.texture = tex
+	icon.custom_minimum_size = Vector2(44, 44)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(icon)
+	var value := Label.new()
+	value.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	value.add_theme_font_override("font", StatHover.FONT)
+	value.add_theme_font_size_override("font_size", 34)
+	value.add_theme_color_override("font_color", Color(0.95, 0.90, 0.75))
+	value.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(value)
+	return value
+
+
+func _on_resources_changed(money: int, prisoners: int) -> void:
+	_crystal_count.text = str(money)
+	_prisoner_count.text = str(prisoners)
+
+
+## Survol des deux cases « Gear » : même infobulle que dans le sac.
+func _setup_equipment_hover() -> void:
+	# L'infobulle ne doit jamais capter la souris à la place d'une case.
+	tooltip_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for c in tooltip_panel.find_children("*", "Control", true, false):
+		(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for i in range(2):
+		var btn: Button = slots_panel.get_child(i).get_node("Btn")
+		btn.mouse_entered.connect(_on_equipped_hovered.bind(i))
+		btn.mouse_exited.connect(hide_tooltip)
+
+
+func _on_equipped_hovered(i: int) -> void:
+	if selected_character == null or i >= selected_character.equipped_items.size():
+		return
+	# À droite des DEUX cases : l'infobulle ne doit recouvrir ni l'une ni
+	# l'autre.
+	show_tooltip(selected_character.equipped_items[i],
+			slots_panel.global_position + Vector2(slots_panel.size.x + 36.0, 0))
 
 
 func update_equipment_slots():
@@ -755,8 +876,10 @@ func update_equipment_slots():
 		var btn = slots[i].get_node("Btn")
 		for conn in btn.pressed.get_connections():
 			btn.pressed.disconnect(conn["callable"])
+		var equipped: Equipment = null
 		if selected_character.equipped_items.size() > i:
 			var item = selected_character.equipped_items[i]
+			equipped = item
 			icon.texture = item.icon
 			btn.disabled = false
 			btn.connect("pressed", func(): unequip(i))
@@ -764,6 +887,9 @@ func update_equipment_slots():
 		else:
 			icon.texture = null
 			btn.disabled = true
+		var isize: Vector2 = icon.size if icon.size != Vector2.ZERO else icon.custom_minimum_size
+		ItemIdentity.decorate(slots[i], equipped, Rect2(icon.position, isize),
+				slots[i].get_node_or_null("IconBack"))
 
 
 
@@ -772,6 +898,7 @@ func unequip(slot_index: int):
 		return
 
 	var item: Equipment = selected_character.equipped_items[slot_index]
+	hide_tooltip()
 
 	# ── Sync avec gm.inventory (le master persistant) ──
 	# On ajoute directement (pas via gm.add_to_inventory) pour éviter
@@ -859,6 +986,9 @@ func update_inventory_ui():
 		var count = cell.get_node_or_null("Count")
 		if count != null:
 			count.text = "x%d" % item.number if item != null and item.number > 1 else ""
+		# Inconnu (?) / sûr (doré) / corrompu (rose), cf. ItemIdentity.
+		ItemIdentity.decorate(cell, item, Rect2(0, 0, CELL_ICON_SIZE, CELL_ICON_SIZE),
+				cell.get_node_or_null("Bg"))
 	emit_signal("change_in_equipment", selected_character)
 
 func hideMenu():
@@ -923,8 +1053,7 @@ func _rebuild_from_gm() -> void:
 #
 #  Structure obtenue :
 #      ToolTipPanel
-#        ├ Backdrop (ColorRect)      le fond opaque
-#        ├ Frame    (NinePatchRect)  le cadre, bords d'épaisseur constante
+#        ├ Backdrop (Panel)          la bulle, comme barks et dialogues
 #        └ Margin   (MarginContainer)
 #           └ VBoxContainer          les libellés d'origine, inchangés
 # ════════════════════════════════════════════════════════════════════
@@ -949,34 +1078,27 @@ func _setup_tooltip() -> void:
 		push_warning("InventoryUI : VBoxContainer de l'infobulle introuvable, taille non adaptative.")
 		return
 
-	# Le cadre d'origine est un Sprite2D : on lui emprunte sa texture, puis
-	# on l'efface au profit du NinePatchRect.
-	var frame_tex: Texture2D = null
+	# Le cadre doré d'origine laisse la place à la bulle.
 	var old_box := tooltip_panel.get_node_or_null("UiConvoBox3") as Sprite2D
 	if old_box != null:
-		frame_tex = old_box.texture
 		old_box.visible = false
+	# Ligne vide au-dessus du nom, héritée de la scène.
+	var spare := vbox.get_node_or_null("ToolTipName2") as Control
+	if spare != null:
+		spare.visible = false
+	if tooltip_name != null:
+		StatHover.dress(tooltip_name, 28)
+	if tooltip_desc != null:
+		StatHover.dress(tooltip_desc, 21)
 
 	tooltip_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-	var backdrop := ColorRect.new()
+	var backdrop := Panel.new()
 	backdrop.name = "Backdrop"
-	backdrop.color = tooltip_backdrop_color
+	backdrop.add_theme_stylebox_override("panel", StatHover.bubble_style())
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tooltip_panel.add_child(backdrop)
 	tooltip_panel.move_child(backdrop, 0)
-
-	if frame_tex != null:
-		var frame := NinePatchRect.new()
-		frame.name = "Frame"
-		frame.texture = frame_tex
-		frame.patch_margin_left = tooltip_frame_margin
-		frame.patch_margin_top = tooltip_frame_margin
-		frame.patch_margin_right = tooltip_frame_margin
-		frame.patch_margin_bottom = tooltip_frame_margin
-		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tooltip_panel.add_child(frame)
-		tooltip_panel.move_child(frame, 1)
 
 	var margin := MarginContainer.new()
 	margin.name = "Margin"
@@ -1018,62 +1140,17 @@ func show_tooltip(item: Equipment, cell_position: Vector2):
 	_tooltip_seq += 1
 	tooltip_name.text = item.name
 
-	# Les potions décrivent leurs effets, pas des bonus d'équipement.
-	if item is Potion:
-		var potion := item as Potion
-		tooltip_desc.bbcode_enabled = true
-		var txt := ""
-		if potion.description != "":
-			txt += "[i]%s[/i]\n" % potion.description
-		txt += potion.effects_bbcode()
-		txt += "\n[color=888888][i]Click to drink[/i][/color]"
-		tooltip_desc.text = txt
-		tooltip_panel.visible = true
-		_fit_and_place_tooltip(cell_position)
-		return
-
-
-
-	# Construit les stats dynamiquement. Tant que l'objet n'est pas identifié
-	# (compétence de camp de la Mystique), ses bonus négatifs, sa corruption
-	# et son effet maudit restent cachés.
-	var known: bool = gm == null or gm.is_identified(item)
-	var stats := ""
-	for s in [
-		[item.attack_bonus, "FF6666", "Attaque"],
-		[item.defense_bonus, "6699FF", "Défense"],
-		[item.willpower_bonus, "CC99FF", "Volonté"],
-		[item.evasion_bonus, "99FFCC", "Esquive"],
-		[item.initiative_bonus, "FFFF66", "Initiative"],
-		[item.Max_stamina_bonus, "FF9966", "Stamina max"],
-		[item.Max_lust_bonus, "FF66AA", "Lust max"],
-		[item.Max_Guilt_bonus, "AAAAAA", "Stress max"],
-	]:
-		var v: int = s[0]
-		if v == 0:
-			continue
-		if v < 0 and not known:
-			continue
-		stats += "[color=%s]    %s: %+d[/color]\n" % [s[1], s[2], v]
-
+	# État (inconnu / béni / corrompu) et effets : texte commun à tous les
+	# inventaires (ItemIdentity).
 	tooltip_desc.bbcode_enabled = true
-	# La description ET les stats. L'ancienne ligne était un ternaire mal
-	# parenthésé ("  " + desc if desc else "" + stats) : dès qu'un objet avait
-	# une description, ses bonus disparaissaient de l'infobulle.
-	var desc := ""
-	if item.description != "":
-		desc = "[i]%s[/i]\n" % item.description
-	var state := ""
-	if not known:
-		state = "[color=888888][i]Unidentified. The Mystic can examine it at camp.[/i][/color]\n"
-	elif item.isCursed:
-		state = "[color=FF4444][b]Corrupted[/b][/color]\n"
-		if item.curse_description != "":
-			state += "[color=FF8888]%s[/color]\n" % item.curse_description
-	tooltip_desc.text = (desc + stats + state).strip_edges()
+	var txt := ItemIdentity.describe_bbcode(item)
+	if item is Potion:
+		txt += "\n[color=888888][i]Click to use[/i][/color]"
+	tooltip_desc.text = StatHover.ink(txt)
 
 	tooltip_panel.visible = true
 	_fit_and_place_tooltip(cell_position)
+
 
 func startmenu():
 	gm.spawn_start_menu()

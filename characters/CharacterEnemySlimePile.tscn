@@ -46,6 +46,8 @@ texture = ExtResource("8_loot")
 position = Vector2(-77, 23)
 scale = Vector2(1.2, 1.2)
 script = ExtResource("4_anim")
+min_scale = 1.0
+max_scale = 1.05
 min_duration = 0.9
 max_duration = 1.4
 

@@ -2,7 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://bcxmyora8jiw7" path="res://characters/charatexture/demo characters/HERO_mystic_ranged_shoot.png" id="1_v6eo7"]
 [ext_resource type="Script" uid="uid://holgglh06ynn" path="res://actions/HerosCombatSkills/SkillEffect.gd" id="2_j6ayg"]
-[ext_resource type="AudioStream" uid="uid://cxxmgoai7q8bb" path="res://actions/sound/Weapon Arrow Shot 01.wav" id="2_v6eo7"]
+[ext_resource type="AudioStream" path="res://Audio/projectile.mp3" id="2_v6eo7"]
 [ext_resource type="PackedScene" uid="uid://cctqpui77aw5" path="res://actions/skillEffects/FX/Scene/spitMystic_FX.tscn" id="3_tvi8p"]
 [ext_resource type="Script" uid="uid://cpvgnrd2pjm2j" path="res://Skill.gd" id="5_bsyl5"]
 [ext_resource type="Texture2D" uid="uid://b8prngd3bcbo3" path="res://actions/actiontexture/UI icons/ICON_mystic_rang_shoot.png" id="5_v6eo7"]

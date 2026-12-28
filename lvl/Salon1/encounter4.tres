@@ -1,16 +1,23 @@
-[gd_resource type="Resource" script_class="CombatEncounter" load_steps=7 format=3 uid="uid://b4ig6c0yaidlp"]
+[gd_resource type="Resource" script_class="CombatEncounter" load_steps=9 format=3 uid="uid://b4ig6c0yaidlp"]
 
-[ext_resource type="PackedScene" uid="uid://dasi42qwl63md" path="res://characters/CharacterEnemyAdict.tscn" id="1_ab777"]
-[ext_resource type="PackedScene" uid="uid://doitrlqhfja4t" path="res://characters/CharacterTestEnemySpitter1.tscn" id="2_pcmvr"]
-[ext_resource type="Script" uid="uid://dmxcru3ra8jg" path="res://lvl/CombatEncounter.gd" id="3_w1ia6"]
-[ext_resource type="PackedScene" uid="uid://cr7722t3ktcl4" path="res://characters/CharaEnnemyTemptress.tscn" id="3_xrd47"]
-[ext_resource type="Texture2D" uid="uid://v5lj5un2ea8y" path="res://lvl/Hall2/PEEK_scare_nymph.png" id="4_7nmdg"]
-[ext_resource type="Script" uid="uid://ha2eko5otag4" path="res://Items/ItemScripts/Equipement.gd" id="5_ab777"]
+[ext_resource type="Script" uid="uid://csjs6vf5actyx" path="res://scripts/cards/affinity_card.gd" id="1_4w1to"]
+[ext_resource type="Script" uid="uid://dmxcru3ra8jg" path="res://lvl/CombatEncounter.gd" id="1_enc"]
+[ext_resource type="Script" uid="uid://ha2eko5otag4" path="res://Items/ItemScripts/Equipement.gd" id="2_equip"]
+[ext_resource type="Texture2D" uid="uid://bkboa6y38wkkn" path="res://UI/doorebuscade/PEEK_scare_nymph.png" id="3_ambush"]
+[ext_resource type="PackedScene" uid="uid://d3jx7ce6fpdr1" path="res://characters/CharacterEnemyNymphe.tscn" id="e_nf"]
+[ext_resource type="PackedScene" uid="uid://doitrlqhfja4t" path="res://characters/CharacterTestEnemySpitter1.tscn" id="e_spit"]
+[ext_resource type="PackedScene" path="res://characters/CharacterEnemyThug.tscn" id="e_thug"]
+[ext_resource type="PackedScene" path="res://characters/CharacterEnemyThugF.tscn" id="e_thugf"]
 
 [resource]
-script = ExtResource("3_w1ia6")
-enemy_scenes = Array[PackedScene]([ExtResource("1_ab777"), ExtResource("2_pcmvr"), ExtResource("2_pcmvr"), ExtResource("3_xrd47")])
-loots = Array[ExtResource("5_ab777")]([])
+script = ExtResource("1_enc")
+enemy_scenes = Array[PackedScene]([ExtResource("e_thug"), ExtResource("e_nf"), ExtResource("e_spit"), ExtResource("e_thugf")])
+enemy_slots = Array[int]([0, 1, 2, 3])
+loots = Array[ExtResource("2_equip")]([])
 description = ""
-imageEmbuscade = ExtResource("4_7nmdg")
+imageEmbuscade = ExtResource("3_ambush")
+enemy_stamina_scale = 0.9
+enemy_attack_bonus = 0
+card_drop_chance = -1.0
+card_pool = Array[ExtResource("1_4w1to")]([])
 metadata/_custom_type_script = "uid://dmxcru3ra8jg"

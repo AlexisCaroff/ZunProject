@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b7s5yca1s1i2i"
-path="res://.godot/imported/Loot_armor.png-b4c8d064367b82f0fede0e74b5c9f373.ctex"
+path="res://.godot/imported/LOOT_armor.png-fc027388894d4c0e4c3bf210f0eab60f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Items/ItemIcons/Loot_armor.png"
-dest_files=["res://.godot/imported/Loot_armor.png-b4c8d064367b82f0fede0e74b5c9f373.ctex"]
+source_file="res://Items/ItemIcons/LOOT_armor.png"
+dest_files=["res://.godot/imported/LOOT_armor.png-fc027388894d4c0e4c3bf210f0eab60f.ctex"]
 
 [params]
 

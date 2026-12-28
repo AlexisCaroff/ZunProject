@@ -1,10 +1,11 @@
-[gd_resource type="Resource" script_class="Skill" load_steps=7 format=3 uid="uid://bfsxm51g7h56n"]
+[gd_resource type="Resource" script_class="Skill" load_steps=8 format=3 uid="uid://bfsxm51g7h56n"]
 
 [ext_resource type="Script" uid="uid://cpvgnrd2pjm2j" path="res://Skill.gd" id="2_skill"]
 [ext_resource type="Script" uid="uid://bjsbovfjff2wo" path="res://actions/skillEffects/DamageEffect.gd" id="3_dmg"]
 [ext_resource type="Texture2D" uid="uid://dfeafue752ymx" path="res://actions/actiontexture/actionCharge.png" id="4_icon"]
 [ext_resource type="Texture2D" uid="uid://ci0p52xg6cm8s" path="res://characters/charatexture/demo characters/ENEMY_stoneslime_charge.png" id="5_image"]
 [ext_resource type="PackedScene" uid="uid://cqea4mekfk8gb" path="res://actions/skillEffects/FX/Scene/hit_standar.tscn" id="6_fx"]
+[ext_resource type="AudioStream" uid="uid://lvc33jgwgosv" path="res://Audio/hammer-smash-effect-382731.mp3" id="sfx_smash"]
 
 [sub_resource type="Resource" id="Resource_stonecharge"]
 script = ExtResource("3_dmg")
@@ -20,6 +21,7 @@ descriptionName = "Stone Charge"
 description = "Deals 16 + ATK - DEF physical damage.
 Target: hero | Range: 1"
 icon = ExtResource("4_icon")
+attack_sound = ExtResource("sfx_smash")
 barkSkill = ""
 required_position = 1
 range = 1
@@ -46,4 +48,6 @@ caster_effect_anchor = 0
 target_effect_anchor = 2
 is_beneficial = false
 skip_target_return_anim = false
+uses_energy = false
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

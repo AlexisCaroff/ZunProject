@@ -146,9 +146,6 @@ region_enabled = true
 region_rect = Rect2(0, 0, 2476, 261.447)
 region_filter_clip_enabled = true
 
-[node name="MenuPerso" parent="." index="23"]
-visible = false
-
 [node name="Button" parent="Items/Item1" index="1"]
 metadata/_edit_use_anchors_ = true
 

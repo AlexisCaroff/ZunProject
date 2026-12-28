@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Skill" load_steps=9 format=3 uid="uid://cvlcldvg61lh"]
+[gd_resource type="Resource" script_class="Skill" load_steps=10 format=3 uid="uid://cvlcldvg61lh"]
 
 [ext_resource type="Script" uid="uid://holgglh06ynn" path="res://actions/HerosCombatSkills/SkillEffect.gd" id="1_cu082"]
 [ext_resource type="Script" uid="uid://cpvgnrd2pjm2j" path="res://Skill.gd" id="2_d53qb"]
@@ -7,6 +7,7 @@
 [ext_resource type="Script" uid="uid://bjsbovfjff2wo" path="res://actions/skillEffects/DamageEffect.gd" id="4_3h4no"]
 [ext_resource type="Texture2D" uid="uid://bw10cun1t2x4g" path="res://actions/actiontexture/poison.png" id="4_dving"]
 
+[ext_resource type="AudioStream" path="res://Audio/combatMagic.mp3" id="sfx_magic"]
 [sub_resource type="Resource" id="Resource_jrqoj"]
 script = ExtResource("2_rk6ys")
 name = "poison"
@@ -25,6 +26,7 @@ metadata/_custom_type_script = "uid://bjsbovfjff2wo"
 
 [resource]
 script = ExtResource("2_d53qb")
+attack_sound = ExtResource("sfx_magic")
 name = "Poison"
 descriptionName = "Poison"
 description = "Deals 5 + ATK - DEF physical damage, then Drained +1 step (stamina damage at the start of each of its turns).

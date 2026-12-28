@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Skill" load_steps=7 format=3 uid="uid://c8c4fx386kra8"]
+[gd_resource type="Resource" script_class="Skill" load_steps=8 format=3 uid="uid://c8c4fx386kra8"]
 
 [ext_resource type="Script" uid="uid://cpvgnrd2pjm2j" path="res://Skill.gd" id="2_skill"]
 [ext_resource type="Script" uid="uid://bjsbovfjff2wo" path="res://actions/skillEffects/DamageEffect.gd" id="3_dmg"]
@@ -6,6 +6,7 @@
 [ext_resource type="Texture2D" uid="uid://clvqybwb0fh7h" path="res://characters/charatexture/demo characters/ENEMY_slimepile_attack.png" id="5_image"]
 [ext_resource type="PackedScene" uid="uid://cqea4mekfk8gb" path="res://actions/skillEffects/FX/Scene/hit_standar.tscn" id="6_fx"]
 
+[ext_resource type="AudioStream" path="res://Audio/hammer-smash-effect-382731.mp3" id="sfx_smash"]
 [sub_resource type="Resource" id="Resource_slimeslap"]
 script = ExtResource("3_dmg")
 MagicDMG = false
@@ -15,6 +16,7 @@ metadata/_custom_type_script = "uid://bjsbovfjff2wo"
 
 [resource]
 script = ExtResource("2_skill")
+attack_sound = ExtResource("sfx_smash")
 name = "Slime Slap"
 descriptionName = "Slime Slap"
 description = "Deals 12 + ATK - DEF physical damage.

@@ -10,9 +10,9 @@
 [ext_resource type="Texture2D" uid="uid://dtsue4pkmdqi4" path="res://characters/charatexture/demo characters/HERO_hunter_down.png" id="9_ms8lc"]
 [ext_resource type="Script" uid="uid://ha2eko5otag4" path="res://Items/ItemScripts/Equipement.gd" id="10_p1bqb"]
 [ext_resource type="Texture2D" uid="uid://cf43wgqgy325d" path="res://characters/exploPortrait/HunterExploPortrait.png" id="11_dbh83"]
-[ext_resource type="Script" path="res://scripts/exploration/ExplorationSkill.gd" id="12_qorlf"]
+[ext_resource type="Script" uid="uid://d35547qcdy43f" path="res://scripts/exploration/ExplorationSkill.gd" id="12_qorlf"]
 [ext_resource type="Texture2D" uid="uid://cx3bcb0j5pxrn" path="res://characters/characterInitiative/HunterIniPortrait.png" id="13_wosid"]
-[ext_resource type="Texture2D" uid="uid://burkm7br8hoys" path="res://characters/demo characters peek/HERO_hunter_peek.png" id="14_bv626"]
+[ext_resource type="Texture2D" uid="uid://y581k8eg6y1d" path="res://characters/demo characters peek/HERO_hunter_peek.png" id="14_bv626"]
 [ext_resource type="Texture2D" uid="uid://ysjg7rf1ovm5" path="res://characters/charatexture/demo characters/HERO_hunter_idle.png" id="15_cuwje"]
 [ext_resource type="Script" uid="uid://bx35gsfx53hqh" path="res://scripts/Characters/CharacterData.gd" id="16_wlnu0"]
 [ext_resource type="Resource" uid="uid://b4b0b3m5m5cxi" path="res://actions/HerosCombatSkills/Targetting2.tres" id="17_wywbq"]
@@ -26,6 +26,8 @@
 [resource]
 script = ExtResource("16_wlnu0")
 headPosition = Vector2(-29, -91)
+frenzy_offset = Vector2(0, 0)
+camp_head = Vector2(-19, -178)
 torso_Position = Vector2(0, -30)
 portrait_texture = ExtResource("15_cuwje")
 explorationPortrait = ExtResource("11_dbh83")
@@ -67,7 +69,7 @@ max_stress = 100
 max_horniness = 100
 current_stamina = 100
 current_stress = 0
-current_horniness = 96
+current_horniness = 0
 isOneshot = false
 skill_resources = Array[Resource]([ExtResource("17_wywbq"), ExtResource("18_puplj"), ExtResource("19_cpley"), ExtResource("20_qs28j"), ExtResource("21_7qkfi")])
 exploration_skill_resources = Array[ExtResource("12_qorlf")]([])

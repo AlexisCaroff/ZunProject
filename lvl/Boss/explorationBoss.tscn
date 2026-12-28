@@ -59,6 +59,7 @@ texture = ExtResource("5_2bhwa")
 
 [node name="RichTextLabel" type="RichTextLabel" parent="CanvasLayer"]
 z_index = 40
+mouse_filter = 2
 offset_left = 271.0
 offset_top = 97.0
 offset_right = 1722.0

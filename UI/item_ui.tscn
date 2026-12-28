@@ -1,9 +1,8 @@
-[gd_scene load_steps=11 format=3 uid="uid://cw5s8ebimv1wh"]
+[gd_scene load_steps=10 format=3 uid="uid://cw5s8ebimv1wh"]
 
 [ext_resource type="Script" uid="uid://cevuvmhmwe5y5" path="res://UI/item_ui.gd" id="1_q6op2"]
 [ext_resource type="Texture2D" uid="uid://dporh0fh5sn4g" path="res://UI/flare.png" id="2_cfgno"]
-[ext_resource type="Texture2D" uid="uid://b7s5yca1s1i2i" path="res://Items/ItemIcons/Loot_armor.png" id="3_qyigm"]
-[ext_resource type="Texture2D" uid="uid://leli1dyf65l7" path="res://UI/UI boxes/UI_combat_itembox.png" id="4_nmcp0"]
+[ext_resource type="Texture2D" path="res://Items/ItemIcons/LOOT_armor.png" id="3_qyigm"]
 [ext_resource type="FontFile" uid="uid://dnslgqwusbs67" path="res://UI/Euphorigenic.otf" id="4_qyigm"]
 
 [sub_resource type="Gradient" id="Gradient_nmcp0"]
@@ -49,7 +48,6 @@ script = ExtResource("1_q6op2")
 layout_mode = 0
 offset_right = 141.0
 offset_bottom = 141.0
-texture = ExtResource("4_nmcp0")
 
 [node name="imageObj" type="TextureRect" parent="boxUI"]
 layout_mode = 0

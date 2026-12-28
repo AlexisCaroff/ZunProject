@@ -3,15 +3,15 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dcgqsow7pivwo"
-path="res://.godot/imported/Loot_phyl.png-4c73c302d1df27f753ab9b2667ff7dea.ctex"
+path="res://.godot/imported/LOOT_phyl.png-a35c0e65a4575d423d67e4491845272a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Items/ItemIcons/Loot_phyl.png"
-dest_files=["res://.godot/imported/Loot_phyl.png-4c73c302d1df27f753ab9b2667ff7dea.ctex"]
+source_file="res://Items/ItemIcons/LOOT_phyl.png"
+dest_files=["res://.godot/imported/LOOT_phyl.png-a35c0e65a4575d423d67e4491845272a.ctex"]
 
 [params]
 

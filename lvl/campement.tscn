@@ -29,7 +29,7 @@
 [ext_resource type="Texture2D" uid="uid://53cn2wxevdr3" path="res://UI/menuiCON.png" id="36_3vt2c"]
 [ext_resource type="Texture2D" uid="uid://cbbc3rht6f8fd" path="res://props/sac.png" id="38_fctf2"]
 [ext_resource type="Texture2D" uid="uid://leli1dyf65l7" path="res://UI/UI boxes/UI_combat_itembox.png" id="38_qfpsl"]
-[ext_resource type="Texture2D" uid="uid://dw7qyyxtv4puc" path="res://tuto/intro4.png" id="39_gofun"]
+[ext_resource type="Texture2D" uid="uid://bm3w0xy4kfugx" path="res://lvl/Tuto/tuto/tuto_camp.png" id="39_gofun"]
 [ext_resource type="Script" uid="uid://23jk35s0bxvn" path="res://CharaIventoryUI.gd" id="40_1pem6"]
 [ext_resource type="Script" uid="uid://b0ir2tk1oluly" path="res://lvl/Hall1/tuto.gd" id="40_xmkko"]
 [ext_resource type="Shader" uid="uid://nehgn30c71ua" path="res://characters/flame2.gdshader" id="41_1pem6"]
@@ -47,13 +47,13 @@
 [ext_resource type="Script" uid="uid://cxgw24yv778d8" path="res://lvl/chara_portraitButton.gd" id="48_7tx7c"]
 [ext_resource type="PackedScene" uid="uid://bvr5vf8uyqxhp" path="res://menu_Characters.tscn" id="49_yy5dy"]
 [ext_resource type="Texture2D" uid="uid://hfa6tl3x7v45" path="res://camp_imgs/PROP_campfire_fire.png" id="50_yy5dy"]
-[ext_resource type="Texture2D" uid="uid://2whv8qtlghmo" path="res://UI/attack.png" id="cp_attack"]
+[ext_resource type="Texture2D" uid="uid://dt458g7hedwp0" path="res://lvl/Tuto/UI_attack.png" id="cp_attack"]
 [ext_resource type="Texture2D" uid="uid://blaxr6boo4hkf" path="res://UI/buffDeff.png" id="cp_def"]
 [ext_resource type="Texture2D" uid="uid://c1gp1kt7n8v64" path="res://UI/GuiltIcon.png" id="cp_guilt"]
 [ext_resource type="Script" uid="uid://d35u47t7s0fv4" path="res://UI/UICombatItem.gd" id="cp_item"]
 [ext_resource type="Texture2D" uid="uid://mrdo8u7sgwwq" path="res://UI/lustIcon.png" id="cp_lust"]
 [ext_resource type="Texture2D" uid="uid://c3jrt50dlc2fd" path="res://UI/Stamina.png" id="cp_stamina"]
-[ext_resource type="Texture2D" uid="uid://cfdyo8xe6oc4d" path="res://UI/WillPowerIcon.png" id="cp_will"]
+[ext_resource type="Texture2D" uid="uid://d120smmt4wcmt" path="res://UI/UI buffs/UI_buff_FOCUS_outline.png" id="cp_will"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_luaer"]
 
@@ -524,17 +524,15 @@ texture = ExtResource("38_fctf2")
 [node name="Intro2" type="Sprite2D" parent="."]
 visible = false
 z_index = 22
-position = Vector2(963, 538)
-scale = Vector2(0.72634, 0.72634)
+position = Vector2(960, 540)
 texture = ExtResource("39_gofun")
 script = ExtResource("40_xmkko")
 
 [node name="HideTuto" type="Button" parent="Intro2"]
-offset_left = -1349.99
-offset_top = -962.771
-offset_right = -1341.99
-offset_bottom = -954.771
-scale = Vector2(338.499, 233.869)
+offset_left = -960.0
+offset_top = -540.0
+offset_right = 960.0
+offset_bottom = 540.0
 flat = true
 
 [node name="ShowTuto" type="Button" parent="."]
@@ -1197,10 +1195,9 @@ scale = Vector2(0.842, 0.716)
 texture = ExtResource("cp_guilt")
 
 [node name="AttackIcon" type="Sprite2D" parent="."]
-modulate = Color(0.286, 0.576, 0.784, 1)
 z_index = 7
 position = Vector2(258, 1011.75)
-scale = Vector2(0.375, 0.3205)
+scale = Vector2(0.32, 0.32)
 texture = ExtResource("cp_attack")
 
 [node name="DefenceIcon" type="Sprite2D" parent="."]
@@ -1210,10 +1207,9 @@ scale = Vector2(0.669, 0.669)
 texture = ExtResource("cp_def")
 
 [node name="WillPowerIcon" type="Sprite2D" parent="."]
-modulate = Color(0.223, 0.534, 0.749, 1)
 z_index = 7
 position = Vector2(496, 1014.75)
-scale = Vector2(0.2258, 0.2311)
+scale = Vector2(0.2, 0.2)
 texture = ExtResource("cp_will")
 
 [node name="Buffs" type="RichTextLabel" parent="."]

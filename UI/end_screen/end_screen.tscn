@@ -1,0 +1,243 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://UI/end_screen/end_screen.gd" id="script"]
+[ext_resource type="Texture2D" path="res://UI/end_screen/END_thankyou.png" id="bg"]
+[ext_resource type="FontFile" uid="uid://dnslgqwusbs67" path="res://UI/Euphorigenic.otf" id="font"]
+[ext_resource type="Texture2D" uid="uid://hrylqwnnfyxd" path="res://UI/LOGO_big.png" id="logo"]
+[ext_resource type="Texture2D" uid="uid://ciicu0hgenhgw" path="res://actions/skillEffects/FX/FX_stamina002.png" id="part"]
+[ext_resource type="Script" uid="uid://cuh71b6fau11a" path="res://lvl/button.gd" id="btn"]
+[ext_resource type="Texture2D" path="res://UI/UI boxes/UI_door_arrow_Right.png" id="arrow"]
+
+[sub_resource type="Gradient" id="Gradient_g67v4"]
+offsets = PackedFloat32Array(0, 0.109005, 0.578199, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.962766, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_vq26v"]
+gradient = SubResource("Gradient_g67v4")
+
+[sub_resource type="Curve" id="Curve_2fitg"]
+_data = [Vector2(0, 0.478669), 0.0, 0.0, 0, 0, Vector2(0.202532, 0.797753), 0.0, 0.0, 0, 0, Vector2(0.409283, 0.539326), 0.0, 0.0, 0, 0, Vector2(0.607595, 0.831461), 0.0, 0.0, 0, 0, Vector2(0.810127, 0.494382), 0.0, 0.0, 0, 0, Vector2(1, 0.797753), 0.0, 0.0, 0, 0]
+point_count = 6
+
+[sub_resource type="CurveTexture" id="CurveTexture_arnps"]
+curve = SubResource("Curve_2fitg")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_n3l1v"]
+particle_flag_disable_z = true
+direction = Vector3(0, 0, 0)
+spread = 90.0
+angular_velocity_min = -30.0
+angular_velocity_max = 30.0
+gravity = Vector3(0, 0, 0)
+scale_max = 1.5
+scale_curve = SubResource("CurveTexture_arnps")
+color = Color(0.59425, 0.439629, 1, 1)
+color_ramp = SubResource("GradientTexture1D_vq26v")
+
+[node name="EndScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+script = ExtResource("script")
+
+[node name="Black" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="Background" type="TextureRect" parent="."]
+layout_mode = 0
+offset_left = -32.0
+offset_right = 2128.0
+offset_bottom = 1080.0
+mouse_filter = 2
+texture = ExtResource("bg")
+expand_mode = 1
+
+[node name="Pages" type="Control" parent="."]
+layout_mode = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+
+[node name="Page1" type="Label" parent="Pages"]
+visible = false
+layout_mode = 0
+offset_left = 0.0
+offset_top = 90.0
+offset_right = 1920.0
+offset_bottom = 960.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 18
+theme_override_constants/shadow_offset_x = 4
+theme_override_constants/shadow_offset_y = 5
+theme_override_constants/line_spacing = 6
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 149
+text = "THANK YOU FOR PLAYING!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Page2" type="Label" parent="Pages"]
+visible = false
+layout_mode = 0
+offset_left = 160.0
+offset_top = 90.0
+offset_right = 1760.0
+offset_bottom = 960.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 18
+theme_override_constants/shadow_offset_x = 4
+theme_override_constants/shadow_offset_y = 5
+theme_override_constants/line_spacing = 6
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 58
+text = "If you enjoyed the prototype and want to support us
+to make the full game, we have a patreon
+and a subscribestar!
+(Links are pinned in the discord)
+
+We will be adding more payment tiers in January
+when we launch the prototype on Itch!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Page3" type="Label" parent="Pages"]
+visible = false
+layout_mode = 0
+offset_left = 160.0
+offset_top = 90.0
+offset_right = 1760.0
+offset_bottom = 960.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 18
+theme_override_constants/shadow_offset_x = 4
+theme_override_constants/shadow_offset_y = 5
+theme_override_constants/line_spacing = 6
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 58
+text = "Please help us make the game better!
+Send us your feedback, comments or
+impressions on the discord!
+
+The Boss will be added in the next update.
+She can't wait to meet you all, and
+give you biiiiiig hugs."
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Next" type="TextureRect" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 1790.0
+offset_top = 960.0
+offset_right = 1850.0
+offset_bottom = 1020.0
+mouse_filter = 2
+texture = ExtResource("arrow")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Logo" type="Control" parent="."]
+visible = false
+layout_mode = 0
+offset_left = -334.0
+offset_top = 20.0
+offset_right = 1586.0
+offset_bottom = 1100.0
+mouse_filter = 2
+
+[node name="GPUParticles2D" type="GPUParticles2D" parent="Logo"]
+position = Vector2(1311, 436)
+texture = ExtResource("part")
+lifetime = 4.0
+process_material = SubResource("ParticleProcessMaterial_n3l1v")
+
+[node name="LogoBig" type="TextureRect" parent="Logo"]
+layout_mode = 0
+offset_left = 912.0
+offset_top = 10.0
+offset_right = 1677.0
+offset_bottom = 775.0
+mouse_filter = 2
+texture = ExtResource("logo")
+expand_mode = 1
+
+[node name="DarkSide" type="RichTextLabel" parent="Logo"]
+modulate = Color(0.820907, 0.511184, 0.857549, 1)
+layout_mode = 0
+offset_left = 908.0
+offset_top = 445.0
+offset_right = 1686.0
+offset_bottom = 637.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 15
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/shadow_offset_x = 5
+theme_override_fonts/normal_font = ExtResource("font")
+theme_override_font_sizes/normal_font_size = 120
+text = "Dark Side "
+scroll_active = false
+horizontal_alignment = 1
+
+[node name="Of" type="RichTextLabel" parent="Logo"]
+modulate = Color(0.820907, 0.511184, 0.857549, 1)
+layout_mode = 0
+offset_left = 902.0
+offset_top = 595.0
+offset_right = 1680.0
+offset_bottom = 669.0
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 15
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/shadow_offset_x = 5
+theme_override_fonts/normal_font = ExtResource("font")
+theme_override_font_sizes/normal_font_size = 50
+text = "Of "
+scroll_active = false
+horizontal_alignment = 1
+
+[node name="Zun" type="RichTextLabel" parent="Logo"]
+modulate = Color(0.820907, 0.511184, 0.857549, 1)
+layout_mode = 0
+offset_left = 895.0
+offset_top = 666.0
+offset_right = 1673.0
+offset_bottom = 939.0
+scale = Vector2(1.00409, 0.752579)
+mouse_filter = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 15
+theme_override_constants/shadow_offset_y = 4
+theme_override_constants/shadow_offset_x = 5
+theme_override_fonts/normal_font = ExtResource("font")
+theme_override_font_sizes/normal_font_size = 200
+text = "ZUN"
+scroll_active = false
+horizontal_alignment = 1
+
+[node name="BackToMenu" type="Button" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 760.0
+offset_top = 915.0
+offset_right = 1160.0
+offset_bottom = 1015.0
+theme_override_fonts/font = ExtResource("font")
+theme_override_font_sizes/font_size = 54
+text = "Back to menu"
+flat = true
+script = ExtResource("btn")
+normal_color = Color(0.754291, 0.492981, 0.61886, 1)
+hover_color = Color(0.831767, 0.170557, 0.503788, 1)

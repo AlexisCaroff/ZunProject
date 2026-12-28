@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Skill" load_steps=8 format=3 uid="uid://6oj65xacpxi"]
+[gd_resource type="Resource" script_class="Skill" load_steps=9 format=3 uid="uid://6oj65xacpxi"]
 
 [ext_resource type="Texture2D" uid="uid://2wfiphdpwbq6" path="res://characters/charatexture/demo characters/ENEMY_spitter_jump.png" id="1_xuyw1"]
 [ext_resource type="Script" uid="uid://bjsbovfjff2wo" path="res://actions/skillEffects/DamageEffect.gd" id="2_2a5gp"]
@@ -6,9 +6,13 @@
 [ext_resource type="Script" uid="uid://cpvgnrd2pjm2j" path="res://Skill.gd" id="2_bjxpp"]
 [ext_resource type="Texture2D" uid="uid://ccnq4lbltabiy" path="res://actions/actiontexture/tentacles.png" id="3_xuyw1"]
 [ext_resource type="PackedScene" uid="uid://cqea4mekfk8gb" path="res://actions/skillEffects/FX/Scene/hit_standar.tscn" id="7_o2kky"]
+[ext_resource type="AudioStream" uid="uid://bifqlnaxdoagd" path="res://Audio/sword-sound-260274.mp3" id="sfx_sword"]
 
 [sub_resource type="Resource" id="Resource_3q5jt"]
 script = ExtResource("2_2a5gp")
+MagicDMG = false
+amount = 20
+damage_target_stat = 0
 metadata/_custom_type_script = "uid://bjsbovfjff2wo"
 
 [resource]
@@ -18,6 +22,7 @@ descriptionName = "Tentacles Attack"
 description = "Deals 20 + ATK - DEF physical damage.
 Target: hero | Range: 1"
 icon = ExtResource("3_xuyw1")
+attack_sound = ExtResource("sfx_sword")
 barkSkill = ""
 required_position = 1
 range = 3
@@ -45,4 +50,6 @@ caster_effect_anchor = 0
 target_effect_anchor = 2
 is_beneficial = false
 skip_target_return_anim = false
+uses_energy = false
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

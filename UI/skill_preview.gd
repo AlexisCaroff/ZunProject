@@ -65,8 +65,10 @@ static func describe(skill: Skill, caster: Character, target: Character,
 	var chance := hit_chance(skill, caster, target)
 	if chance >= 0:
 		lines.append("[color=%s]%d%% to hit[/color]" % [C_HIT, chance])
+	# Stack d'énergie que l'attaque va dépenser (cf. Skill.uses_energy).
+	var energy := caster.energy_damage() if skill.uses_energy else 0
 	for e in effects:
-		_describe_effect(e, caster, target, lines)
+		_describe_effect(e, caster, target, lines, energy)
 	# Deux effets peuvent poser le même état (taunt + buff TAUNT) : une ligne.
 	var unique: Array[String] = []
 	for l in lines:
@@ -78,7 +80,7 @@ static func describe(skill: Skill, caster: Character, target: Character,
 ## Chance de toucher en %, ou -1 si la capacité touche toujours (cf.
 ## Skill.use : le jet porte sur toute cible occupée).
 static func hit_chance(skill: Skill, caster: Character, target: Character) -> int:
-	if skill.allways_hit:
+	if skill.allways_hit or caster == target:
 		return -1
 	var precision := skill.precision
 	if "voyeur" in caster.characterData.tags:
@@ -88,12 +90,14 @@ static func hit_chance(skill: Skill, caster: Character, target: Character) -> in
 
 
 static func _describe_effect(e, caster: Character, target: Character,
-		lines: Array[String]) -> void:
+		lines: Array[String], energy: int = 0) -> void:
 	if e == null:
 		return
 	var td: CharacterData = target.characterData
 	if e is DamageEffect:
 		var amount: int = _demon_scaled(e.amount, e.MagicDMG, td)
+		if e.damage_target_stat == DamageEffect.Stat.STAMINA:
+			amount += energy
 		lines.append(_damage_line(e.damage_target_stat, amount, caster, target))
 	elif e is HealEffect:
 		var amount: int = e.amount
@@ -187,10 +191,12 @@ static func _buff_ladder_line(e: BuffEffect, target: Character) -> String:
 		if x != null and x.is_ladder() and x.ladder_key() == b.ladder_key():
 			cur = x.level
 	var nxt := Buff.next_level(cur, b.direction(), b.strength())
+	if cur == 0 and e.start_level > 0:
+		nxt = e.start_level * b.direction()
 	var label := ""
 	var fmt := "%+d"
 	label = b.display_name()
-	if b.is_poison():
+	if b.is_poison() or b.is_energy():
 		fmt = "%d"
 	var color := C_DEBUFF if (b.is_poison() or b.direction() < 0) else "#ffffff"
 	var after := fmt % Buff.value_for(nxt)
@@ -227,9 +233,8 @@ static func _show_bubble(target: Character, lines: Array[String]) -> void:
 	text.fit_content = true
 	text.autowrap_mode = TextServer.AUTOWRAP_OFF
 	text.scroll_active = false
-	text.add_theme_font_override("normal_font", STAT_HOVER.FONT)
-	text.add_theme_font_size_override("normal_font_size", FONT_SIZE)
-	text.text = "[center]%s[/center]" % "\n".join(lines)
+	STAT_HOVER.dress(text, FONT_SIZE)
+	text.text = STAT_HOVER.ink("[center]%s[/center]" % "\n".join(lines))
 	bubble.add_child(text)
 
 	bubble.modulate.a = 0.0

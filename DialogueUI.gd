@@ -77,12 +77,16 @@ func set_text(speaker: String, text: String, style_key: String = "") -> void:
 	name_label.text = speaker
 	dialogue_text.bbcode_enabled = true
 	dialogue_text.clear()
-	dialogue_text.append_text(text)
+	var key := style_key if style_key != "" else speaker
+	var style: DialogueBubbleStyle = _styles.style_for(key) if _styles else DialogueBubbleStyle.new()
+	# Texte entre [i] et [/i] : italique ET gris (couleur du style de bulle).
+	dialogue_text.append_text(text \
+			.replace("[i]", "[i][color=#%s]" % style.italic_color.to_html(false)) \
+			.replace("[/i]", "[/color][/i]"))
 	# Nouvelle réplique : pas de locuteur visible tant que le manager n'a pas
 	# indiqué son portrait (cas du Narrator → pas de queue).
 	_speaker_portrait = null
-	var key := style_key if style_key != "" else speaker
-	_apply_style(_styles.style_for(key) if _styles else DialogueBubbleStyle.new())
+	_apply_style(style)
 	_layout_bubble()
 
 

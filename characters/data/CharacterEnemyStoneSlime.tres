@@ -4,13 +4,13 @@
 [ext_resource type="Script" uid="uid://bx35gsfx53hqh" path="res://scripts/Characters/CharacterData.gd" id="2_data"]
 [ext_resource type="Script" uid="uid://3scbqd3k1qe7" path="res://characters/charatexture/braines/Ai_brain_StoneSlime.gd" id="3_brain"]
 [ext_resource type="Script" uid="uid://ha2eko5otag4" path="res://Items/ItemScripts/Equipement.gd" id="4_equip"]
-[ext_resource type="Script" path="res://scripts/exploration/ExplorationSkill.gd" id="5_exploskill"]
+[ext_resource type="Script" uid="uid://d35547qcdy43f" path="res://scripts/exploration/ExplorationSkill.gd" id="5_exploskill"]
 [ext_resource type="Script" uid="uid://dmwb4vh0ycukv" path="res://scripts/camp/CampSkill.gd" id="6_campskill"]
 [ext_resource type="Texture2D" uid="uid://d0v704dayk7v0" path="res://characters/charatexture/demo characters/ENEMY_stoneslime_idle.png" id="7_idle"]
 [ext_resource type="Texture2D" uid="uid://da3gaj4vdr60p" path="res://characters/charatexture/demo characters/ENEMY_stoneslime_hit.png" id="8_hit"]
 [ext_resource type="Texture2D" uid="uid://bu4ycbuwkfsok" path="res://characters/charatexture/demo characters/ENEMY_stoneslime_down.png" id="9_down"]
-[ext_resource type="Texture2D" uid="uid://dbq25fw4dr1n0" path="res://characters/exploPortrait/SpitterExploPortrait.png" id="10_exploportrait"]
-[ext_resource type="Texture2D" uid="uid://ctwjj2s4rqugl" path="res://characters/characterInitiative/SlimIniPortrait.png" id="11_iniportrait"]
+[ext_resource type="Texture2D" uid="uid://b7gh6pgurh2t1" path="res://characters/exploPortrait/StoneSlimeExploPortrait.png" id="10_exploportrait"]
+[ext_resource type="Texture2D" uid="uid://drca705v0jh33" path="res://characters/characterInitiative/StoneSlimeIniPortrait.png" id="11_iniportrait"]
 [ext_resource type="Resource" uid="uid://bfsxm51g7h56n" path="res://actions/ennemiCombatSkills/stoneCharge.tres" id="12_charge"]
 [ext_resource type="Resource" uid="uid://bhx6v6g85xwd8" path="res://actions/ennemiCombatSkills/stoneSkin.tres" id="13_skin"]
 [ext_resource type="Resource" uid="uid://7y1uscqt8y07" path="res://actions/ennemiCombatSkills/stoneWall.tres" id="14_wall"]
@@ -29,6 +29,8 @@ description = "Tank : rejoint la première ligne, se durcit, s'interpose devant 
 [resource]
 script = ExtResource("2_data")
 headPosition = Vector2(0, -70)
+frenzy_offset = Vector2(0, 38)
+camp_head = Vector2(0, 0)
 torso_Position = Vector2(0, 0)
 portrait_texture = ExtResource("7_idle")
 explorationPortrait = ExtResource("10_exploportrait")

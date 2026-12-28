@@ -29,6 +29,25 @@ func set_encounter(encounter: CombatEncounter) -> void:
 	preview_encounter(encounter)
 
 
+## Peek d'une porte verrouillée : on ne voit qu'une pièce noire. Pas
+## d'ennemis, donc pas de jauge de détection (ni victoire, ni embuscade).
+func set_blind() -> void:
+	game_over = true
+	for n in ["ZunBg", "atmosphere", "ProgressBar", "Eye", "UiAffinityMeter", "Gradiant"]:
+		var c := get_node_or_null(n) as CanvasItem
+		if c != null:
+			c.visible = false
+	if get_node_or_null("Blind") == null:
+		var black := ColorRect.new()
+		black.name = "Blind"
+		black.color = Color.BLACK
+		black.position = Vector2(-200, -200)
+		black.size = Vector2(2320, 1480)
+		black.z_index = -10
+		black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(black)
+
+
 func _ready():
 	if enemy_scene_path == "":
 		push_error("❌ enemy_scene_path est vide")

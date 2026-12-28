@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Skill" load_steps=10 format=3 uid="uid://dt63y18mbf7c0"]
+[gd_resource type="Resource" script_class="Skill" load_steps=11 format=3 uid="uid://dt63y18mbf7c0"]
 
 [ext_resource type="Texture2D" uid="uid://dogj147dqfwqb" path="res://characters/charatexture/demo characters/INQUISITION_punisher_spank.png" id="1_dx7s7"]
 [ext_resource type="PackedScene" uid="uid://dacqrw5c17fup" path="res://actions/skillEffects/FX/Scene/dashAttack.tscn" id="2_1t1mg"]
@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://b4oubet2ttcx0" path="res://actions/actiontexture/UI icons/ICON_hunter_bolas.png" id="6_snq88"]
 [ext_resource type="Script" uid="uid://cpvgnrd2pjm2j" path="res://Skill.gd" id="7_exwrj"]
 [ext_resource type="PackedScene" uid="uid://cqea4mekfk8gb" path="res://actions/skillEffects/FX/Scene/hit_standar.tscn" id="8_4nknl"]
+[ext_resource type="AudioStream" uid="uid://lvc33jgwgosv" path="res://Audio/hammer-smash-effect-382731.mp3" id="sfx_smash"]
 
 [sub_resource type="Resource" id="Resource_20ewg"]
 script = ExtResource("3_ucnpk")
@@ -32,6 +33,7 @@ descriptionName = "Paddle Push"
 description = "Pushes the hero to the back row (it swaps with the hero behind), then deals 20 + ATK - DEF physical damage.
 Target: hero | Range: 1 | From: any row"
 icon = ExtResource("6_snq88")
+attack_sound = ExtResource("sfx_smash")
 barkSkill = ""
 required_position = 0
 range = 3
@@ -59,4 +61,6 @@ caster_effect_anchor = 0
 target_effect_anchor = 1
 is_beneficial = false
 skip_target_return_anim = false
+uses_energy = false
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

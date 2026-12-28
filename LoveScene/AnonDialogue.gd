@@ -19,12 +19,28 @@ var arrowscale
 
 func _ready() -> void:
 	visible = false
+	add_to_group(ButtonJournal.DIALOGUE_GROUP)
 	arrowscale=arrow.scale
+	_setup_italics()
 	if skip_button:
 		skip_button.connect("button_down",_on_skip_pressed)
 		skip_button.visible = false
 
 		
+## Descriptions entre [i] et [/i] : même police, penchée comme dans la bulle
+## de dialogue (UI/dialogue_ui.tscn).
+func _setup_italics() -> void:
+	text_label.bbcode_enabled = true
+	if text_label.has_theme_font_override("italics_font"):
+		return
+	var slanted := FontVariation.new()
+	slanted.base_font = text_label.get_theme_font("normal_font")
+	slanted.variation_transform = Transform2D(Vector2(1, 0.2), Vector2(0, 1), Vector2.ZERO)
+	text_label.add_theme_font_override("italics_font", slanted)
+	text_label.add_theme_font_size_override("italics_font_size",
+			text_label.get_theme_font_size("normal_font_size"))
+
+
 func _is_mouse_over_skip() -> bool:
 	var mouse := get_global_mouse_position()
 	var rect := skip_button.get_global_rect()
@@ -108,6 +124,9 @@ func _input(event: InputEvent) -> void:
 	if not event.is_pressed():
 		return
 	if _ending:
+		return
+	# Clic sur le journal (Save / Quit) : le dialogue n'avance pas.
+	if ButtonJournal.click_is_for_journal(self, event):
 		return
 
 	var advance := false

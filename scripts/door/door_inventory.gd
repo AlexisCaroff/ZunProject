@@ -42,12 +42,17 @@ const PRISONER_TEX   := preload("res://UI/UI boxes/UI_prisoner.png")
 @onready var tooltip: Label = $Tooltip
 
 var _cells: Array[TextureRect] = []
+## Mode Assessment (campement) : les objets inconnus sont mis en évidence.
+var assess_scan := false
 var _money_label: Label = null
 var _prisoner_label: Label = null
 
 ## Rendu par la scène hôte (Door) : à qui profite la potion.
 var _target_provider: Callable = Callable()
 var _popup: PotionConfirmPopup = null
+## Infobulle de la case survolée (nom, état, effets).
+var _item_tip: ItemTooltip = null
+var _hovered: int = -1
 var _using_potion: bool = false
 
 ## Émis après qu'une potion a été bue, pour que la porte rafraîchisse ses jauges.
@@ -256,16 +261,30 @@ func refresh(items: Array[Equipment]) -> void:
 		var cell := _cells[i]
 		var icon := cell.get_node("Icon") as TextureRect
 		var count := cell.get_node("Count") as Label
-		if i < items.size() and items[i] != null:
-			icon.texture = items[i].icon
-			count.text = str(items[i].number) if items[i].number > 1 else ""
+		var it: Equipment = items[i] if i < items.size() else null
+		if it != null:
+			icon.texture = it.icon
+			count.text = str(it.number) if it.number > 1 else ""
 		else:
 			icon.texture = null
 			count.text = ""
+		# Inconnu (?) / sûr (doré) / corrompu (rose), cf. ItemIdentity.
+		ItemIdentity.decorate(cell, it, Rect2(Vector2.ZERO, cell.custom_minimum_size),
+				null, assess_scan)
+
+	# Le contenu a changé sous la souris (objet équipé, bu, examiné…).
+	if _hovered >= 0 and _item_tip != null and _item_tip.is_shown():
+		_on_cell_hovered(_hovered)
 
 	if items.size() > _cells.size():
 		push_warning("DoorInventory : %d objets pour %d cases — les derniers ne sont pas affichés."
 				% [items.size(), _cells.size()])
+
+
+## Active / coupe la mise en évidence des objets que l'Assessment examinera.
+func set_assess_scan(on: bool) -> void:
+	assess_scan = on
+	refresh(_current_items())
 
 
 func _current_items() -> Array[Equipment]:
@@ -274,24 +293,34 @@ func _current_items() -> Array[Equipment]:
 
 
 func _on_cell_hovered(index: int) -> void:
-	if tooltip == null:
-		return
 	var items := _current_items()
-	if index < items.size() and items[index] != null:
-		var it := items[index]
-		var label: String = it.name
-		if it.number > 1:
-			label += " x%d" % it.number
-		if potions_usable and it is Potion:
-			label += " (click to drink)"
-		elif equip_enabled and not (it is Potion):
-			label += " (click to equip)"
-		tooltip.text = label + " - right-click: discard"
+	if index >= items.size() or items[index] == null:
+		_on_cell_unhovered()
+		return
+	if tooltip != null:
+		tooltip.text = ""
+	_hovered = index
+	var it := items[index]
+	var hint := "Right-click: discard"
+	if it is Potion:
+		if potions_usable:
+			hint = "Click: drink  -  " + hint
+	elif equip_enabled:
+		hint = "Click: equip  -  " + hint
+	if _item_tip == null:
+		_item_tip = ItemTooltip.new()
+		add_child(_item_tip)
+	var cell := _cells[index]
+	var area: Rect2 = cell.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, cell.size)
+	_item_tip.show_item(it, cell.get_node("Btn") as Button, area, true, hint)
 
 
 func _on_cell_unhovered() -> void:
+	_hovered = -1
 	if tooltip:
 		tooltip.text = ""
+	if _item_tip != null:
+		_item_tip.hide_tip()
 
 
 # ════════════════════════════════════════════════════════════════════
@@ -413,6 +442,7 @@ func _use_potion(potion: Potion) -> void:
 		return
 
 	_using_potion = true
+	AudioManager.play_sfx("potion")
 	potion.apply_to_data(target)
 
 	var gm := get_tree().root.get_node_or_null("GameManager") as GameManager

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="Skill" load_steps=9 format=3 uid="uid://cdwv568jxr37u"]
 
 [ext_resource type="Texture2D" uid="uid://bcxmyora8jiw7" path="res://characters/charatexture/demo characters/HERO_mystic_ranged_shoot.png" id="1_0p6x4"]
-[ext_resource type="AudioStream" uid="uid://cxxmgoai7q8bb" path="res://actions/sound/Weapon Arrow Shot 01.wav" id="2_neujj"]
+[ext_resource type="AudioStream" uid="uid://dff0j6a6agrdd" path="res://Audio/projectile.mp3" id="2_neujj"]
 [ext_resource type="PackedScene" uid="uid://cctqpui77aw5" path="res://actions/skillEffects/FX/Scene/spitMystic_FX.tscn" id="3_1m55v"]
 [ext_resource type="Script" uid="uid://bjsbovfjff2wo" path="res://actions/skillEffects/DamageEffect.gd" id="5_neujj"]
 [ext_resource type="Texture2D" uid="uid://b8prngd3bcbo3" path="res://actions/actiontexture/UI icons/ICON_mystic_rang_shoot.png" id="5_w7e57"]
@@ -20,6 +20,7 @@ script = ExtResource("6_3undn")
 name = "Acid Arrow"
 descriptionName = "Slime shot"
 description = "Deal 20 magic dmg.
+Spends 1 Energy to add its dmg.
 Target: enemy | Range: 3"
 icon = ExtResource("5_w7e57")
 attack_sound = ExtResource("2_neujj")
@@ -50,4 +51,6 @@ caster_effect_anchor = 0
 target_effect_anchor = 2
 is_beneficial = false
 skip_target_return_anim = false
+uses_energy = true
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

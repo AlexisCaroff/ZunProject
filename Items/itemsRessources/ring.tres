@@ -7,7 +7,7 @@
 script = ExtResource("1_e17xq")
 icon = ExtResource("1_dw1wr")
 name = "Ring"
-description = "+2 attack"
+description = ""
 isCursed = true
 curse_description = ""
 number = 1

@@ -10,7 +10,7 @@ func showLoot(items: Array[Equipment], gm:GameManager):
 	for i in min(gm.characters.size(), $HBoxContainer.get_child_count()):
 		var chara = gm.characters[i]
 		for key in chara.affinity:
-				chara.affinity[key] += 5
+				chara.change_affinity(key, 5)
 		var portrait_rect: TextureRect = $HBoxContainer.get_child(i).get_node("chara")
 		portrait_rect.texture = chara.explorationPortrait
 		portrait_rect.visible=true
@@ -28,7 +28,10 @@ func showLoot(items: Array[Equipment], gm:GameManager):
 			continue
 		var item_ui = item_ui_scene.instantiate()
 		item_ui.setObject(item.icon, item.name)
+		# Objet seul, sans la case derrière (les coffres la gardent).
+		(item_ui.get_node("boxUI") as TextureRect).texture = null
 		itemsContainer.add_child(item_ui)
+		_add_item_hover(item_ui.get_node("boxUI") as Control, item)
 		await item_ui.animation_finished
 		
 		gm.add_to_inventory(item)
@@ -46,20 +49,42 @@ func showLoot(items: Array[Equipment], gm:GameManager):
 		itemsContainer.add_child(slot)
 		view.modulate.a = 0.0
 		view.create_tween().tween_property(view, "modulate:a", 1.0, 0.3)
-		view.mouse_entered.connect(func(): _zoom_card(view, true))
-		view.mouse_exited.connect(func(): _zoom_card(view, false))
+		# Survol suivi en _process (cf. _update_card_hover) : la carte et ses
+		# enfants ignorent la souris, sinon chaque texte de la carte et le
+		# décalage de l'agrandissement provoquaient des sorties en boucle.
+		_set_mouse_ignore(view)
+		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_hover_cards.append({"slot": slot, "view": view, "on": false})
 		gm.add_card(pending_card)
 		pending_card = null
 
 
 
 	
+## Infobulle (état, effets) au survol d'un objet gagné.
+var _item_tip: ItemTooltip = null
+
+func _add_item_hover(box: Control, item: Equipment) -> void:
+	if _item_tip == null:
+		_item_tip = ItemTooltip.new()
+		add_child(_item_tip)
+	var btn := Button.new()
+	btn.name = "Hover"
+	btn.flat = true
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.set_anchors_preset(Control.PRESET_FULL_RECT)
+	box.add_child(btn)
+	btn.mouse_entered.connect(func():
+		_item_tip.show_item(item, btn, btn.get_global_rect(), true))
+	btn.mouse_exited.connect(_item_tip.hide_tip)
+
+
 # ── Carte agrandie au survol ──────────────────────────────────────────
 ## Au survol, la carte elle-même grossit jusqu'à l'échelle CARD_ZOOM
-## (3.5× la petite carte), centrée sur sa place et passée au premier plan,
+## (2.33× la petite carte), centrée sur sa place et passée au premier plan,
 ## sans sortir de l'écran.
 const CARD_SMALL := 0.45
-const CARD_ZOOM := CARD_SMALL * 3.5
+const CARD_ZOOM := CARD_SMALL * 2.33
 
 
 func _zoom_card(view: CardView, on: bool) -> void:
@@ -89,7 +114,42 @@ func _zoom_card(view: CardView, on: bool) -> void:
 
 
 func _hide_card_zoom() -> void:
-	pass
+	for c in _hover_cards:
+		if c.on and is_instance_valid(c.view):
+			c.on = false
+			_zoom_card(c.view, false)
+
+
+var _hover_cards: Array = []
+
+
+func _set_mouse_ignore(n: Node) -> void:
+	if n is Control:
+		(n as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for ch in n.get_children():
+		_set_mouse_ignore(ch)
+
+
+## Grandit quand la souris entre dans la place de la petite carte ; reste
+## grande tant qu'elle est sur la carte agrandie (zone qui ne bouge plus
+## une fois l'animation finie) : plus de va-et-vient.
+func _process(_delta: float) -> void:
+	if _hover_cards.is_empty() or _continuing:
+		return
+	var mouse := get_viewport().get_mouse_position()
+	for c in _hover_cards:
+		var slot: Control = c.slot
+		var view: Control = c.view
+		if not is_instance_valid(slot) or not is_instance_valid(view):
+			continue
+		var inside: bool
+		if c.on:
+			inside = view.get_global_rect().has_point(mouse) 					or slot.get_global_rect().has_point(mouse)
+		else:
+			inside = slot.get_global_rect().has_point(mouse)
+		if inside != c.on:
+			c.on = inside
+			_zoom_card(view, inside)
 
 
 var _continuing: bool = false

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="Skill" load_steps=11 format=3 uid="uid://df6t6enfsamfo"]
 
 [ext_resource type="Texture2D" uid="uid://bo0t0247dws8k" path="res://characters/charatexture/demo characters/HERO_warrior_kick.png" id="1_4f1it"]
-[ext_resource type="AudioStream" uid="uid://bistgpj4eyle0" path="res://actions/sound/Impact Human Grab And Pulled By Clothes 01.wav" id="2_ldml5"]
+[ext_resource type="AudioStream" uid="uid://lvc33jgwgosv" path="res://Audio/hammer-smash-effect-382731.mp3" id="2_ldml5"]
 [ext_resource type="PackedScene" uid="uid://cm1ew6n26i5ox" path="res://actions/skillEffects/FX/Scene/littlecharge_fx.tscn" id="3_amhfg"]
 [ext_resource type="Script" uid="uid://bjsbovfjff2wo" path="res://actions/skillEffects/DamageEffect.gd" id="5_amhfg"]
 [ext_resource type="Texture2D" uid="uid://dwa3fwsoeg6bc" path="res://actions/actiontexture/UI icons/ICON_warrior_kick.png" id="5_lhwtk"]
@@ -61,4 +61,6 @@ caster_effect_anchor = 0
 target_effect_anchor = 1
 is_beneficial = false
 skip_target_return_anim = true
+uses_energy = false
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

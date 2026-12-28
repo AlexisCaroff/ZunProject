@@ -10,6 +10,19 @@ class_name CombatEncounter
 @export var description: String = ""
 @export var imageEmbuscade: Texture2D
 
+@export_group("Difficulté")
+## Multiplie la stamina des ennemis de cette rencontre (1 = leur fiche).
+## Monte doucement d'une salle à l'autre du donjon.
+@export_range(0.5, 2.0, 0.05) var enemy_stamina_scale: float = 1.0
+## Ajouté à l'attaque de chaque ennemi de cette rencontre (peut être négatif).
+@export var enemy_attack_bonus: int = 0
+
+@export_group("Réplique d'ouverture")
+## Charaname de l'ennemi qui parle au début du combat (vide = personne).
+@export var opening_bark_speaker: String = ""
+## Ce qu'il dit, dans une bulle, avant le premier tour.
+@export_multiline var opening_bark_text: String = ""
+
 @export_group("Cartes d'affinité")
 ## Chance de gagner une carte à la victoire. < 0 = celle du GameManager.
 @export_range(-1.0, 1.0) var card_drop_chance: float = -1.0

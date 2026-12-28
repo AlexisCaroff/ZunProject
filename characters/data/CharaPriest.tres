@@ -1,10 +1,9 @@
-[gd_resource type="Resource" script_class="CharacterData" load_steps=28 format=3 uid="uid://cw65x7yfthrul"]
+[gd_resource type="Resource" script_class="CharacterData" load_steps=27 format=3 uid="uid://cw65x7yfthrul"]
 
 [ext_resource type="Texture2D" uid="uid://dx8h5r3u15vy5" path="res://characters/portraits/PORTRAIT_hero_priestess.png" id="1_32fiq"]
 [ext_resource type="PackedScene" uid="uid://c02yu3qnsajyt" path="res://UI/bark.tscn" id="1_k2y3o"]
 [ext_resource type="Texture2D" uid="uid://bus306td6s2go" path="res://characters/charatexture/demo characters/HERO_priestess_hit.png" id="2_4vmab"]
 [ext_resource type="Script" uid="uid://dmwb4vh0ycukv" path="res://scripts/camp/CampSkill.gd" id="2_32fiq"]
-[ext_resource type="Resource" uid="uid://poprema6x515" path="res://actions/CampSkill/confession.tres" id="3_4vmab"]
 [ext_resource type="Resource" uid="uid://chp0xw7w6j0l8" path="res://actions/CampSkill/masturbate.tres" id="4_h4nms"]
 [ext_resource type="Resource" uid="uid://cd4m2bk1ikodm" path="res://actions/CampSkill/dialoguePristress.tres" id="5_k2dab"]
 [ext_resource type="Script" uid="uid://ha2eko5otag4" path="res://Items/ItemScripts/Equipement.gd" id="8_3iphg"]
@@ -25,7 +24,7 @@
 [ext_resource type="Resource" uid="uid://b4f6tt51qrg3o" path="res://actions/HerosCombatSkills/exorcisme.tres" id="16_67nw5"]
 [ext_resource type="Resource" uid="uid://1nlu038uhsvj" path="res://actions/HerosCombatSkills/move.tres" id="17_b3euk"]
 [ext_resource type="Texture2D" uid="uid://syna5wlhhue4" path="res://camp_imgs/Camp_char_sit_P.png" id="20_4vmab"]
-[ext_resource type="Texture2D" uid="uid://doay262xp8yks" path="res://characters/demo characters peek/HERO_priestess_peek.png" id="99_peektex"]
+[ext_resource type="Texture2D" uid="uid://c4wagsv881wfp" path="res://characters/demo characters peek/HERO_priestess_peek.png" id="99_peektex"]
 
 [sub_resource type="Resource" id="Resource_r5jsd"]
 script = ExtResource("12_8av4k")
@@ -46,6 +45,8 @@ metadata/_custom_type_script = "uid://d35547qcdy43f"
 [resource]
 script = ExtResource("12_74clh")
 headPosition = Vector2(-30, -111)
+frenzy_offset = Vector2(0, 0)
+camp_head = Vector2(-36, -208)
 torso_Position = Vector2(-20, -50)
 portrait_texture = ExtResource("13_k2dab")
 explorationPortrait = ExtResource("10_pcj8w")
@@ -100,7 +101,7 @@ max_durationIddle = 1.0
 min_scale = 0.95
 max_scale = 1.0
 corruption = 0
-camp_skill_resources = Array[ExtResource("2_32fiq")]([ExtResource("3_4vmab"), ExtResource("4_h4nms"), ExtResource("5_k2dab"), ExtResource("8_4vmab")])
+camp_skill_resources = Array[ExtResource("2_32fiq")]([ExtResource("4_h4nms"), ExtResource("5_k2dab"), ExtResource("8_4vmab")])
 bark_scene = ExtResource("1_k2y3o")
 taunts = ["For the glory of ZUN !", "On your knees, wretches !"]
 reaction = ["", "", ""]

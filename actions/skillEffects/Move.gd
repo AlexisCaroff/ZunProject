@@ -11,6 +11,14 @@ func apply(user: Character, target: PositionSlot) -> void:
 			print("%s est immobilisé — déplacement annulé." % user.characterData.Charaname)
 			return
  
+	# 5e position ennemie = case « capturé » (tentacule, pile de Slimes) : elle
+	# chevauche une vraie position, personne ne s'y déplace.
+	var enemy_slots: Array = user.combat_manager.enemy_positions
+	if enemy_slots.size() > 4 and target == enemy_slots[4]:
+		push_warning("Move : %s visait la case « capturé », déplacement annulé."
+				% user.characterData.Charaname)
+		return
+
 	var Chartarget := target.occupant
 	if Chartarget == null:
 		# Slot vide (choix de l'IA) : le lanceur s'y rend seul. Son ancien

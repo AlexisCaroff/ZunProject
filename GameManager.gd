@@ -43,7 +43,6 @@ var game_started: bool = false
 ## Didacticiels et dialogues « une seule fois par partie » déjà vus
 ## (clé -> true). Remis à zéro à chaque nouvelle partie, sauvegardé.
 var tutorials: Dictionary = {}
-var combat_just_ended: bool = false
 
 # ── Sauvegarde ────────────────────────────────────────────────────────
 ## Nature de la scène actuellement chargée, cf. les constantes SCENE_* de
@@ -145,7 +144,6 @@ func return_to_start_menu() -> void:
 	if end:
 		end.visible = false
 	game_started = false
-	combat_just_ended = false
 	current_scene_kind = ""
 	GameState.current_phase = GameStat.GamePhase.EXPLORATION
 	await get_tree().process_frame
@@ -165,6 +163,16 @@ func start_game():
 	SaveManager.delete_slot(SaveManager.AUTO_SLOT)
 	tutorials = {}
 	identified_items.clear()
+	# L'équipement de départ est connu : seuls les objets ramassés en
+	# chemin restent à examiner (Assessment).
+	for it in inventory:
+		if it != null and not identified_items.has(it.item_key()):
+			identified_items.append(it.item_key())
+	for cd in characters:
+		if cd != null:
+			for it in cd.equipped_items:
+				if it != null and not identified_items.has(it.item_key()):
+					identified_items.append(it.item_key())
 	map_pointer_position = Vector2.INF
  
 	await sceneTransition.fade_out()
@@ -618,6 +626,7 @@ func load_scene_direct(scene: PackedScene, encounter: CombatEncounter = null) ->
 func add_to_inventory(item: Equipment):
 	if item == null:
 		return
+	AudioManager.play_sfx("pickup")
 
 	# Une bourse traverse l'écran de victoire comme une carte de butin, puis
 	# verse son contenu au compteur. Elle n'occupe jamais de case.
@@ -736,6 +745,7 @@ func get_loot_table() -> LootTable:
 func initialize_affinities(thecharacters: Array[CharacterData]):
 	for chara in thecharacters:
 		chara.affinity = {}
+		chara.talked_with = []
 		for other in thecharacters:
 			if other != chara:
 				chara.affinity[other.Charaname] = 0
@@ -798,7 +808,6 @@ func load_game(slot: int) -> bool:
 		return false
 
 	game_started = true
-	combat_just_ended = false
 	# Le pointeur se repose directement sur la salle chargée, sans traverser
 	# la carte depuis là où il était avant le chargement.
 	map_pointer_position = Vector2.INF

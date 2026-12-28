@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Skill" load_steps=13 format=3 uid="uid://3g8pbhljpdj0"]
+[gd_resource type="Resource" script_class="Skill" load_steps=14 format=3 uid="uid://3g8pbhljpdj0"]
 
 [ext_resource type="Texture2D" uid="uid://dxssxsjogep6w" path="res://characters/charatexture/demo characters/INQUISITION_incapacitor_stun.png" id="1_otwuq"]
 [ext_resource type="PackedScene" uid="uid://bn67hgtv6jvaq" path="res://actions/skillEffects/FX/Scene/charge_fx.tscn" id="2_rhd1m"]
@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://b4oubet2ttcx0" path="res://actions/actiontexture/UI icons/ICON_hunter_bolas.png" id="7_6x7cv"]
 [ext_resource type="Script" uid="uid://cpvgnrd2pjm2j" path="res://Skill.gd" id="8_e11jp"]
 [ext_resource type="PackedScene" uid="uid://cqea4mekfk8gb" path="res://actions/skillEffects/FX/Scene/hit_standar.tscn" id="10_0jruj"]
+[ext_resource type="AudioStream" uid="uid://lvc33jgwgosv" path="res://Audio/hammer-smash-effect-382731.mp3" id="sfx_smash"]
 
 [sub_resource type="Resource" id="Resource_3q5jt"]
 script = ExtResource("3_rhd1m")
@@ -38,6 +39,7 @@ descriptionName = "Stun"
 description = "Deals 5 + ATK - DEF physical damage and Stunned: the hero skips its next turn.
 Target: hero | Range: 3"
 icon = ExtResource("7_6x7cv")
+attack_sound = ExtResource("sfx_smash")
 barkSkill = ""
 required_position = 0
 range = 3
@@ -65,4 +67,6 @@ caster_effect_anchor = 0
 target_effect_anchor = 1
 is_beneficial = false
 skip_target_return_anim = false
+uses_energy = false
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

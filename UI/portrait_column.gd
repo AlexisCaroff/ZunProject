@@ -13,10 +13,25 @@ class_name PortraitColumn
 
 const DIM := Color(0.6, 0.6, 0.6, 1)
 
-## Retrait du portrait dans son cadre (mêmes proportions que le cadre du
-## portrait sélectionné : 17/185 et 19/176, portrait 146×146).
-const INSET := Vector2(17.0 / 185.0, 19.0 / 176.0)
+## Portrait dans son cadre, en proportion de celui-ci (146×146 dans le grand
+## cadre de 185×176). CENTER est le milieu du losange DESSINÉ : l'image
+## UI_combat_portrait_frame (256×243) a des marges inégales, son losange est
+## centré en (126, 125.5) et non au milieu de l'image.
 const SIZE := Vector2(146.0 / 185.0, 146.0 / 176.0)
+const CENTER := Vector2(126.0 / 256.0, 125.5 / 243.0)
+
+
+## Rectangle du portrait, centré dans son cadre (repère du parent du cadre).
+static func portrait_rect(frame: Control) -> Rect2:
+	var shown := frame.size * frame.scale
+	return Rect2(frame.position + shown * (CENTER - SIZE * 0.5), shown * SIZE)
+
+
+## Cale le grand portrait (personnage sélectionné) dans son cadre : il suffit
+## de déplacer charaPortraitFrame dans la scène, le portrait suit.
+static func fit_selected(portrait: TextureRect, frame: Control) -> void:
+	if portrait != null and frame != null:
+		_place(portrait, portrait_rect(frame))
 
 
 ## Crée portraits et boutons dans les cadres. `on_click` reçoit l'index du
@@ -30,8 +45,7 @@ static func build(frames: Array, on_click: Callable) -> Array:
 			entries.append({})
 			continue
 		var parent := frame.get_parent()
-		var shown := frame.size * frame.scale
-		var rect := Rect2(frame.position + shown * INSET, shown * SIZE)
+		var rect := portrait_rect(frame)
 
 		var portrait := TextureRect.new()
 		portrait.name = "%sPortrait" % frame.name

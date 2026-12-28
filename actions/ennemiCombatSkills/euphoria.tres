@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Skill" load_steps=9 format=3 uid="uid://daxgjjbu82mgo"]
+[gd_resource type="Resource" script_class="Skill" load_steps=10 format=3 uid="uid://daxgjjbu82mgo"]
 
 [ext_resource type="Texture2D" uid="uid://dk7w4qddh43na" path="res://characters/charatexture/demo characters/ENEMY_addict_euphoria.png" id="1_383f7"]
 [ext_resource type="PackedScene" uid="uid://b0odwqc7e8b6o" path="res://actions/skillEffects/FX/Scene/Euphoria.tscn" id="2_6saam"]
@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://bt3c7xnciduqy" path="res://actions/actiontexture/raving.png" id="3_hmtly"]
 [ext_resource type="Texture2D" uid="uid://dbuugeey6c5y4" path="res://UI/buffAtt.png" id="4_383f7"]
 [ext_resource type="PackedScene" uid="uid://bcvy3uxu0ox5h" path="res://actions/skillEffects/FX/Scene/boosted.tscn" id="8_rrluw"]
+[ext_resource type="AudioStream" uid="uid://bbpuxnhnqlldk" path="res://Audio/combatMagic.mp3" id="sfx_magic"]
 
 [sub_resource type="Resource" id="Resource_383f7"]
 script = ExtResource("2_jtbft")
@@ -25,6 +26,7 @@ descriptionName = "Euphoria"
 description = "Might +3 steps.
 Target: itself"
 icon = ExtResource("3_hmtly")
+attack_sound = ExtResource("sfx_magic")
 barkSkill = ""
 required_position = 0
 range = 3
@@ -52,4 +54,6 @@ caster_effect_anchor = 0
 target_effect_anchor = 2
 is_beneficial = false
 skip_target_return_anim = false
+uses_energy = false
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

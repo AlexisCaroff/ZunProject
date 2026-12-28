@@ -15,7 +15,7 @@ func _on_mouse_entered() -> void:
 		startposition = label.position
 		label.scale = startsize 
 		label.visible = true
-		label.text = Actiontext
+		label.text = StatHover.ink(Actiontext)
 		self.set_pivot_offset(size / 2)
 		label.set_pivot_offset(label.size / 2)
 		if label.has_meta("tip_anchor"):
@@ -29,15 +29,17 @@ func _on_mouse_entered() -> void:
 	current_tween_button = create_tween()
 	current_tween_button.tween_property(self, "scale", big_size, 0.2)
 
-	current_tween = create_tween()
-	current_tween.tween_property(label, "scale", big_size, 0.2)
+	if label:
+		current_tween = create_tween()
+		current_tween.tween_property(label, "scale", big_size, 0.2)
 
 
-## Infobulle à la hauteur de son texte, posée au-dessus de son point
+## Infobulle à la taille de son texte, posée au-dessus de son point
 ## d'ancrage (bas-centre, coordonnées globales ; cf. ui_combat).
 func _fit_tip() -> void:
 	var anchor: Vector2 = label.get_meta("tip_anchor")
 	var margins := label.get_theme_stylebox("normal").get_minimum_size()
+	StatHover.hug_width(label, label.get_meta("tip_max_width", 660.0))
 	label.size = Vector2(label.size.x, label.get_content_height() + margins.y)
 	label.global_position = anchor - Vector2(label.size.x * 0.5, label.size.y)
 	# Le grossissement au survol part du bas : l'infobulle grandit vers le haut.
@@ -46,8 +48,10 @@ func _fit_tip() -> void:
 
 func _on_mouse_exited() -> void:
 	z_index =0
-	label.visible = false
-	label.text = Actiontext
+	# Le libellé n'est branché qu'une fois le combat chargé : la souris peut
+	# passer sur le bouton avant.
+	if label:
+		label.visible = false
 
 	if current_tween:
 		current_tween.kill()

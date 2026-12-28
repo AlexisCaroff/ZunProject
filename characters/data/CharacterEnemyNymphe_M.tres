@@ -49,6 +49,7 @@ uitexture = ExtResource("16_xdq6k")
 affected_stat = 1
 amount = -10
 duration = 3
+tier = 0
 metadata/_custom_type_script = "uid://c3dw018knk8mk"
 
 [sub_resource type="Resource" id="Resource_df3d6"]
@@ -58,6 +59,7 @@ uitexture = ExtResource("17_162dt")
 affected_stat = 0
 amount = -5
 duration = 3
+tier = 0
 metadata/_custom_type_script = "uid://c3dw018knk8mk"
 
 [sub_resource type="Resource" id="Resource_vgxbl"]
@@ -67,6 +69,7 @@ uitexture = ExtResource("18_wbcj0")
 affected_stat = 7
 amount = 0
 duration = 1
+tier = 0
 metadata/_custom_type_script = "uid://c3dw018knk8mk"
 
 [sub_resource type="Resource" id="Resource_mbe1k"]
@@ -103,6 +106,8 @@ caster_effect_anchor = 0
 target_effect_anchor = 2
 is_beneficial = false
 skip_target_return_anim = false
+uses_energy = false
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"
 
 [sub_resource type="Resource" id="Resource_d6f35"]
@@ -147,6 +152,8 @@ caster_effect_anchor = 0
 target_effect_anchor = 1
 is_beneficial = false
 skip_target_return_anim = false
+uses_energy = false
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"
 
 [sub_resource type="Resource" id="Resource_jrqoj"]
@@ -156,6 +163,7 @@ uitexture = ExtResource("29_scbj6")
 affected_stat = 6
 amount = 12
 duration = 3
+tier = 0
 metadata/_custom_type_script = "uid://c3dw018knk8mk"
 
 [sub_resource type="Resource" id="Resource_3h4no"]
@@ -168,7 +176,7 @@ metadata/_custom_type_script = "uid://bjsbovfjff2wo"
 [sub_resource type="Resource" id="Resource_yilwg"]
 script = ExtResource("20_nhnm1")
 name = "Poison"
-descriptionName = "Horny Poison"
+descriptionName = "Lust Poison"
 description = "+10 Lust (minus target WILL), then Corruption: +12 Lust at the start of each of its turns, for 3 turns.
 Target: hero | Range: 3"
 icon = ExtResource("30_0sbx8")
@@ -200,11 +208,15 @@ caster_effect_anchor = 0
 target_effect_anchor = 1
 is_beneficial = false
 skip_target_return_anim = false
+uses_energy = false
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"
 
 [resource]
 script = ExtResource("10_jr0gc")
 headPosition = Vector2(1, -125)
+frenzy_offset = Vector2(0, 0)
+camp_head = Vector2(0, 0)
 torso_Position = Vector2(0, 0)
 portrait_texture = ExtResource("9_ejruj")
 explorationPortrait = ExtResource("7_chjig")
@@ -262,6 +274,7 @@ bark_scene = ExtResource("3_3gy6o")
 taunts = ["Is that all you've got?", "Try harder!", "Pathetic!", "You're wide open!", "You fight like a wet noodle!", "Oops! Did that hurt?"]
 reaction = ["", "", ""]
 affinityReaction = ["", "", ""]
+faith = 0
 corrupted = false
 inquisition = false
 immobilized = false

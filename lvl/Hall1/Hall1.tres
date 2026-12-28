@@ -47,6 +47,7 @@ metadata/_custom_type_script = "uid://n028octb10a5"
 script = ExtResource("5_rbnqj")
 room_id = "Hall1"
 position_on_map = 0
+map_room_id = ""
 door_scene = ExtResource("2_ah7tj")
 combat_scene = ExtResource("1_yl2n5")
 exploration_scene = ExtResource("4_kuqls")

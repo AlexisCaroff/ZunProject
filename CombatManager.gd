@@ -80,6 +80,8 @@ const SELECTOR_TEX = preload("res://UI/UI boxes/UI_combat_selector.png")
 var selectorChara : Sprite2D
 var gm: GameManager
 var combatEnd: bool = false
+## L'écran de victoire n'est ouvert qu'une fois par combat.
+var _victory_shown := false
 @onready var ScreenLooseChara= $"../CanvasLayer/BadEnd"
 var cam : Camera
 var pause: bool = false
@@ -206,7 +208,9 @@ func _start():
 			move_character_to(chara, slot, 0)
 
 			chara.update_stats()
-			chara.characterData.current_stamina = chara.characterData.max_stamina
+			# La stamina n'est pas rendue entre les combats : le héros garde celle
+			# qu'il avait (1 au minimum, jamais K.O. d'entrée).
+			chara.characterData.current_stamina = clampi(chara.characterData.current_stamina, 1, chara.characterData.max_stamina)
 			chara.characterData.current_stress = clamp(chara.characterData.current_stress, 0, chara.characterData.max_stress)
 			chara.characterData.current_horniness = clamp(chara.characterData.current_horniness, 0, chara.characterData.max_horniness)
 			chara.ShadowBackground = ShadowBackground
@@ -219,6 +223,10 @@ func _start():
 		for i in encounter.enemy_scenes.size():
 			var chara: Character = encounter.enemy_scenes[i].instantiate()
 			chara.characterData = chara.characterData.duplicate()
+			# Difficulté propre à la rencontre (la fiche est déjà une copie).
+			chara.characterData.base_max_stamina = roundi(
+					chara.characterData.base_max_stamina * encounter.enemy_stamina_scale)
+			chara.characterData.base_attack += encounter.enemy_attack_bonus
 			add_child(chara)
 			chara.combat_manager = self
 			enemies.append(chara)
@@ -374,6 +382,12 @@ func _maybe_lust_tutorial() -> void:
 	# Retour au combat : les jauges de lust apparaissent.
 	lust_hidden = false
 	_apply_lust_visibility()
+	# Didacticiel de la lust (nœud LustTuto de la scène de combat), juste
+	# après le dialogue. Le combat reprend quand il est refermé.
+	var tuto := get_tree().get_first_node_in_group("tuto_lust")
+	if tuto != null:
+		tuto.showTuto()
+		await tuto.closed
 	GameState.Pause = false
 
 
@@ -391,10 +405,25 @@ func _start_combat_flow() -> void:
 		await overlay.Animatic_finished
 
 
+	await _play_opening_bark()
+
 	if ui:
 		ui.mouse_filter = Control.MOUSE_FILTER_STOP
 
 	start_combat()
+
+
+## Réplique d'un ennemi avant le premier tour (CombatEncounter.opening_bark_*).
+## On attend que la bulle ait disparu pour lancer le combat.
+func _play_opening_bark() -> void:
+	if encounter == null or encounter.opening_bark_text == "":
+		return
+	for e in enemies:
+		if is_instance_valid(e) and e.characterData != null \
+				and e.characterData.Charaname == encounter.opening_bark_speaker:
+			await get_tree().create_timer(0.4).timeout
+			await e.show_bark(encounter.opening_bark_text, -1.0, 3.0)
+			return
 
 func start_combat():
 	combat_state = CombatState.IDLE
@@ -421,8 +450,14 @@ func next_turn():
 	while is_animation_playing():
 		await get_tree().process_frame
 
-	_check_victory()
-	_check_defeat()
+	# Attendus : sans await, le tour suivant démarrait pendant leur
+	# animation (avancée du front) et relançait la victoire.
+	await _check_victory()
+	if combatEnd:
+		return
+	await _check_defeat()
+	if combatEnd:
+		return
 
 	await _maybe_lust_tutorial()
 
@@ -477,6 +512,10 @@ func next_turn():
 	for chara in turn_queue:
 		chara.update_ui()
 
+	# Compétences à l'écran seulement quand le joueur peut s'en servir : ni
+	# pendant le tour d'un ennemi, ni pour un héros qui passe son tour.
+	ui.show_skills(_player_can_act(current_character))
+
 	# ══════════════════════════════════════════════════════════════════
 	#  CHECKS D'INCAPACITÉ — TOUT EN HAUT, avant tout affichage UI
 	# ══════════════════════════════════════════════════════════════════
@@ -510,7 +549,7 @@ func next_turn():
 	if current_character.characterData.current_horniness >= 100:
 		print("🚫 SKIP (horny): ", current_character.characterData.Charaname)
 		current_character.characterData.current_horniness = 100
-		ui.log(current_character.characterData.Charaname + " is too horny to fight")
+		ui.log(current_character.characterData.Charaname + " is overwhelmed by lust")
 		# Disable les boutons même pour un héros (cohérence visuelle)
 		if current_character.characterData.is_player_controlled:
 			for button: Button in ui.skill_buttons:
@@ -618,6 +657,14 @@ func _on_skill_animation_finished():
 
 func is_animation_playing() -> bool:
 	return active_animations > 0
+
+## Vrai si `c` est un héros qui va réellement jouer (mêmes conditions que les
+## tours sautés de next_turn).
+func _player_can_act(c: Character) -> bool:
+	var cd := c.characterData
+	return cd.is_player_controlled and cd.current_stamina > 0 and not cd.stun \
+			and cd.current_horniness < 100 and not cd.grab
+
 
 func _is_incapacitated(c: Character) -> bool:
 	if not is_instance_valid(c) or c.characterData == null:
@@ -734,8 +781,31 @@ func _show_defeat():
 
 
 
+## Stamina rendue à chaque héros à la victoire (seul soin entre les combats).
+const VICTORY_STAMINA := 5
+
+func _recover_after_victory() -> void:
+	var game_manager := get_tree().root.get_node_or_null("GameManager") as GameManager
+	if game_manager == null:
+		return
+	for cd: CharacterData in game_manager.characters:
+		cd.current_stamina = mini(cd.max_stamina, cd.current_stamina + VICTORY_STAMINA)
+	for h: Character in heroes:
+		if is_instance_valid(h):
+			h.animate_heal(VICTORY_STAMINA, h)
+			h.update_ui()
+
+
 func _show_victory():
+	if _victory_shown:
+		return
+	_victory_shown = true
+	combatEnd = true
 	_consume_fight_buffs()
+	_recover_after_victory()
+	# Copie : le butin tiré au sort ne doit pas s'ajouter à la ressource de
+	# la rencontre (il s'y accumulait d'un combat à l'autre).
+	var loots := encounter.loots.duplicate()
 
 	var victory_ui_scene = preload("res://UI/victory.tscn")
 	var victory_ui = victory_ui_scene.instantiate()
@@ -743,7 +813,7 @@ func _show_victory():
 	# l'était l'or), plus d'objet occupant une case du sac. La « bourse »
 	# défile sur l'écran de victoire puis add_to_inventory la verse au compteur.
 	if nb_crystaleloot > 0:
-		encounter.loots.append(MoneyPouch.make(nb_crystaleloot, cristal_texture))
+		loots.append(MoneyPouch.make(nb_crystaleloot, cristal_texture))
 	gm = get_tree().root.get_node("GameManager") as GameManager
 
 	# ── Butin aléatoire (potions) ────────────────────────────────────
@@ -751,16 +821,10 @@ func _show_victory():
 	# GameManager y ajoute ce qu'elle tire. `loot_bonus_rolls` permet à une
 	# rencontre (un boss) d'en tirer davantage.
 	for extra in gm.roll_loot(loot_bonus_rolls, loot_drop_chance):
-		encounter.loots.append(extra)
+		loots.append(extra)
 
-	# ── Cristaux (ex-argent) ─────────────────────────────────────────
-	# Tiré au sort comme les potions. La bourse passe dans le butin pour
-	# que le joueur la voie défiler, mais add_to_inventory l'enverra au
-	# compteur sans lui donner de case.
-	if randf() < money_chance:
-		var amount := randi_range(min(money_min, money_max), max(money_min, money_max))
-		if amount > 0:
-			encounter.loots.append(MoneyPouch.make(amount, money_texture))
+	# Plus de cristaux tirés au sort dans le butin : seuls les démons
+	# vaincus en donnent (nb_crystaleloot, plus haut).
 
 	# ── Prisonniers ──────────────────────────────────────────────────
 	# Ramassés automatiquement, sans passer par l'écran de butin.
@@ -772,10 +836,9 @@ func _show_victory():
 	if card != null:
 		victory_ui.pending_card = card
 
-	victory_ui.showLoot(encounter.loots, gm)
+	victory_ui.showLoot(loots, gm)
 
 	gm.current_room_Ressource.ennemikilled=true
-	gm.combat_just_ended = true
 	canvas.add_child(victory_ui)
 
 
@@ -806,6 +869,8 @@ func start_target_selection(skill: Skill):
 			skill.select_second_target(self)
 
 func _on_target_selected(targets: Array[PositionSlot]):
+	if _turn_passed or pending_skill == null:
+		return   # cible déjà validée, ou tour déjà passé
 	stop_target_selection()
 
 	match combat_state:
@@ -818,6 +883,7 @@ func _on_target_selected(targets: Array[PositionSlot]):
 				start_target_selection(pending_skill)
 				return
 
+			_turn_passed = true   # compétence lancée : on ne peut plus passer
 			# ── 1. Animation d'abord ──────────────────────────────────
 			if pending_skill.name != "move":
 				var target_chars := _slots_to_characters(targets)
@@ -834,7 +900,6 @@ func _on_target_selected(targets: Array[PositionSlot]):
 					ui.update_ui_for_current_character(current_character)
 
 			await flush_startSkills_affinity_reaction()
-			_play_skill_sound(pending_skill)
 			ui.log(pending_skill.name)
 			pending_skill.end_turn(self)
 			pending_skill = null
@@ -843,6 +908,7 @@ func _on_target_selected(targets: Array[PositionSlot]):
 		# ── Deuxième groupe de cibles ─────────────────────────────────
 		CombatState.SELECTING_SECOND_TARGET:
 
+			_turn_passed = true
 			# ── 1. Animation d'abord ──────────────────────────────────
 			if pending_skill.name != "move":
 				var target_chars := _slots_to_characters(pending_skill.target1)
@@ -862,7 +928,6 @@ func _on_target_selected(targets: Array[PositionSlot]):
 					slot.occupant.update_ui()
 
 			await flush_startSkills_affinity_reaction()
-			_play_skill_sound(pending_skill)
 			ui.log(pending_skill.name)
 			pending_skill.end_turn(self)
 			pending_skill = null
@@ -904,6 +969,13 @@ func move_character_to(character: Character, slot: PositionSlot, movetime: int):
 	if slot == null:
 		return
 	var currentslot = character._current_slot
+
+	# Arrivée (personnage tout juste créé) : posé tout de suite à sa place et à
+	# sa taille. assign_character attend 0.2 s avant de le placer, et tous les
+	# personnages apparaissaient entre-temps empilés en haut à gauche.
+	if currentslot == null:
+		character.global_position = slot.global_position
+		character.scale = slot.position_data.scale
 
 	slot.Set_CharaUI()
 	slot.CharaUI.visible=true
@@ -967,6 +1039,29 @@ func flush_endTurn_affinity_reactions() -> void:
 ## des clics rapides sur le bouton ne doivent passer qu'un seul tour.
 var _turn_passed := false
 
+## Repos gagné quand le joueur passe volontairement son tour (pas sur les
+## tours sautés : étourdi, attrapé, incapacité). Affiché sur le bouton.
+const PASS_STAMINA := 5
+const PASS_LUST := 8
+
+func _rest_on_pass(c: Character) -> void:
+	var cd := c.characterData
+	var stamina := mini(PASS_STAMINA, cd.max_stamina - cd.current_stamina)
+	var lust := mini(PASS_LUST, cd.current_horniness)
+	if stamina > 0:
+		cd.current_stamina += stamina
+		c.animate_heal(stamina, c)
+	if lust > 0:
+		cd.current_horniness -= lust
+		# Décalé pour que les deux chiffres ne se recouvrent pas.
+		get_tree().create_timer(0.5 if stamina > 0 else 0.0).timeout.connect(func():
+			if is_instance_valid(c):
+				c.animate_heal(lust, c, Color.HOT_PINK))
+	c.update_ui()
+	ui.update_ui_for_current_character(c)
+	passButton.disabled = true
+
+
 func PassButtonDown():
 	if _turn_passed:
 		return
@@ -974,6 +1069,8 @@ func PassButtonDown():
 		_turn_passed = true
 		passButton.disabled = true
 		_clear_skill_button_outline()  # --- restore outline_width
+		stop_target_selection()   # plus de cible cliquable après coup
+		_rest_on_pass(current_character)
 		ui.disableActionButton()
 
 		current_character.animate_start_Turn()
@@ -989,9 +1086,11 @@ func _slots_to_characters(slots: Array[PositionSlot]) -> Array[Character]:
 	return result
 
 
-## Joue le son de la skill si présent
+## Joue le son de la skill si présent (appelé par Character.animate_attack)
 func _play_skill_sound(skill: Skill) -> void:
-	if skill.attack_sound != null:
+	if not AudioManager.SFX_ENABLED:
+		return
+	if skill != null and skill.attack_sound != null:
 		audio.stream = skill.attack_sound
 		audio.pitch_scale = randf_range(0.9, 1.0)
 		audio.play()

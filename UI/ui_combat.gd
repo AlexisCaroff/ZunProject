@@ -87,9 +87,12 @@ const STAT_HOVER := preload("res://UI/stat_hover.gd")
 const ICON_STAMINA := preload("res://UI/Stamina.png")
 const ICON_LUST := preload("res://UI/lustIcon.png")
 const ICON_GUILT := preload("res://UI/GuiltIcon.png")
-const ICON_ATTACK := preload("res://UI/attack.png")
+const ICON_ATTACK := preload("res://lvl/Tuto/UI_attack.png")
 const ICON_DEF := preload("res://UI/buffDeff.png")
-const ICON_WILL := preload("res://UI/WillPowerIcon.png")
+const ICON_WILL := preload("res://UI/UI buffs/UI_buff_FOCUS_outline.png")
+## Marge transparente (px) ajoutée autour de l'icône pour son contour bleu :
+## exclue du calcul de taille, l'icône garde la hauteur des autres.
+const ICON_WILL_PAD := 14.0
 const GOLD := Color(0.721569, 0.647059, 0.45098, 1)
 ## Repère de la porte : son nom est en (266, 801).
 const DOOR_NAME_POS := Vector2(266, 801)
@@ -167,13 +170,16 @@ func build_stat_layout(layer: Node) -> void:
 	# valeur collée à droite de chacune.
 	var row_y := 1013.0 + o.y
 	var row := [
-		[_icon(layer, "StatAttackIcon", ICON_ATTACK, Vector2(305.645 + o.x, row_y), Vector2.ONE, Color(0.286, 0.576, 0.784)), "AttLabel2"],
+		[_icon(layer, "StatAttackIcon", ICON_ATTACK, Vector2(305.645 + o.x, row_y), Vector2.ONE, Color.WHITE), "AttLabel2"],
 		[_icon(layer, "StatDefIcon", ICON_DEF, Vector2(415.645 + o.x, row_y), Vector2.ONE, Color.WHITE), "DefLabel2"],
-		[_icon(layer, "StatWillIcon", ICON_WILL, Vector2(543.645 + o.x, row_y), Vector2.ONE, Color(0.223, 0.534, 0.749)), "WillPower2"],
+		[_icon(layer, "StatWillIcon", ICON_WILL, Vector2(543.645 + o.x, row_y), Vector2.ONE, Color.WHITE), "WillPower2"],
 	]
 	for p in row:
 		var icon: Sprite2D = p[0]
-		var k := 36.0 / float(icon.texture.get_height())
+		var h := float(icon.texture.get_height())
+		if icon.texture == ICON_WILL:
+			h -= ICON_WILL_PAD * 2.0
+		var k := 36.0 / h
 		icon.scale = Vector2(k, k)
 		var lbl := layer.get_node_or_null(p[1]) as RichTextLabel
 		if lbl == null:
@@ -205,6 +211,7 @@ func build_stat_layout(layer: Node) -> void:
 ## Partie dynamique, toujours faite en jeu : icônes des buffs et détail des
 ## stats au survol (base + kinks + équipement + buffs de combat).
 func _wire_stat_layout(layer: Node) -> void:
+	StatHover.use_will_icon(layer.get_node_or_null("StatWillIcon"))
 	var buffs_label := layer.get_node_or_null("Buffs") as Control
 	if buffs_label != null:
 		buff_row = BuffRow.create(layer, BuffRow.position_after(buffs_label), buffs_label, false, 8)
@@ -240,7 +247,7 @@ var kinks_current: RichTextLabel = null
 var kinks_hover: RichTextLabel = null
 
 
-## Infobulle des skills : fond sombre, hauteur ajustée au texte, posée
+## Infobulle des skills : bulle des dialogues, ajustée à son texte, posée
 ## au-dessus de la rangée de boutons (cf. action_Button._fit_tip).
 func _setup_action_label() -> void:
 	var tip := labelAction as RichTextLabel
@@ -255,36 +262,42 @@ func _setup_action_label() -> void:
 		tip.scroll_active = false
 		tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		tip.size.x = 660
+		# Largeur maximale ; la bulle se resserre sur son texte au survol.
+		tip.set_meta("tip_max_width", 660.0)
 		var style := STAT_HOVER.bubble_style()
 		style.set_content_margin_all(14)
 		tip.add_theme_stylebox_override("normal", style)
+		STAT_HOVER.dress(tip, 20)
 	# Recalculé à chaque tour : la rangée peut avoir bougé.
 	var row: Rect2 = (skill_buttons[0] as Control).get_parent().get_global_rect()
 	tip.set_meta("tip_anchor", Vector2(row.get_center().x, row.position.y - 18))
 
 
 const PASS_TIP := "End Turn"
-var _pass_tip: Label = null
+var _pass_tip: RichTextLabel = null
 
-## Infobulle du bouton de fin de tour : petite bulle noire (même style que
+## Infobulle du bouton de fin de tour : petite bulle (même style que
 ## les autres survols), centrée au-dessus du bouton.
 func _on_pass_button_mouse_entered() -> void:
 	if _pass_tip == null:
-		_pass_tip = Label.new()
-		_pass_tip.text = PASS_TIP
+		_pass_tip = RichTextLabel.new()
+		_pass_tip.bbcode_enabled = true
+		_pass_tip.scroll_active = false
+		_pass_tip.fit_content = true
+		_pass_tip.autowrap_mode = TextServer.AUTOWRAP_OFF
 		_pass_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_pass_tip.z_as_relative = false
 		_pass_tip.z_index = 50
-		_pass_tip.add_theme_font_override("font", STAT_HOVER.FONT)
-		_pass_tip.add_theme_font_size_override("font_size", 24)
-		_pass_tip.add_theme_color_override("font_color", Color("#f2d38a"))
 		var style := STAT_HOVER.bubble_style()
 		style.content_margin_left = 14
 		style.content_margin_right = 14
 		style.content_margin_top = 6
 		style.content_margin_bottom = 6
 		_pass_tip.add_theme_stylebox_override("normal", style)
+		STAT_HOVER.dress(_pass_tip, 20)
+		_pass_tip.text = STAT_HOVER.ink(
+				"[center][font_size=24][color=#f2d38a]%s[/color][/font_size]\nRest: +%d stam, -%d Lust[/center]" % [
+				PASS_TIP, CombatManager.PASS_STAMINA, CombatManager.PASS_LUST])
 		passButton.get_parent().add_child(_pass_tip)
 	_pass_tip.size = Vector2.ZERO
 	_pass_tip.size = _pass_tip.get_minimum_size()
@@ -339,6 +352,8 @@ func _on_pass_button_mouse_exited() -> void:
 
 
 func _ready():
+	# Rien avant le premier tour : next_turn() les affiche si c'est un héros.
+	show_skills(false, false)
 	_setup_stat_layout()
 	_setup_action_label()
 	kinks_current = KinksLabel.after_name(Charaname_panel)
@@ -457,6 +472,10 @@ func update_ui_for_current_character(character: Character):
 	AttLabel.text = " %d" % chara.attack
 	DefLabel.text = " %d" % chara.defense
 	WillPower.text = " %d" % chara.willpower
+	var cl := $CanvasLayer
+	StatHover.pack_stat_row([[cl.get_node_or_null("StatAttackIcon"), AttLabel],
+			[cl.get_node_or_null("StatDefIcon"), DefLabel],
+			[cl.get_node_or_null("StatWillIcon"), WillPower]])
 	if buff_row != null:
 		buff_row.show_for(character.buffs)
 	
@@ -476,25 +495,86 @@ func update_ui_for_current_character(character: Character):
 	]
 	hornyBar.value=character.characterData.current_horniness
 
+const SKILLS_FADE := 0.2
+var _skills_tween: Tween = null
+
+## Affiche ou masque la rangée de compétences et le bouton de fin de tour.
+## Appelé à chaque début de tour par CombatManager.next_turn().
+func show_skills(on: bool, animated := true) -> void:
+	var nodes: Array[CanvasItem] = [(skill_buttons[0] as Control).get_parent(), passButton]
+	if _skills_tween != null and _skills_tween.is_valid():
+		_skills_tween.kill()
+	if not on:
+		# Bulles d'aide restées ouvertes sur un bouton qui disparaît.
+		labelAction.visible = false
+		_on_pass_button_mouse_exited()
+	if not animated:
+		for n in nodes:
+			n.modulate.a = 1.0 if on else 0.0
+			n.visible = on
+		return
+	_skills_tween = create_tween().set_parallel()
+	for n in nodes:
+		if on:
+			n.visible = true
+		_skills_tween.tween_property(n, "modulate:a", 1.0 if on else 0.0, SKILLS_FADE)
+	if not on:
+		_skills_tween.chain().tween_callback(func():
+			for n in nodes:
+				n.visible = false)
+
+
 func disableActionButton():
 	for button : Button in skill_buttons:
 		button.disabled=true
 # -------------------------------------------------------------------------
 # ➤ ÉQUIPEMENT (basé sur characterData)
 # -------------------------------------------------------------------------
+## Héros dont les objets sont affichés (cible du clic droit > Remove item).
+var _equip_owner: Character = null
+
 func update_equipment_icons(character: Character):
 	var slots = [
 		Items.get_node("Item1"),
 		Items.get_node("Item2")
 	]
+	_equip_owner = character
 
 	for s in slots:
+		if not s.unequip_requested.is_connected(_on_unequip_requested):
+			s.unequip_requested.connect(_on_unequip_requested)
 		s.remove_item()
 
 	for i in range(character.characterData.equipped_items.size()):
 		if i >= slots.size(): break
 		var equip: Equipment = character.characterData.equipped_items[i]
 		slots[i].assigne_item(equip)
+
+
+## Clic droit > Remove item en combat : seulement un héros (pas un ennemi
+## inspecté), et pas pendant une animation. L'objet retourne dans le sac.
+func _on_unequip_requested(item: Equipment) -> void:
+	var c := _equip_owner
+	if c == null or not is_instance_valid(c) or item == null:
+		return
+	var cd := c.characterData
+	if cd == null or not cd.is_player_controlled:
+		return
+	var cm = c.combat_manager
+	if cm != null and cm.has_method("is_animation_playing") and cm.is_animation_playing():
+		return
+	var idx := cd.equipped_items.find(item)
+	if idx < 0:
+		return
+	cd.equipped_items.remove_at(idx)
+	var gm := get_tree().root.get_node_or_null("GameManager") as GameManager
+	if gm != null:
+		gm.add_to_inventory(item)
+	c.refresh_stats_from_equipment()
+	c.update_ui()
+	update_equipment_icons(c)
+	if inventory_panel != null and inventory_panel.visible and gm != null:
+		inventory_panel.refresh(gm.inventory)
 
 
 # -------------------------------------------------------------------------
@@ -558,7 +638,7 @@ func update_ui_for_overed_character(character: Character):
 			character.characterData.current_stress,
 			character.characterData.max_stress
 		]
-		horny2.text = "Horny: %d / %d" % [
+		horny2.text = "Lust: %d / %d" % [
 			character.characterData.current_horniness,
 			character.characterData.max_horniness
 		]

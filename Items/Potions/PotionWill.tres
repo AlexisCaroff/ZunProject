@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="Potion" load_steps=6 format=3 uid="uid://e44xg4hlvlih"]
 
 [ext_resource type="Script" uid="uid://b3n5n3cjlruiy" path="res://Items/ItemScripts/Potion.gd" id="1_potion"]
-[ext_resource type="Texture2D" uid="uid://c8u7i32d5usns" path="res://Items/ItemIcons/POTION_will.png" id="2_icon"]
+[ext_resource type="Texture2D" uid="uid://db21guvqjmxel" path="res://Items/ItemIcons/LOOT_unguent.png" id="2_icon"]
 [ext_resource type="Script" uid="uid://bkvdwvrmdt5aw" path="res://actions/skillEffects/Buff.gd" id="3_buff"]
 [ext_resource type="Texture2D" uid="uid://blaxr6boo4hkf" path="res://UI/buffDeff.png" id="4_buff_icon"]
 
@@ -15,6 +15,8 @@ amount = 6
 duration = 999
 fights_left = 1
 tier = 0
+level = 0
+status_text = ""
 
 [resource]
 script = ExtResource("1_potion")

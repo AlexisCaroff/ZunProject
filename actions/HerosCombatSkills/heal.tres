@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Skill" load_steps=8 format=3 uid="uid://bptddsqeaq28h"]
+[gd_resource type="Resource" script_class="Skill" load_steps=9 format=3 uid="uid://bptddsqeaq28h"]
 
 [ext_resource type="Texture2D" uid="uid://ci6or334e3v7" path="res://characters/charatexture/demo characters/HERO_priestess_cast.png" id="1_hfoqm"]
 [ext_resource type="Script" uid="uid://cpvgnrd2pjm2j" path="res://Skill.gd" id="2_bcdhv"]
@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://bp8u5at2ojgse" path="res://actions/skillEffects/healEffect.gd" id="2_j3stq"]
 [ext_resource type="Texture2D" uid="uid://v5w3ijq30q7q" path="res://actions/actiontexture/UI icons/ICON_priestess_vitality.png" id="5_f0lrn"]
 [ext_resource type="PackedScene" uid="uid://xaab2xdp41sl" path="res://actions/skillEffects/FX/Scene/healed.tscn" id="7_gojej"]
+[ext_resource type="AudioStream" uid="uid://boojd4tvwsm6a" path="res://Audio/healingMagic.mp3" id="sfx_heal"]
 
 [sub_resource type="Resource" id="Resource_svn31"]
 script = ExtResource("2_j3stq")
@@ -20,6 +21,7 @@ descriptionName = "Vitality"
 description = "Restore 20 stam.
 Target: ally"
 icon = ExtResource("5_f0lrn")
+attack_sound = ExtResource("sfx_heal")
 barkSkill = ""
 required_position = 0
 range = 3
@@ -47,4 +49,6 @@ caster_effect_anchor = 0
 target_effect_anchor = 1
 is_beneficial = true
 skip_target_return_anim = false
+uses_energy = false
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

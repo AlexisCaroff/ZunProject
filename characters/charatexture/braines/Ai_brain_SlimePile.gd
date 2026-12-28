@@ -123,27 +123,6 @@ func decide_action(owner: Character, heroes: Array, enemies: Array) -> Dictionar
 	return {}
 
 
-## Slot de première ligne où aller : un libre de préférence, sinon celui
-## d'un allié déplaçable (Move.gd fait alors l'échange). Seuls les quatre
-## vrais slots comptent — le 5e est le slot « capturé », dont l'occupant
-## n'est pas déclaré alors qu'un héros avalé y est affiché.
-func _front_destination(cm: CombatManager, owner: Character) -> PositionSlot:
-	var pool: Array = cm.enemy_positions.slice(0, 4)
-	var free := pool.filter(func(p: PositionSlot) -> bool:
-		return p.position_data.isFront and not p.is_occupied())
-	if not free.is_empty():
-		return free[randi() % free.size()]
-	var swaps := pool.filter(func(p: PositionSlot) -> bool:
-		return p.position_data.isFront and p.is_occupied() \
-			and p.occupant != owner and not p.occupant.is_dead() \
-			and p.occupant.characterData.can_be_moved \
-			and not p.occupant.characterData.immobilized \
-			and not cm._is_anchored(p.occupant))
-	if not swaps.is_empty():
-		return swaps[randi() % swaps.size()]
-	return null
-
-
 # ─────────────────────────────────────────────────────────────
 #  Helpers
 # ─────────────────────────────────────────────────────────────

@@ -54,7 +54,7 @@ static func at(parent: Node, pos: Vector2, font_size: int = 18) -> RichTextLabel
 static func show_for(l: RichTextLabel, chara: CharacterData) -> void:
 	if l == null or not is_instance_valid(l) or chara == null:
 		return
-	var list := ", ".join(chara.tags) if not chara.tags.is_empty() else "-"
+	var list := ", ".join(chara.kink_labels()) if not chara.tags.is_empty() else "-"
 	l.text = "Kinks: [color=#d8cfb5]%s[/color]" % list
 	if l.has_meta("name_label"):
 		var name_label := l.get_meta("name_label") as Control

@@ -60,7 +60,7 @@ shader_parameter/dst_b = Color(0.647059, 0.556863, 0.462745, 1)
 
 [sub_resource type="FontVariation" id="FontVariation_y5125"]
 base_font = ExtResource("5_om3t3")
-variation_transform = Transform2D(1, 0, 0.2, 1, 0, 0)
+variation_transform = Transform2D(1, 0.2, 0, 1, 0, 0)
 
 [node name="DialogueUI" type="Control"]
 z_index = 20

@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="Skill" load_steps=14 format=3 uid="uid://cvpnvu50a3dp2"]
 
 [ext_resource type="Texture2D" uid="uid://ltw8c8afgkv8" path="res://characters/charatexture/demo characters/HERO_warrior_bash.png" id="1_jvdxv"]
-[ext_resource type="AudioStream" uid="uid://daejgs7ixjjp3" path="res://actions/sound/Weapon Sword Whips 01.wav" id="2_nafb2"]
+[ext_resource type="AudioStream" uid="uid://lvc33jgwgosv" path="res://Audio/hammer-smash-effect-382731.mp3" id="2_nafb2"]
 [ext_resource type="PackedScene" uid="uid://bn67hgtv6jvaq" path="res://actions/skillEffects/FX/Scene/charge_fx.tscn" id="3_tuxwj"]
 [ext_resource type="Script" uid="uid://bjsbovfjff2wo" path="res://actions/skillEffects/DamageEffect.gd" id="5_igsv3"]
 [ext_resource type="Script" uid="uid://tjywmaoy4ejj" path="res://actions/skillEffects/StunEffect.gd" id="6_p7jql"]
@@ -67,4 +67,6 @@ caster_effect_anchor = 0
 target_effect_anchor = 2
 is_beneficial = false
 skip_target_return_anim = false
+uses_energy = false
+starts_on_cooldown = false
 metadata/_custom_type_script = "uid://cpvgnrd2pjm2j"

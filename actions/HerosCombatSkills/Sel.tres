@@ -7,7 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://drpnss51hobsj" path="res://UI/debuffAtt.png" id="4_bufficon"]
 [ext_resource type="Texture2D" uid="uid://dd54fh0lmlt5f" path="res://actions/actiontexture/UI icons/ICON_hunter_purify.png" id="5_icon"]
 [ext_resource type="Texture2D" uid="uid://fe1y4mug6b75" path="res://characters/charatexture/demo characters/HERO_hunter_throw.png" id="6_image"]
-[ext_resource type="AudioStream" uid="uid://cxxmgoai7q8bb" path="res://actions/sound/Weapon Arrow Shot 01.wav" id="7_sound"]
+[ext_resource type="AudioStream" path="res://Audio/projectile.mp3" id="7_sound"]
 [ext_resource type="PackedScene" uid="uid://d74pdae8pwuk" path="res://actions/skillEffects/FX/Scene/saltHunter.tscn" id="8_castfx"]
 [ext_resource type="PackedScene" uid="uid://bbt436f0mwo1e" path="res://actions/skillEffects/FX/Scene/hit_magicSalt.tscn" id="9_hitfx"]
 

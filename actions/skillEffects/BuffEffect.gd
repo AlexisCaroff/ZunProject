@@ -25,6 +25,9 @@ var affected_stat: int = Stat.ATTACK
 @export var duration: int = 3
 ## Force sur l'échelle de buffs (cf. Buff.Tier) : AUTO la déduit de |amount|.
 @export var tier: Buff.Tier = Buff.Tier.AUTO
+## Palier d'arrivée quand la cible n'a pas encore ce buff. 0 = règle normale
+## (palier 2 ou 3 selon la force). À 1, le buff ne tient qu'un tour.
+@export_range(0, 5) var start_level: int = 0
 
 func apply(_user: Character, target: PositionSlot) -> void:
 	if target.occupant == null:
@@ -37,6 +40,8 @@ func apply(_user: Character, target: PositionSlot) -> void:
 	buff.duration = duration
 	buff.name     = name
 	buff.tier     = tier
+	if start_level > 0:
+		buff.level = start_level * buff.direction()
 	buff.description = "Modifie %s de %d pendant %d tours." % [
 		Buff.Stat.keys()[affected_stat],
 		amount,

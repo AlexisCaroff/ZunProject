@@ -7,7 +7,7 @@ class_name StatHover
 #  Une zone invisible couvre l'icône ET la valeur d'une stat. Dès que la
 #  souris y entre (sans le délai des infobulles Godot), l'icône et la valeur
 #  grossissent un peu et une bulle s'affiche au-dessus, avec le fond des
-#  bulles de bark (noir, cadre doré, coins biseautés).
+#  bulles de bark et de dialogue.
 #
 #  Usage :
 #      var hover := StatHover.new(parent_control)
@@ -49,6 +49,9 @@ func attach(icon: Sprite2D, label: Control, get_text: Callable) -> void:
 	_parent.add_child.call_deferred(area)
 
 	var icon_scale := icon.scale
+	# Pour pack_stat_row() : taille au repos et zone de survol à recaler.
+	icon.set_meta("_rest_scale", icon_scale)
+	icon.set_meta("_hover_area", area)
 	label.pivot_offset = Vector2(0, label.size.y * 0.5)
 	label.tooltip_text = ""
 	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -81,8 +84,6 @@ func _text_width(label: Control) -> float:
 func _ensure_bubble() -> void:
 	if is_instance_valid(_bubble):
 		return
-	# Même fond que la bulle des refus au camp (CharaCamp.say) : noir simple,
-	# coins arrondis.
 	_bubble = Panel.new()
 	_bubble.name = "StatBubble"
 	_bubble.add_theme_stylebox_override("panel", bubble_style())
@@ -96,21 +97,164 @@ func _ensure_bubble() -> void:
 	_text.scroll_active = false
 	_text.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_text.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_text.add_theme_font_override("normal_font", FONT)
-	_text.add_theme_font_size_override("normal_font_size", 20)
-	_text.add_theme_color_override("default_color", Color.WHITE)
+	dress(_text, 20)
 	_text.position = PAD
 	_bubble.add_child(_text)
 	_parent.add_child(_bubble)
 
 
-## Fond des bulles de détail (stats, buffs du HUD, buffs sous les
-## personnages) : noir simple, coins arrondis.
+# ── Apparence commune des infobulles : celle des barks et des dialogues ──
+
+## Couleurs (fond, bord, texte) : style par défaut des dialogues, réglable
+## dans res://UI dialog/dialogue_styles.tres.
+static func look() -> DialogueBubbleStyle:
+	return Bark.style_for("")
+
+
+## Fond des infobulles : même bulle que les barks.
 static func bubble_style() -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0, 0, 0, 0.88)
-	style.set_corner_radius_all(10)
-	return style
+	return Bark.bubble_box(look())
+
+
+static func text_color() -> Color:
+	return look().text_color
+
+
+static var _italic: FontVariation = null
+
+## Police et couleur des dialogues sur un texte d'infobulle.
+static func dress(l: RichTextLabel, font_size: int) -> void:
+	if _italic == null:
+		# Penché comme l'italique des dialogues (dialogue_ui.tscn).
+		_italic = FontVariation.new()
+		_italic.base_font = FONT
+		_italic.variation_transform = Transform2D(Vector2(1, 0.2), Vector2(0, 1), Vector2.ZERO)
+	l.add_theme_font_override("normal_font", FONT)
+	l.add_theme_font_override("bold_font", FONT)
+	l.add_theme_font_override("italics_font", _italic)
+	for k in ["normal", "bold", "italics"]:
+		l.add_theme_font_size_override(k + "_font_size", font_size)
+	l.add_theme_color_override("default_color", text_color())
+
+
+static var _color_tag: RegEx = null
+
+## Les textes (skills, buffs, objets…) sont colorés pour un fond sombre :
+## ramène chaque [color] à un équivalent foncé, lisible sur la bulle beige.
+## Sans effet si le style des dialogues devient sombre.
+static func ink(bbcode: String) -> String:
+	if look().fill.get_luminance() < 0.5:
+		return bbcode
+	if _color_tag == null:
+		_color_tag = RegEx.new()
+		_color_tag.compile("\\[color=([^\\]]+)\\]")
+	var out := ""
+	var from := 0
+	for m in _color_tag.search_all(bbcode):
+		out += bbcode.substr(from, m.get_start() - from)
+		out += "[color=#%s]" % ink_color(Color(m.get_string(1))).to_html(false)
+		from = m.get_end()
+	return out + bbcode.substr(from)
+
+
+static func ink_color(c: Color) -> Color:
+	# Gris foncé = élément éteint (paliers non atteints) : reste en retrait.
+	if c.v < 0.5:
+		return look().border.lightened(0.15)
+	if c.s < 0.15:
+		return text_color() if c.v > 0.9 else look().italic_color
+	var d := Color.from_hsv(c.h, maxf(c.s, 0.75), 0.75)
+	while d.srgb_to_linear().get_luminance() > 0.085:
+		d.v -= 0.03
+	return d
+
+
+## Icône de volonté du HUD : version avec contour bleu, imposée en jeu
+## (la scène peut encore pointer l'ancienne image si l'éditeur l'a
+## réenregistrée). Même taille d'icône : la marge du contour n'agrandit
+## pas le dessin, on garde l'échelle.
+const WILL_ICON := preload("res://UI/UI buffs/UI_buff_FOCUS_outline.png")
+
+static func use_will_icon(node: Node) -> void:
+	var s := node as Sprite2D
+	if s == null or s.texture == WILL_ICON:
+		return
+	var old_h := float(s.texture.get_height()) if s.texture != null else 128.0
+	# Hauteur du dessin seul (marge de 14 px exclue) = hauteur de l'ancienne.
+	var k := old_h / (float(WILL_ICON.get_height()) - 28.0)
+	s.texture = WILL_ICON
+	s.scale *= k
+	s.modulate = Color.WHITE
+
+
+## Ligne Attaque / Défense / Volonté du HUD, tassée à gauche : chaque
+## icône suit la valeur précédente, selon la largeur réelle de son texte.
+## pairs = [[icône Sprite2D, valeur Label/RichTextLabel], ...]. Le bord
+## gauche de la première icône ne bouge pas. À rappeler quand les valeurs
+## changent. Largeur d'icône mémorisée au 1er appel (le survol la grossit).
+static func pack_stat_row(pairs: Array, gap_label := 2.0, gap_next := 18.0) -> void:
+	for p in pairs:
+		if p[0] == null or p[1] == null or (p[0] as Sprite2D).texture == null:
+			return
+	var x := 0.0
+	for i in pairs.size():
+		var icon := pairs[i][0] as Sprite2D
+		var lbl := pairs[i][1] as Control
+		var w := _row_icon_width(icon)
+		if i == 0:
+			x = icon.position.x - w * 0.5
+		icon.position.x = x + w * 0.5
+		lbl.position.x = x + w + gap_label
+		var tw := _row_text_width(lbl)
+		x = lbl.position.x + tw + gap_next
+		# La zone de survol (attach) suit l'icône et sa valeur.
+		var area = icon.get_meta("_hover_area") if icon.has_meta("_hover_area") else null
+		if area is Control and is_instance_valid(area):
+			var sc: Vector2 = icon.get_meta("_rest_scale", icon.scale)
+			var isz := icon.texture.get_size() * sc
+			var r := Rect2(icon.position - isz * 0.5, isz).merge(
+					Rect2(lbl.position, Vector2(tw + 8.0, lbl.size.y)))
+			(area as Control).position = r.position
+			(area as Control).size = r.size
+
+
+## Largeur du dessin de l'icône, à sa taille de repos (le survol la grossit).
+static func _row_icon_width(icon: Sprite2D) -> float:
+	var sc: Vector2 = icon.get_meta("_rest_scale", icon.scale)
+	var tw := float(icon.texture.get_width())
+	if icon.texture == WILL_ICON:
+		tw -= 28.0   # marge transparente du contour
+	return tw * absf(sc.x)
+
+
+static func _row_text_width(lbl: Control) -> float:
+	var txt := ""
+	var font: Font = null
+	var fsize := 16
+	if lbl is RichTextLabel:
+		txt = (lbl as RichTextLabel).get_parsed_text()
+		font = lbl.get_theme_font("normal_font")
+		fsize = lbl.get_theme_font_size("normal_font_size")
+	elif lbl is Label:
+		txt = (lbl as Label).text
+		font = lbl.get_theme_font("font")
+		fsize = lbl.get_theme_font_size("font_size")
+	if font == null or txt == "":
+		return 0.0
+	return font.get_string_size(txt, HORIZONTAL_ALIGNMENT_LEFT, -1, fsize).x
+
+
+## Largeur d'une infobulle = celle de son texte : une seule ligne si elle
+## tient dans `max_w` (bords compris), sinon retour à la ligne puis resserrée
+## sur la ligne la plus longue. La hauteur reste à régler par l'appelant.
+static func hug_width(tip: RichTextLabel, max_w: float) -> void:
+	var side := tip.get_theme_stylebox("normal").get_minimum_size().x
+	tip.autowrap_mode = TextServer.AUTOWRAP_OFF
+	tip.size.x = 4000.0
+	var w := minf(tip.get_content_width() + 4.0 + side, max_w)
+	tip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tip.size.x = w
+	tip.size.x = minf(tip.get_content_width() + 4.0 + side, w)
 
 
 ## Apparition commune : la bulle grandit depuis son bas.
@@ -126,7 +270,7 @@ static func pop_in(bubble: Control) -> void:
 
 func _show(text: String, area: Control) -> void:
 	_ensure_bubble()
-	_text.text = text
+	_text.text = ink(text)
 	var font_h := 20.0 * 1.3
 	var lines := text.count("\n") + 1
 	var w := 0.0
