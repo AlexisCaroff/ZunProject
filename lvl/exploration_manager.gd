@@ -153,6 +153,10 @@ func _ready():
 	var room_res: RoomResource = gm.current_room_Ressource
 	if room_res.CanCamp and not room_res.CampDone and gm.tutorial_once("camp_found"):
 		_play_after(history_overlay, CAMP_FOUND_DIALOGUE)
+	# Tutoriel d'exploration : première salle nettoyée, après le combat du
+	# tutoriel (dans la salle de départ, une partie de l'interface est cachée).
+	elif not gm.lust_ui_hidden() and gm.tutorial_once("explo"):
+		_show_explo_tuto(history_overlay)
 
 	portrait_selector.position = portraits[0].position
 
@@ -193,6 +197,24 @@ func _play_after(previous: Node, history_path: String) -> void:
 	var res := load(history_path) as HistoryScene
 	if res != null:
 		gm.show_history_scene(res)
+
+
+const TUTO := preload("res://lvl/Hall1/tuto.gd")
+
+func _show_explo_tuto(dialogue: Node) -> void:
+	var tuto := Control.new()
+	tuto.name = "ExploTuto"
+	tuto.set_script(TUTO)
+	tuto.tutorial = "explo"
+	tuto.visible = false
+	get_parent().add_child.call_deferred(tuto)
+	if dialogue != null and is_instance_valid(dialogue):
+		await dialogue.history_finished
+	else:
+		# Le temps que l'interface et la carte prennent leur place.
+		await get_tree().create_timer(0.8).timeout
+	if is_instance_valid(tuto) and tuto.is_inside_tree():
+		tuto.showTuto()
 
 
 func _init_selection():

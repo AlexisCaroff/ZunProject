@@ -8,7 +8,7 @@ extends Control
 signal closed
 
 ## Tutoriel à jouer : une clé de STEPS dans tutorial_texts.gd.
-@export_enum("combat", "lust", "door", "peek", "camp") var tutorial: String = "combat"
+@export_enum("combat", "lust", "explo", "door", "peek", "camp") var tutorial: String = "combat"
 
 ## Temps minimum d'affichage d'une bulle (s) : un double-clic ne saute rien.
 const MIN_PAGE_TIME := 0.25
@@ -61,12 +61,17 @@ func _ready() -> void:
 	if visible:
 		_on_visibility_changed()
 
+var _list: Array = []
+
 func _steps() -> Array:
-	return TEXTS.STEPS.get(tutorial, [])
+	return _list
 
 func _on_visibility_changed() -> void:
 	if visible:
 		played = true
+		# Une bulle "optional" est sautée si son élément n'est pas à l'écran.
+		_list = TEXTS.STEPS.get(tutorial, []).filter(func(s):
+			return not s.get("optional", false) or _target_rect(s.get("at", "")).size.x >= 0.0)
 		_show_step(0)
 
 func _show_step(i: int) -> void:
@@ -227,6 +232,14 @@ func _target_rect(at) -> Rect2:
 		return Rect2(xy[0], xy[1], 0, 0)
 	if key == "enemy" or key == "hero" or key.begins_with("hero:"):
 		return _chara_rect(key)
+	if key == "object":
+		# Objet à fouiller de la salle (coffre, autel…).
+		var holder := _find("ExplorationManager/Interactable")
+		if holder == null or holder.get_child_count() == 0:
+			return NOT_FOUND
+		return _node_rect(holder.get_child(0).get_node_or_null("Sprite2D"))
+	if key == "mapdoor":
+		return _map_door_rect()
 	if key.begins_with("skill:"):
 		var panel := _find("ActionPanel")
 		for b in panel.get_children() if panel != null else []:
@@ -248,6 +261,24 @@ func _find(path: String) -> Node:
 				return n
 		from = from.get_parent()
 	return null
+
+## Une porte de la mini-carte qu'on peut cliquer (vers une salle inexplorée).
+func _map_door_rect() -> Rect2:
+	var map := _find("SubViewportContainer/SubViewport/map")
+	var box := _find("SubViewportContainer") as Control
+	if map == null or box == null:
+		return NOT_FOUND
+	var frame := box.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, box.size)
+	for d in map.Doors:
+		if d.button.disabled or not d.is_reachable():
+			continue
+		for id in d.connectedRooms:
+			var room := gm.get_room_by_id(id)
+			if room != null and not room.explored:
+				var r := _node_rect(d)
+				if frame.encloses(r):
+					return r
+	return NOT_FOUND
 
 func _chara_rect(key: String) -> Rect2:
 	var cm := get_tree().get_first_node_in_group("combat_manager")
