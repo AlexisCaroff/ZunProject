@@ -5,7 +5,8 @@ class_name ItemIdentity
 # ════════════════════════════════════════════════════════════════════
 #  Un objet ramassé est « inconnu » tant que la Mystique ne l'a pas examiné
 #  au camp (compétence Assessment, GameManager.identify_all_items) :
-#    UNKNOWN : point d'interrogation sur la case, infobulle sans effets.
+#    UNKNOWN : point d'interrogation sur la case ; l'infobulle ne montre que
+#              les avantages (la tentation), pas les défauts ni la corruption.
 #    GOOD    : case dorée, description complète.
 #    CURSED  : case rose, description + corruption.
 #  Les effets s'appliquent normalement dans tous les cas : seul l'affichage
@@ -50,20 +51,22 @@ const STAT_NAMES := {
 
 
 ## Effets réels de l'objet, une ligne chacun : vert = avantage, rouge =
-## inconvénient. Ne pas afficher pour un objet inconnu.
-static func effect_lines(item: Equipment) -> Array[String]:
+## inconvénient. `good_only` : seulement les avantages (objet inconnu).
+static func effect_lines(item: Equipment, good_only := false) -> Array[String]:
 	var lines: Array[String] = []
 	for prop in STAT_NAMES:
 		var v := int(item.get(prop))
-		if v != 0:
+		if v != 0 and (v > 0 or not good_only):
 			lines.append(_effect("%s %+d" % [STAT_NAMES[prop], v], v > 0))
-	if item.global_cooldown_reduction != 0:
+	if item.global_cooldown_reduction != 0 and (item.global_cooldown_reduction > 0 or not good_only):
 		lines.append(_cooldown_line("All skills", item.global_cooldown_reduction))
 	for skill_name in item.skill_specific_cooldown:
-		lines.append(_cooldown_line(str(skill_name).strip_edges(),
-				item.skill_specific_cooldown[skill_name]))
+		var red: int = item.skill_specific_cooldown[skill_name]
+		if red > 0 or not good_only:
+			lines.append(_cooldown_line(str(skill_name).strip_edges(), red))
 	for fx in item.special_effects():
-		lines.append(_effect(fx[0], fx[1]))
+		if fx[1] or not good_only:
+			lines.append(_effect(fx[0], fx[1]))
 	return lines
 
 
@@ -86,7 +89,10 @@ static func describe_bbcode(item: Equipment) -> String:
 	match state_of(item):
 		State.UNKNOWN:
 			out.append("[color=#%s]Unknown[/color]" % SCAN.to_html(false))
-			out.append("[color=AAAAAA][i]Its effects are hidden. The Mystic can examine it at camp (Assessment).[/i][/color]")
+			# Les avantages se voient, pas les défauts : la tentation de
+			# l'équiper avant examen, au risque d'une corruption cachée.
+			out.append_array(effect_lines(item, true))
+			out.append("[color=AAAAAA][i]It may hide drawbacks or a corruption. The Mystic can examine it at camp (Assessment).[/i][/color]")
 			return "\n".join(out)
 		State.NONE:
 			if item.description != "":

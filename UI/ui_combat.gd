@@ -374,6 +374,9 @@ func _ready():
 	passButton.mouse_entered.connect(_on_pass_button_mouse_entered)
 	passButton.mouse_exited.connect(_on_pass_button_mouse_exited)
 	_setup_pass_button_feedback()
+	for i in skill_buttons.size():
+		skill_buttons[i].mouse_entered.connect(_on_skill_hovered.bind(i))
+		skill_buttons[i].mouse_exited.connect(func(): SkillPreview.clear_outline(combat_manager))
 	#MenuPerso.inventory_items = gm.inventory
 	#MenuPerso.update_inventory_ui()
 	log_panel.visible = false
@@ -441,6 +444,7 @@ func update_ui_for_current_character(character: Character):
 
 		if skill != null:
 			button.Actiontext = skill.tooltip_bbcode()
+			button.text_source = skill.tooltip_bbcode
 			button.disabled = !skill.can_use()
 			button.icon = skill.icon
 			var mat := ShaderMaterial.new()
@@ -459,6 +463,7 @@ func update_ui_for_current_character(character: Character):
 			update_cooldown_bar(cooldown_bars[i], skill)
 
 		else:
+			button.text_source = Callable()
 			button.text = "—"
 			button.disabled = true
 	var chara = character.characterData
@@ -508,6 +513,7 @@ func show_skills(on: bool, animated := true) -> void:
 		# Bulles d'aide restées ouvertes sur un bouton qui disparaît.
 		labelAction.visible = false
 		_on_pass_button_mouse_exited()
+		SkillPreview.clear_outline(combat_manager)
 	if not animated:
 		for n in nodes:
 			n.modulate.a = 1.0 if on else 0.0
@@ -522,6 +528,15 @@ func show_skills(on: bool, animated := true) -> void:
 		_skills_tween.chain().tween_callback(func():
 			for n in nodes:
 				n.visible = false)
+
+
+## Survol d'une compétence : contour sur les cibles qu'elle peut viser.
+func _on_skill_hovered(index: int) -> void:
+	var c: Character = combat_manager.current_character
+	if c == null or not is_instance_valid(c) or not c.characterData.is_player_controlled \
+			or combat_manager.is_animation_playing():
+		return
+	SkillPreview.outline_targets(combat_manager, c.get_skill(index))
 
 
 func disableActionButton():

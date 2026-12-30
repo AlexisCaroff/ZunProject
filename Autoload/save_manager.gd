@@ -358,6 +358,7 @@ func _capture_character(cd: CharacterData) -> Dictionary:
 		"corrupted": cd.corrupted,
 		"inquisition": cd.inquisition,
 		"peek": cd.peek,
+		"explo_skill_room": cd.explo_skill_room,
 		"affinity": cd.affinity.duplicate(),
 		"talked_with": cd.talked_with.duplicate(),
 		"equipped": equipped,
@@ -597,6 +598,7 @@ func _apply_character(cd: CharacterData, d: Dictionary) -> void:
 	cd.corrupted        = _as_bool(d.get("corrupted", false))
 	cd.inquisition      = _as_bool(d.get("inquisition", false))
 	cd.peek             = _as_int(d.get("peek", 0))
+	cd.explo_skill_room = str(d.get("explo_skill_room", ""))
 
 	var affinity: Dictionary[String, int] = {}
 	for k in d.get("affinity", {}):

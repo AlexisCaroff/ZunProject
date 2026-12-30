@@ -94,7 +94,21 @@ var _missed_targets: Array[Character] = []
 func set_current_slot(value): _current_slot = value
 func get_current_slot(): return _current_slot
 
+## Décalage vers le bas des images et des repères (tête, torse), pour que
+## les pieds restent au sol malgré l'échelle réduite (cf. CharaSize).
+var foot_shift := 0.0
+
+func _shift_to_ground() -> void:
+	foot_shift = CharaSize.foot_y(pivot, sprite) * (1.0 / CharaSize.FACTOR - 1.0)
+	for c in get_children():
+		if c == arrow:
+			CharaSize.move_arrow(arrow, Vector2(0, foot_shift))
+		elif c is Node2D or c is Control:
+			c.position.y += foot_shift
+
+
 func _ready():
+	_shift_to_ground()
 	cam = get_viewport().get_camera_2d()
 	arrow.visible = false
 	var mat := ShaderMaterial.new()
@@ -121,7 +135,7 @@ func _ready():
 		hornyParticules = hornyPart.instantiate()
 		#print("horny particules spawn for " + characterData.Charaname)
 		add_child(hornyParticules)
-		hornyParticules.position.y += characterData.headPosition.y
+		hornyParticules.position.y += characterData.headPosition.y + foot_shift
 		hornyParticules.setParticulesAlpha(0.0)
 		if _frenzy_fx != null:
 			_set_lust_mist_behind(true)
@@ -423,7 +437,7 @@ func head_center() -> Vector2:
 	var usual := not characterData.is_player_controlled and not characterData.inquisition
 	if sprite.flip_h != usual:
 		off.x = -off.x
-	return Vector2(off.x, characterData.headPosition.y + off.y)
+	return Vector2(off.x, characterData.headPosition.y + off.y + foot_shift)
 
 
 func _sync_frenzy_fx(on: bool) -> void:
@@ -518,7 +532,7 @@ func update_ui():
 		if StunParticule == null:
 			StunParticule = stunPart.instantiate()
 			add_child(StunParticule)
-			StunParticule.position.y = characterData.headPosition.y
+			StunParticule.position.y = characterData.headPosition.y + foot_shift
 	else:
 		if StunParticule != null:
 			StunParticule.remove()
@@ -553,10 +567,19 @@ func reduce_cooldowns() -> void:
 			skill.current_cooldown -= 1
 
 
+## Un personnage à 0 de stamina se relève seul s'il passe TIRED_TURNS tours
+## d'affilée au sol sans subir de dégâts : il regagne TIRED_RECOVERY.
+const TIRED_TURNS := 2
+const TIRED_RECOVERY := 2
+## Tours passés au sol ; remis à 0 par tout dégât de stamina (take_damage).
+var tired_turns := 0
+
+
 func start_turn():
 	turncount += 1
 	if not characterData:
 		return
+	tired_turns = tired_turns + 1 if is_tired() else 0
 	if characterData.stun or characterData.current_horniness >= 100 or characterData.grab:
 		stunned=true
 		print( characterData.Charaname + " is stunned now !")
@@ -593,6 +616,7 @@ func end_turn():
 	update_buffs()
 	# Provocation subie : elle s'use à chaque tour du provoqué.
 	process_taunt()
+	_recover_from_tired()
 	resetVisuel()
 	reduce_cooldowns()
 	combat_manager.ui.update_ui_for_current_character(self)
@@ -606,6 +630,18 @@ func end_turn():
 		if protect_turns <= 0:
 			protecting = null
 
+
+## Fin du dernier tour au sol : il se relève et jouera à son prochain tour.
+func _recover_from_tired() -> void:
+	if dead or not is_tired() or tired_turns < TIRED_TURNS:
+		return
+	tired_turns = 0
+	characterData.current_stamina = mini(TIRED_RECOVERY, characterData.max_stamina)
+	animate_heal(TIRED_RECOVERY, self)
+	update_ui()
+	combat_manager.ui.log(characterData.Charaname + " gets back up")
+
+
 func play_ai_turn(heroes: Array, enemies: Array):
 	if not characterData or characterData.ai_brain == null:
 		push_error("Aucun AiBrain assigné à %s" % name)
@@ -617,6 +653,13 @@ func play_ai_turn(heroes: Array, enemies: Array):
 		decision = combat_manager.forced_ai_decision(self)
 	if decision.is_empty():
 		decision = characterData.ai_brain.decide_action(self, heroes, enemies)
+		# Ne rien faire ou se déplacer : seulement s'il ne peut pas attaquer.
+		if not AiBrain.has_target(decision) or decision["skill"].name == "move":
+			var attack: Dictionary = characterData.ai_brain.attack_anyway(self)
+			if not attack.is_empty():
+				decision = attack
+			elif not AiBrain.has_target(decision):
+				decision = {}
 	if decision.is_empty():
 		print("no decision")
 		resetVisuel()
@@ -699,7 +742,7 @@ func surprised():
 	exclamation.texture             = preload("res://UI/exclamation.png")
 	exclamation.stretch_mode        = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	exclamation.custom_minimum_size = Vector2(32, 32)
-	exclamation.position            = Vector2(0, -164)
+	exclamation.position            = Vector2(0, -164 + foot_shift)
 	add_child(exclamation)
 
 
@@ -734,6 +777,7 @@ func take_damage(source: Character, stat: int, amount: int, typeMagic: bool, ski
 
 	match stat:
 		DamageEffect.Stat.STAMINA:
+			tired_turns = 0
 			for tag in characterData.tags:
 				if tag == "maso":
 					var littlebuff := load("res://characters/kink/littleattackbuff.tres")
@@ -981,7 +1025,7 @@ func shake_camera(strength := 5.0):
 func animate_start_Turn():
 	emit_signal("skill_animation_started")
 	var tween      := create_tween() as Tween
-	CharaScale      = _current_slot.position_data.scale if _current_slot else CharaScale
+	CharaScale      = _current_slot.position_data.chara_scale() if _current_slot else CharaScale
 	var norm_size   = CharaScale
 	var big_size    = Vector2(norm_size.x * 1.1, norm_size.y * 1.3)
 	tween.tween_property(self, "scale", big_size,  0.2).set_delay(0.2)
@@ -1088,8 +1132,8 @@ func _get_effect_anchor_pos(anchor: int) -> Vector2:
 	elif anchor == Skill.EffectAnchor.TORSO:
 		offset = characterData.torso_Position
 	else:
-		return global_position
-	return global_position + offset * scale
+		offset = Vector2.ZERO
+	return global_position + (offset + Vector2(0, foot_shift)) * scale
 
 
 ## Spawn un VFX sur ce personnage à l'ancrage demandé
@@ -1267,7 +1311,7 @@ func animate_attack(targets: Array, skill: Skill) -> void:
 		if not multi:
 			var td  : Vector2 = target_dests.get(target, target.position)
 			var dir := (td - caster_dest).normalized()
-			contact_dest = td + dir * -current_skill.distance_contact
+			contact_dest = td + dir * -current_skill.distance_contact * CharaSize.FACTOR
 		else:
 			var mid := Vector2.ZERO
 			for tgt: Character in targets:
@@ -1276,7 +1320,7 @@ func animate_attack(targets: Array, skill: Skill) -> void:
 					mid.y+=60
 			mid /= targets.size()
 			var dir := (mid - caster_dest).normalized()
-			contact_dest = mid + dir * -current_skill.distance_contact
+			contact_dest = mid + dir * -current_skill.distance_contact * CharaSize.FACTOR
 			
 		tween.tween_property(self, "position", contact_dest, 0.18)
 	else:
@@ -1307,12 +1351,12 @@ func _on_attack(targets: Array) -> void:
 
 	# Le caster revient toujours à son slot
 	ret.parallel().tween_property(self, "position", _current_slot.global_position,     T_BACK)
-	ret.parallel().tween_property(self, "scale",    _current_slot.position_data.scale, T_BACK)
+	ret.parallel().tween_property(self, "scale",    _current_slot.position_data.chara_scale(), T_BACK)
 
 	# Les targets : scale remise mais position gérée par MoveToPosition si skip activé
 	for tgt: Character in targets:
 		if tgt._current_slot:
-			ret.parallel().tween_property(tgt, "scale", tgt._current_slot.position_data.scale, T_BACK)
+			ret.parallel().tween_property(tgt, "scale", tgt._current_slot.position_data.chara_scale(), T_BACK)
 			if not current_skill.skip_target_return_anim:
 				ret.parallel().tween_property(tgt, "position", tgt._current_slot.global_position, T_BACK)
 
@@ -1371,7 +1415,7 @@ func after_skilluse(targets: Array) -> void:
 		if tgt.buff_bar: tgt.buff_bar.visible = true
 		if tgt._current_slot:
 			tgt.z_index = tgt._current_slot.z_index
-			tgt.scale   = tgt._current_slot.position_data.scale
+			tgt.scale   = tgt._current_slot.position_data.chara_scale()
 		# Retour à la pose normale seulement maintenant, la cible revenue à
 		# sa place (pose de lust max ou K.O. comprises).
 		if tgt != self:

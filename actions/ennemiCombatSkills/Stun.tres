@@ -26,6 +26,7 @@ affected_stat = 7
 amount = 0
 duration = 1
 tier = 0
+start_level = 0
 metadata/_custom_type_script = "uid://c3dw018knk8mk"
 
 [sub_resource type="Resource" id="Resource_3plah"]

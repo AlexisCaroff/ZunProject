@@ -11,8 +11,22 @@ class_name StartMenu
 @onready var options_panel: OptionsPanel = $CanvasLayer/OptionsPanel 
 
 
+## Ouvert pendant une partie (engrenage de la fiche de personnage) : posé
+## par-dessus la salle, qui est mise en pause ; Start devient « Resume ».
+var in_game := false
+var _pause_before := false
+## Au-dessus des dialogues (8) et du tirage (10), sous les sauvegardes (13).
+const PAUSE_LAYER := 12
+
+
 func _ready():
 	options_panel.hide()
+	in_game = game_manager != null and game_manager.game_started
+	if in_game:
+		$CanvasLayer.layer = PAUSE_LAYER
+		button_start.text = "Resume"
+		_pause_before = GameState.Pause
+		GameState.Pause = true
 	
 	button_start.pressed.connect(_on_start_pressed)
 	button_start.animscale()
@@ -27,6 +41,8 @@ func _ready():
 	# Liens de soutien sous le logo : ouverts dans le navigateur.
 	_link_button("CanvasLayer/SupportLinks/ButtonSubscribeStar", SUBSCRIBESTAR_URL)
 	_link_button("CanvasLayer/SupportLinks/ButtonPatreon", PATREON_URL)
+	if in_game:
+		return   # la musique de la partie continue
 	
 	AudioManager.register_tracks(
 		[preload("res://Audio/Music/Track_01.ogg"),
@@ -51,8 +67,24 @@ func _link_button(path: String, url: String) -> void:
 	b.pressed.connect(func(): OS.shell_open(url))
 
 
+func _unhandled_input(event: InputEvent) -> void:
+	if in_game and event.is_action_pressed("ui_cancel") and not options_panel.visible:
+		get_viewport().set_input_as_handled()
+		resume()
+
+
+## Referme le menu de pause et rend la main à la partie.
+func resume() -> void:
+	GameState.Pause = _pause_before
+	if game_manager and game_manager.start_menu == self:
+		game_manager.start_menu = null
+	queue_free()
+
+
 func _on_start_pressed():
-	
+	if in_game:
+		resume()
+		return
 	if game_manager:
 		game_manager.start_game()
 	# get_tree().change_scene_to_file("res://Scenes/Game.tscn")

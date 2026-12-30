@@ -22,7 +22,6 @@
 [ext_resource type="Texture2D" uid="uid://bl6qdsm60pd37" path="res://UI/exploCharaselector.png" id="24_lgv3w"]
 [ext_resource type="Texture2D" uid="uid://ckptii1qana10" path="res://UI/contourMap.png" id="25_wc6b6"]
 [ext_resource type="Texture2D" uid="uid://bnqsm6vdxfcwy" path="res://UI/UI boxes/UI_button_map_on.png" id="26_ltade"]
-[ext_resource type="Texture2D" uid="uid://crf4v5euoso12" path="res://lvl/Tuto/tuto/tuto_door.png" id="27_nefcp"]
 [ext_resource type="Script" uid="uid://b0ir2tk1oluly" path="res://lvl/Hall1/tuto.gd" id="28_dr0y3"]
 [ext_resource type="Texture2D" uid="uid://bawro3f85pxik" path="res://UI/UI_box.png" id="29_3ba83"]
 [ext_resource type="PackedScene" uid="uid://dq282vipchnbq" path="res://characters/chara_explo.tscn" id="40_charaexp"]
@@ -44,7 +43,6 @@
 [ext_resource type="FontFile" uid="uid://dy4n8qboodyud" path="res://font/MarcellusSC-Regular.ttf" id="dp_marcellus"]
 [ext_resource type="Texture2D" uid="uid://c3jrt50dlc2fd" path="res://UI/Stamina.png" id="dp_stamina"]
 [ext_resource type="Texture2D" uid="uid://d120smmt4wcmt" path="res://UI/UI buffs/UI_buff_FOCUS_outline.png" id="dp_will"]
-[ext_resource type="Texture2D" uid="uid://dji4bv86wqgmk" path="res://lvl/Tuto/tuto/tuto_peek.png" id="tuto_peek"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_o2neq"]
 
@@ -447,20 +445,25 @@ position = Vector2(1838, 788)
 scale = Vector2(0.348379, 0.390614)
 texture = ExtResource("26_ltade")
 
-[node name="Intro2" type="Sprite2D" parent="."]
+[node name="Intro2" type="Control" parent="."]
 visible = false
 z_index = 16
-position = Vector2(960, 540)
-texture = ExtResource("27_nefcp")
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
 script = ExtResource("28_dr0y3")
-next_pages = Array[Texture2D]([ExtResource("tuto_peek")])
+tutorial = "door"
 
-[node name="HideTuto" type="Button" parent="Intro2"]
-offset_left = -960.0
-offset_top = -540.0
-offset_right = 960.0
-offset_bottom = 540.0
-flat = true
+[node name="PeekTuto" type="Control" parent="."]
+visible = false
+z_index = 16
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+script = ExtResource("28_dr0y3")
+tutorial = "peek"
 
 [node name="ShowTuto" type="Button" parent="."]
 visible = false

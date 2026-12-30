@@ -46,7 +46,6 @@
 [ext_resource type="Script" uid="uid://d35u47t7s0fv4" path="res://UI/UICombatItem.gd" id="42_yesmv"]
 [ext_resource type="FontFile" uid="uid://dy4n8qboodyud" path="res://font/MarcellusSC-Regular.ttf" id="43_pbhcb"]
 [ext_resource type="Texture2D" uid="uid://cfoht4c53xv8e" path="res://UI/ennemiturn.png" id="44_w3s8i"]
-[ext_resource type="Texture2D" uid="uid://b1rnyvqkq51p6" path="res://lvl/Tuto/tuto/tuto_combat.png" id="45_xie2p"]
 [ext_resource type="Script" uid="uid://b0ir2tk1oluly" path="res://lvl/Hall1/tuto.gd" id="46_c6u82"]
 [ext_resource type="Texture2D" uid="uid://chgi28at85s4o" path="res://scenes/bad ends/SCENE_captured_nymphF_M.png" id="47_k1jpx"]
 [ext_resource type="Script" uid="uid://d1l1yk0j8oxes" path="res://lvl/CapturedUI.gd" id="48_tpav1"]
@@ -1212,19 +1211,15 @@ position = Vector2(418, 109)
 scale = Vector2(0.784465, 0.752116)
 texture = ExtResource("44_w3s8i")
 
-[node name="Intro2" type="Sprite2D" parent="CanvasLayer"]
+[node name="Intro2" type="Control" parent="CanvasLayer"]
 visible = false
 z_index = 20
-position = Vector2(960, 540)
-texture = ExtResource("45_xie2p")
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
 script = ExtResource("46_c6u82")
-
-[node name="HideTuto" type="Button" parent="CanvasLayer/Intro2"]
-offset_left = -960.0
-offset_top = -540.0
-offset_right = 960.0
-offset_bottom = 540.0
-flat = true
+tutorial = "combat"
 
 [node name="ShowTuto" type="Button" parent="CanvasLayer"]
 offset_left = 2154.0

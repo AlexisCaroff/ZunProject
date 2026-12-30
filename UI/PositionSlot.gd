@@ -50,7 +50,7 @@ func assign_character(character: Character, movetime:float):
 	# L'ancienne position ne doit plus afficher la barre de ce personnage.
 	if old_slot != null and old_slot != self and is_instance_valid(old_slot) 			and old_slot.occupant == character:
 		old_slot.release()
-	occupant.CharaScale = position_data.scale
+	occupant.CharaScale = position_data.chara_scale()
 	if CharaUI == null :
 		CharaUI = $"charaCombatUI"
 		print("charaUI is null")
@@ -87,14 +87,14 @@ func assign_character(character: Character, movetime:float):
 		character.travels += 1
 	var tween = get_tree().create_tween()
 	tween.parallel().tween_property(character, "global_position", self.global_position, movetime).set_delay(0.2)
-	tween.parallel().tween_property(character, "scale", position_data.scale, movetime).set_delay(0.2)
+	tween.parallel().tween_property(character, "scale", position_data.chara_scale(), movetime).set_delay(0.2)
 	await tween.finished
 	if not is_instance_valid(character):
 		return
 	if character != null:
-		character.CharaScale= position_data.scale
+		character.CharaScale= position_data.chara_scale()
 		character.global_position=self.global_position
-		character.set_scale(position_data.scale)
+		character.set_scale(position_data.chara_scale())
 	if travelling:
 		character.travels -= 1
 		# Tombé à 0 de stamina en route : il s'affale une fois arrivé.
@@ -174,13 +174,15 @@ func is_empty_move_target() -> bool:
 
 # Surbrillance de l'ombre des positions vides atteignables.
 var _move_hint := false
+## Survol du bouton Move : éclairée aussi (cf. SkillPreview.outline_targets).
+var preview_hint := false
 var _hovered := false
 
 func _process(_delta: float) -> void:
 	if combat_manager == null or not is_instance_valid(combat_manager):
 		return
 	_hide_stale_ui()
-	var hint := is_empty_move_target()
+	var hint := is_empty_move_target() or (preview_hint and occupant == null)
 	if hint:
 		shadow.modulate = Color(1.0, 0.85, 0.4, 0.85 if _hovered else 0.45)
 	elif _move_hint and occupant == null:

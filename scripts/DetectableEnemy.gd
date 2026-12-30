@@ -21,6 +21,10 @@ var move_timer := 0.0
 
 func _ready():
 	sprite.modulate = Color(0, 0, 0, 0)
+	# Taille des personnages (cf. CharaSize), pieds au même niveau.
+	var foot := sprite.texture.get_height() * sprite.scale.y * (CharaSize.FOOT - 0.5)
+	sprite.position.y += foot * (1.0 - CharaSize.FACTOR)
+	sprite.scale *= CharaSize.FACTOR
 	origin_pos = position
 	_set_new_target()
 func get_danger_value() -> float:

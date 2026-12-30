@@ -130,12 +130,14 @@ func set_text(text: String, speaker: String, head: Vector2):
 	label.reparent(_group, false)
 	_apply_bubble_style(text, head)
 
-	scale = Vector2(0.8, 0.8)
+	# Le personnage est réduit (CharaSize), pas le texte de sa bulle.
+	var full := 1.0 / CharaSize.FACTOR
+	scale = Vector2(0.8, 0.8) * full
 
 	var tween = create_tween()
 
 	tween.tween_property(_group, "self_modulate:a", 1.0, 0.15)
-	tween.tween_property(self, "scale", Vector2(1.0, 1.0), 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tween.tween_property(self, "scale", Vector2(full, full), 0.2).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_interval(display_time)
 	tween.tween_property(_group, "self_modulate:a", 0.0, 0.4)
 	tween.finished.connect(queue_free)
@@ -171,11 +173,12 @@ func _apply_bubble_style(text: String, head: Vector2) -> void:
 	# Une longue réplique près du bord reste dans l'écran : la bulle glisse,
 	# la flèche continue de viser la tête.
 	var xf := (get_parent() as CanvasItem).get_global_transform_with_canvas()
-	var sx := absf(xf.get_scale().x)
+	var k := 1.0 / CharaSize.FACTOR   # échelle finale de la bulle (set_text)
+	var sx := absf(xf.get_scale().x) * k
 	if sx > 0.0:
 		var left: float = (xf * position).x - full.x * 0.5 * sx
 		var room: float = get_viewport_rect().size.x - full.x * sx - 12.0
 		label.position.x += (clampf(left, 12.0, maxf(room, 12.0)) - left) / sx * signf(xf.x.x)
 
 	# Petite queue vers le personnage, sous la bulle.
-	_group.add_child(Bark.make_tail(st, Rect2(label.position, full), head - position))
+	_group.add_child(Bark.make_tail(st, Rect2(label.position, full), (head - position) / k))

@@ -236,6 +236,7 @@ func _on_tente_button_button_down() -> void:
 		await tween.finished
 		campPosition.visible=true
 		somoneInside.animate_heal(MASTURBATE_LUST,somoneInside,Color.HOT_PINK)
+		_refresh_lust_display([somoneInside])
 		
 		love_sprite.visible = false
 		somoneInside=null
@@ -288,12 +289,28 @@ func _on_tente_button_button_down() -> void:
 		is_anim_zoom_playing =false
 		self.modulate.a = 1.0  
 		
+## Lust changée dans la tente : jauges des personnages et panneau du héros
+## sélectionné remis à jour tout de suite (sinon il fallait recliquer).
+func _refresh_lust_display(charas: Array) -> void:
+	for c in charas:
+		if is_instance_valid(c):
+			c.update_display()
+	var cp: Campement = camp if camp != null else get_tree().get_first_node_in_group("campement") as Campement
+	if cp == null:
+		for n in get_tree().root.find_children("*", "", true, false):
+			if n is Campement:
+				cp = n
+				break
+	if cp != null and is_instance_valid(cp.selected_chara):
+		cp.updateUICharacter(cp.selected_chara.characterData)
+
+
 func masturbin_go_out():
 	if somoneInside !=null:
 		somoneInside.campposition.visible=true
 		somoneInside.characterData.current_horniness= max(0, somoneInside.characterData.current_horniness - MASTURBATE_LUST)
 		somoneInside.animate_heal(MASTURBATE_LUST,somoneInside,Color.HOT_PINK)
-		somoneInside.update_display()
+		_refresh_lust_display([somoneInside])
 		somoneInside = null
 		love_sprite.visible = false
 		bounce_enabled=false
@@ -309,6 +326,7 @@ func loved_one_go_out():
 		char.characterData.current_horniness= max(0, char.characterData.current_horniness - 20)
 	twoInside[0].characterData.change_mutual_affinity(twoInside[1].characterData, 10)
 	print (twoInside[0].characterData.Charaname+" and "+ twoInside[1].characterData.Charaname +" love "+str(twoInside[1].characterData.affinity[twoInside[0].characterData.Charaname]))
+	_refresh_lust_display(twoInside)
 	
 	await get_tree().process_frame
 	twoInside.clear()

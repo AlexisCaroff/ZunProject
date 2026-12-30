@@ -5,8 +5,6 @@
 [ext_resource type="PackedScene" uid="uid://h8pqs7tabdxj" path="res://lvl/CombatInterface.tscn" id="3_e5in0"]
 [ext_resource type="PackedScene" uid="uid://bvr5vf8uyqxhp" path="res://menu_Characters.tscn" id="4_gd6am"]
 [ext_resource type="Script" uid="uid://b0ir2tk1oluly" path="res://lvl/Hall1/tuto.gd" id="6_psgqu"]
-[ext_resource type="Texture2D" uid="uid://b1rnyvqkq51p6" path="res://lvl/Tuto/tuto/tuto_combat.png" id="tuto_combat"]
-[ext_resource type="Texture2D" uid="uid://ci2d5tv6rq6jt" path="res://lvl/Tuto/tuto/tuto_lust.png" id="tuto_lust"]
 
 [node name="CombatTuto" type="Node2D"]
 
@@ -33,29 +31,22 @@ offset_bottom = 18.0
 layer = 2
 follow_viewport_enabled = true
 
-[node name="Intro2" type="Sprite2D" parent="CanvasLayer"]
-z_index = 20
-position = Vector2(960, 540)
-texture = ExtResource("tuto_combat")
-script = ExtResource("6_psgqu")
-
-[node name="HideTuto" type="Button" parent="CanvasLayer/Intro2"]
-offset_left = -960.0
-offset_top = -540.0
-offset_right = 960.0
-offset_bottom = 540.0
-flat = true
-
-[node name="LustTuto" type="Sprite2D" parent="CanvasLayer" groups=["tuto_lust"]]
+[node name="Intro2" type="Control" parent="CanvasLayer" groups=["tuto_combat"]]
 visible = false
 z_index = 20
-position = Vector2(960, 540)
-texture = ExtResource("tuto_lust")
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
 script = ExtResource("6_psgqu")
+tutorial = "combat"
 
-[node name="HideTuto" type="Button" parent="CanvasLayer/LustTuto"]
-offset_left = -960.0
-offset_top = -540.0
-offset_right = 960.0
-offset_bottom = 540.0
-flat = true
+[node name="LustTuto" type="Control" parent="CanvasLayer" groups=["tuto_lust"]]
+visible = false
+z_index = 20
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+script = ExtResource("6_psgqu")
+tutorial = "lust"

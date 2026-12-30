@@ -56,6 +56,7 @@ func _on_button_down() -> void:
 	doorbutton.peeking  = true
 	doorbutton.startpeeking()
 	ExitPeekButton.visible = true
+	doorbutton.show_peek_tuto()
 
 	_opening = false
 	disabled = false

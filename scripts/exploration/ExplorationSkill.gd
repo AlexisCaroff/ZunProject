@@ -18,6 +18,9 @@ enum TargetType { SELF, ALLY, ANY }
 @export var guilt_gain: int = 15
 ## Si vrai : applique aussi le guilt au lanceur (utile en SELF)
 @export var apply_guilt_to_caster_too: bool = false
+## Stamina perdue par la cible (le fouet fait mal, même hors combat). Ne la
+## met jamais à 0 : on ne met pas un allié hors de combat en exploration.
+@export var target_stamina_cost: int = 0
 
 # --- VFX (optionnels, comme les skills de combat)
 ## VFX joué sur le LANCEUR
@@ -39,6 +42,12 @@ func can_use(caster_data: CharacterData) -> bool:
 	return true
 
 
+## Une seule fois par personnage et par passage dans une salle. Porte guettée,
+## camp ou sauvegarde rechargée dans la même salle ne redonnent pas de coup.
+func can_target(target_data: CharacterData, room_id: String) -> bool:
+	return target_data != null and target_data.explo_skill_room != room_id
+
+
 ## Applique l'effet du skill. NE gère PAS les animations (c'est fait dans ExplorationManager).
 func apply_effect(caster: Node, target: Node) -> void:
 	var caster_data: CharacterData = caster.characterData
@@ -47,6 +56,7 @@ func apply_effect(caster: Node, target: Node) -> void:
 	print ("Whip !")
 
 	target_data.current_horniness = max (target_data.current_horniness-lust_cost,0)
+	target_data.current_stamina -= stamina_cost_for(target_data)
 
 	# La cible gagne du Guilt (au max sa marge restante)
 	var actual_guilt_gain: int = min(guilt_gain, target_data.max_stress - target_data.current_stress)
@@ -57,3 +67,8 @@ func apply_effect(caster: Node, target: Node) -> void:
 		caster_data.current_stress += caster_guilt_gain
 
 	current_cooldown = cooldown
+
+
+## Stamina réellement retirée à la cible par apply_effect (pour l'affichage).
+func stamina_cost_for(target_data: CharacterData) -> int:
+	return clampi(target_stamina_cost, 0, maxi(0, target_data.current_stamina - 1))

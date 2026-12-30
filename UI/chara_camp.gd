@@ -28,6 +28,8 @@ var initiative_icon_path: String = ""
 var campposition :CampPosition 
 var targetable : bool = false 
 var CharaScale : Vector2
+var _foot := 0.0
+var _arrow_shift := Vector2.ZERO
 const healEffectScene := preload("res://actions/damageEffect/HealVFX.tscn")
 const BUFF_UI := preload("res://UI/buffUi.tscn")
 var characterData: CharacterData
@@ -44,6 +46,11 @@ func _ready() -> void:
 	for p in actionspoints:
 		p.visible =false
 	CharaScale= self.scale
+	# Taille des personnages (cf. CharaSize) : images et flèche de ciblage.
+	_foot = CharaSize.foot_y(sprite.get_parent(), sprite)
+	CharaSize.shrink_images(sprite.get_parent(), sprite)
+	_arrow_shift = CharaSize.shrink_point(Arrow.position, _foot) - Arrow.position
+	CharaSize.move_arrow(Arrow, _arrow_shift)
 	print("chara ready")
 
 func set_UI(theUI):
@@ -254,8 +261,8 @@ func say(text: String, duration: float = 2.5) -> void:
 ## dans la scène au-dessus du personnage assis.
 func _head_center() -> Vector2:
 	if characterData != null and characterData.camp_head != Vector2.ZERO:
-		return global_position + characterData.camp_head
-	return (Arrow.global_position if Arrow != null
+		return global_position + CharaSize.shrink_point(characterData.camp_head, _foot)
+	return (Arrow.global_position + _arrow_shift if Arrow != null
 			else global_position + Vector2(0, -250)) + Vector2(0, 50)
 
 

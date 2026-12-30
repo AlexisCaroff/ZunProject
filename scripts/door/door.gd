@@ -8,6 +8,8 @@ var current_tween: Tween = null
 var Game_Manager:GameManager
 var timePeeking : float = 0.0
 @onready var peekButton=$"../peekButton"
+## Pris au départ : le tutoriel change ensuite de parent (cf. tuto.gd).
+@onready var _peek_tuto = get_node_or_null("../PeekTuto")
 @onready var left_button: Button = $"../LastDoor"
 @onready var right_button: Button = $"../NextDoor"
 var current_index: int = -1
@@ -159,8 +161,12 @@ func _ready():
 	add_theme_stylebox_override("focus_visible", empty)
 	#print("next room ready")
 	#print(GameManager.current_room_Ressource.resource_name)
-	if Game_Manager.current_room_Ressource.encounter != null and Game_Manager.current_room_Ressource.ennemikilled ==false :
-		encounter_for_this_door= Game_Manager.current_room_Ressource.encounter
+	# Ennemis vus au peek seulement s'il y aura vraiment un combat en entrant
+	# (cf. _advance_in_room) : Room1 et Cellar ont un encounter sans scène
+	# de combat, on y entre en exploration.
+	var next_room: RoomResource = Game_Manager.current_room_Ressource
+	if next_room.encounter != null and not next_room.ennemikilled and next_room.combat_scene != null:
+		encounter_for_this_door= next_room.encounter
 	locked = Game_Manager.current_room_Ressource.locked
 	keyName = Game_Manager.current_room_Ressource.keyName
 	if Game_Manager.last_room_Ressource :
@@ -659,6 +665,20 @@ func startpeeking():
 	peek_scene.set_encounter(encounter_for_this_door)
 	GameState.current_phase = GameStat.GamePhase.PEEK
 		
+
+## Didacticiel du peek (nœud PeekTuto) : au premier peek qui montre des
+## ennemis. La vue est figée (jauge comprise) tant qu'il est à l'écran.
+func show_peek_tuto() -> void:
+	var tuto = _peek_tuto
+	if tuto == null or locked or encounter_for_this_door == null \
+			or not Game_Manager.tutorial_once("peek"):
+		return
+	sub_viewport.process_mode = Node.PROCESS_MODE_DISABLED
+	tuto.showTuto()
+	await tuto.closed
+	if peeking:
+		sub_viewport.process_mode = Node.PROCESS_MODE_INHERIT
+
 
 func stop_peekink():
 	peeking = false

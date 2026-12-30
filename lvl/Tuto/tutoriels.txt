@@ -1,0 +1,142 @@
+﻿TUTORIELS DE DARK SIDE OF ZUN
+
+OÙ LES MODIFIER
+Fichier : lvl/Tuto/tutorial_texts.gd (dans Godot : res://lvl/Tuto/tutorial_texts.gd)
+Ce document est une copie : le modifier ne change rien dans le jeu.
+
+- Changer un texte : modifie ce qui est entre guillemets après "text":
+- Aller à la ligne dans une bulle : écris \n
+- Guillemets dans le texte : écris \"
+- Supprimer une bulle : enlève tout son bloc, de { à }, (avec la virgule)
+- Ajouter une bulle : copie un bloc entier et change le texte
+- Changer l'ordre : déplace les blocs ; la numérotation se fait toute seule
+- "at" : l'élément montré par la flèche
+- "side" : le côté où se place la bulle ("up", "down", "left", "right")
+- Titres des bulles : bloc TITLES, en haut du fichier
+
+Le numéro de ligne de chaque texte est indiqué entre crochets.
+
+
+COMBAT  (clé "combat")
+Affiché : premier combat, au premier tour d'un héros
+--------------------------------------------------
+
+1/9  [ligne 28]
+      Combat revolves around two resources: stamina and cooldowns.
+
+2/9  [ligne 30]
+      Character actions have a cooldown.
+      Each character also has a refresh action which affects this resource.
+
+3/9  [ligne 32]
+      If a character's stamina falls to 0, they become vulnerable and will be bonked out if hit again.
+
+4/9  [ligne 34]
+      If left alone, they can be revived, or stand up again on their own after a while.
+
+5/9  [ligne 36]
+      Any enemy that has been bonked out has a chance to drop loot after the fight.
+
+6/9  [ligne 38]
+      If a party member is bonked out, they will regain consciousness if you win the fight.
+
+7/9  [ligne 40]
+      This is the initiative list.
+
+8/9  [ligne 42]
+      Map, inventory, enemy stats and cards can be found here.
+
+9/9  [ligne 44]
+      Journal and menu.
+
+
+LUST  (clé "lust")
+Affiché : combat où la lust est présentée
+--------------------------------------------------
+
+1/4  [ligne 48]
+      Some enemies and situations will excite your characters and cause them to gain lust.
+
+2/4  [ligne 50]
+      If a character's lust meter maxes out, they will go into a frenzy, making you lose control of them.
+      They will cause trouble for your party until they calm down.
+
+3/4  [ligne 52]
+      You can reduce an ally's lust by different means.
+      For example, the Priestess can whip her allies.
+
+4/4  [ligne 54]
+      Lust can also be managed in exploration.
+
+
+PORTES  (clé "door")
+Affiché : devant une porte, en exploration
+--------------------------------------------------
+
+1/4  [ligne 58]
+      Before going into the next room, you can try to peek through the door to see what waits beyond.
+
+2/4  [ligne 60]
+      If you can spot all enemies in the next room fast enough, you can ambush them.
+      If you fail, your party will be the ones ambushed!
+
+3/4  [ligne 62]
+      Characters can be selected by clicking on them or their portrait.
+      The selected character is the one peeking. Some kinks give advantages to peeking. 
+
+4/4  [ligne 64]
+      The map shows which room you are in and which door you are looking at.
+
+
+PEEK  (clé "peek")
+Affiché : en regardant par une porte
+--------------------------------------------------
+
+1/4  [ligne 68]
+      Peek into the room by sliding the mouse left or right.
+
+2/4  [ligne 70]
+      Enemies that have been identified will light up with an icon.
+
+3/4  [ligne 72]
+      The timer indicates how long you have before being discovered.
+
+4/4  [ligne 74]
+      If you are not sure you'll succeed, you can enter before being discovered to avoid being ambushed.
+
+
+CAMPEMENT  (clé "camp")
+Affiché : premier campement
+--------------------------------------------------
+
+1/10  [ligne 78]
+      In the camp, your characters can rest and interact.
+      Each action costs points.
+
+2/10  [ligne 80]
+      Masturbate: lowers lust a little.
+
+3/10  [ligne 82]
+      Chat: converse with another character, advance their storyline.
+
+4/10  [ligne 84]
+      Flirt: start a sex scene between two characters. Lowers lust a lot.
+
+5/10  [ligne 86]
+      Some characters have specific camp skills. These will appear here.
+
+6/10  [ligne 88]
+      Sex scenes can only be unlocked with enough affinity between characters.
+
+7/10  [ligne 90]
+      All sexual scenes happen in the tent.
+
+8/10  [ligne 92]
+      Mousing over the tent will show an animation of the scene.
+      Clicking on the tent will show the scene and story.
+
+9/10  [ligne 94]
+      During camp, you can use affinity cards to help characters grow closer.
+
+10/10  [ligne 96]
+      Some are usable only by a specific character, others by any party member. They also cost points.

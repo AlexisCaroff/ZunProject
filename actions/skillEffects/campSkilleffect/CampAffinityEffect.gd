@@ -9,8 +9,7 @@ class_name AffinityCampEffect
 #   Whole party       : chaque cible et tous les autres membres (avec une
 #                       carte qui vise toute l'équipe, chaque paire gagne
 #                       une fois).
-#   Sparring partners : le plus faible en ATK et le plus faible en DEF
-#                       (rien s'il s'agit du même personnage).
+#   Sparring partners : le joueur de la carte et sa cible (cf. sparring_pair).
 
 enum Between { USER, PARTY, SPARRING }
 
@@ -46,13 +45,9 @@ func apply(user: CharaCamp, target: CharaCamp):
 					t.change_affinity(o.Charaname, gain)
 			target.animate_heal(gain, user, Color.HOT_PINK)
 		Between.SPARRING:
-			# Appliqué une seule fois : quand la cible est le plus faible en ATK.
-			if target.camp == null or _weakest(target.camp, "attack") != target:
+			if user == null or user == target:
 				return
-			var partner := _weakest(target.camp, "defense")
-			if partner == null or partner == target:
-				return
-			_mutual(target, partner)
+			_mutual(user, target)
 		_:
 			if user == null or user == target:
 				return
@@ -68,6 +63,23 @@ func _mutual(a: CharaCamp, b: CharaCamp) -> void:
 		return
 	u.change_mutual_affinity(t, gain)
 	b.animate_heal(gain, a, Color.HOT_PINK)
+
+
+## Sparring entre `user` et `target` : [le plus faible des deux en ATK,
+## le plus faible des deux en DEF]. À égalité en ATK c'est la cible ; à
+## égalité en DEF, l'autre que celui qui a l'ATK, pour que chacun progresse.
+static func sparring_pair(user: CharaCamp, target: CharaCamp) -> Array:
+	var ua := int(user.characterData.attack)
+	var ta := int(target.characterData.attack)
+	var atk := user if ua < ta else target
+	var ud := int(user.characterData.defense)
+	var td := int(target.characterData.defense)
+	var def: CharaCamp
+	if ud == td:
+		def = target if atk == user else user
+	else:
+		def = user if ud < td else target
+	return [atk, def]
 
 
 ## Premier membre de l'équipe ayant la plus petite valeur de `field`.

@@ -209,6 +209,55 @@ static func _turns(n: int) -> String:
 	return "%d turn%s" % [n, "" if n == 1 else "s"]
 
 
+# ── Contour des cibles possibles (survol d'un bouton de compétence) ────
+
+const OUTLINE_META := "skill_target_outline"
+const OUTLINE_ENEMY := Color("#ff4d4d")
+const OUTLINE_ALLY := Color("#6dff8c")
+const OUTLINE_WIDTH := 11.0
+const OUTLINE_PARAMS := ["outline_color", "outline_width", "outline_direction"]
+
+
+## Entoure les personnages que `skill` peut viser (rouge : ennemi, vert :
+## allié) et, pour un déplacement, éclaire les positions vides.
+static func outline_targets(cm: Node, skill: Skill) -> void:
+	clear_outline(cm)
+	if skill == null:
+		return
+	for c in skill.possible_targets(cm):
+		var mat := c.sprite.material as ShaderMaterial
+		if mat == null:
+			continue
+		var saved := {}
+		for p in OUTLINE_PARAMS:
+			saved[p] = mat.get_shader_parameter(p)
+		c.set_meta(OUTLINE_META, saved)
+		mat.set_shader_parameter("outline_color",
+				OUTLINE_ALLY if c.characterData.is_player_controlled else OUTLINE_ENEMY)
+		mat.set_shader_parameter("outline_width", OUTLINE_WIDTH)
+		mat.set_shader_parameter("outline_direction", Vector2.ZERO)
+		mat.set_shader_parameter("enabled", true)
+	if PositionSlot.skill_moves(skill) and not skill.owner.characterData.immobilized:
+		for slot in cm.hero_positions:
+			slot.preview_hint = slot.occupant == null
+
+
+## Retire les contours ; le personnage dont c'est le tour retrouve le sien.
+static func clear_outline(cm: Node) -> void:
+	for list in [cm.heroes, cm.enemies]:
+		for c in list:
+			if not is_instance_valid(c) or not c.has_meta(OUTLINE_META):
+				continue
+			var saved: Dictionary = c.get_meta(OUTLINE_META)
+			c.remove_meta(OUTLINE_META)
+			var mat := c.sprite.material as ShaderMaterial
+			for p in saved:
+				mat.set_shader_parameter(p, saved[p])
+			mat.set_shader_parameter("enabled", c == cm.current_character and not c.attacking)
+	for slot in cm.hero_positions:
+		slot.preview_hint = false
+
+
 # ── Bulle ─────────────────────────────────────────────────────────────
 
 static func _show_bubble(target: Character, lines: Array[String]) -> void:

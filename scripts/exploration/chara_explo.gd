@@ -42,6 +42,10 @@ func _ready() -> void:
 	sprite.material = mat
 	(sprite.material as ShaderMaterial).set_shader_parameter("enabled", false)
 	arrow.visible = false
+	# Taille des personnages (cf. CharaSize) : image et flèche.
+	var foot := CharaSize.foot_y(sprite.get_parent(), sprite)
+	CharaSize.shrink_images(sprite.get_parent(), sprite)
+	CharaSize.move_arrow(arrow, CharaSize.shrink_point(arrow.position, foot) - arrow.position)
 
 # Appelée après instanciation, pour charger les données du GameStat
 func load_chara() -> void:
@@ -125,6 +129,24 @@ func animate_heal(damage:int, _source:CharaExplo, color=null):
 	tween.tween_property(self, "scale", normal_size, 0.2)
 	await tween.finished
 	emit_signal("skill_animation_finished")
+
+## Petit texte qui monte au-dessus de la tête (ex. « +15 Guilt »).
+func float_text(text: String, color: Color) -> void:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_override("font", preload("res://UI/stat_hover.gd").FONT)
+	l.add_theme_font_size_override("font_size", 40)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 10)
+	l.z_index = 100
+	get_tree().current_scene.add_child(l)
+	l.global_position = global_position + Vector2(-l.get_minimum_size().x * 0.5, -330)
+	var tween := l.create_tween()
+	tween.tween_property(l, "position:y", l.position.y - 50.0, 1.6)
+	tween.parallel().tween_property(l, "modulate:a", 0.0, 0.5).set_delay(1.1)
+	tween.tween_callback(l.queue_free)
+
 
 func animate_selected():
 	emit_signal("skill_animation_started")

@@ -30,13 +30,15 @@
 script = ExtResource("12_8av4k")
 name = "Confession"
 descriptionName = "Confession"
-description = "Convertit du Lust en Guilt sur un allié."
+description = "Removes 20 Lust and adds 15 Guilt to an ally.
+The target loses 5 stam."
 icon = ExtResource("14_ib3s3")
 animTexture = ExtResource("13_ib3s3")
 target_type = 2
 lust_cost = 20
 guilt_gain = 15
 apply_guilt_to_caster_too = false
+target_stamina_cost = 5
 caster_effect_scene = ExtResource("14_3iphg")
 target_effect_scene = ExtResource("15_pcj8w")
 cooldown = 0

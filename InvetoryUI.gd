@@ -258,7 +258,7 @@ func select_character(chara:CharacterData):
 
 
 		if skill != null:
-			skill_buttons[i].Actiontext = skill.tooltip_bbcode(19)
+			skill_buttons[i].Actiontext = skill.tooltip_bbcode(19, chara)
 			button.disabled = skill.can_use()
 			button.icon = skill.icon
 			skill_buttons[i].label = LabelAction
@@ -1152,9 +1152,12 @@ func show_tooltip(item: Equipment, cell_position: Vector2):
 	_fit_and_place_tooltip(cell_position)
 
 
+## Engrenage de la fiche : menu principal en pause par-dessus la partie
+## (« Resume » y revient). Avant, la salle était détruite et Start ne
+## relançait rien : on ne pouvait plus que charger une sauvegarde.
 func startmenu():
-	gm.spawn_start_menu()
-	gm.current_room_node.queue_free()
+	hideMenu()
+	gm.open_pause_menu()
 
 func hide_tooltip():
 	_tooltip_seq += 1

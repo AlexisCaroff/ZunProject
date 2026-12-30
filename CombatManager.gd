@@ -581,6 +581,11 @@ func next_turn():
 		ui.MenuPerso.select_character(current_character.characterData)
 		await get_tree().process_frame
 		current_character.sprite.modulate = current_character.CharaColor
+		# Didacticiel du combat (salle du tutoriel) : au premier tour d'un
+		# héros, quand ses compétences sont à l'écran.
+		var tuto := get_tree().get_first_node_in_group("tuto_combat")
+		if tuto != null and not tuto.played and not gm.current_room_Ressource.ennemikilled:
+			tuto.showTuto()
 	else:
 		await get_tree().create_timer(1.5).timeout
 		current_character.play_ai_turn(heroes, enemies)
@@ -975,7 +980,7 @@ func move_character_to(character: Character, slot: PositionSlot, movetime: int):
 	# personnages apparaissaient entre-temps empilés en haut à gauche.
 	if currentslot == null:
 		character.global_position = slot.global_position
-		character.scale = slot.position_data.scale
+		character.scale = slot.position_data.chara_scale()
 
 	slot.Set_CharaUI()
 	slot.CharaUI.visible=true

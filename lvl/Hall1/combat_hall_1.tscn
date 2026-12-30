@@ -31,17 +31,12 @@ offset_bottom = 18.0
 layer = 2
 follow_viewport_enabled = true
 
-[node name="Intro2" type="Sprite2D" parent="CanvasLayer"]
+[node name="Intro2" type="Control" parent="CanvasLayer"]
 visible = false
 z_index = 20
-position = Vector2(963, 538)
-scale = Vector2(0.72634, 0.72634)
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
 script = ExtResource("6_psgqu")
-
-[node name="HideTuto" type="Button" parent="CanvasLayer/Intro2"]
-offset_left = -1349.99
-offset_top = -962.771
-offset_right = -1341.99
-offset_bottom = -954.771
-scale = Vector2(338.499, 233.869)
-flat = true
+tutorial = "combat"

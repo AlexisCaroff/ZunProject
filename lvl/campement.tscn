@@ -29,7 +29,6 @@
 [ext_resource type="Texture2D" uid="uid://53cn2wxevdr3" path="res://UI/menuiCON.png" id="36_3vt2c"]
 [ext_resource type="Texture2D" uid="uid://cbbc3rht6f8fd" path="res://props/sac.png" id="38_fctf2"]
 [ext_resource type="Texture2D" uid="uid://leli1dyf65l7" path="res://UI/UI boxes/UI_combat_itembox.png" id="38_qfpsl"]
-[ext_resource type="Texture2D" uid="uid://bm3w0xy4kfugx" path="res://lvl/Tuto/tuto/tuto_camp.png" id="39_gofun"]
 [ext_resource type="Script" uid="uid://23jk35s0bxvn" path="res://CharaIventoryUI.gd" id="40_1pem6"]
 [ext_resource type="Script" uid="uid://b0ir2tk1oluly" path="res://lvl/Hall1/tuto.gd" id="40_xmkko"]
 [ext_resource type="Shader" uid="uid://nehgn30c71ua" path="res://characters/flame2.gdshader" id="41_1pem6"]
@@ -521,19 +520,15 @@ position = Vector2(1668.57, 607.353)
 scale = Vector2(0.839673, 0.858693)
 texture = ExtResource("38_fctf2")
 
-[node name="Intro2" type="Sprite2D" parent="."]
+[node name="Intro2" type="Control" parent="."]
 visible = false
 z_index = 22
-position = Vector2(960, 540)
-texture = ExtResource("39_gofun")
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
 script = ExtResource("40_xmkko")
-
-[node name="HideTuto" type="Button" parent="Intro2"]
-offset_left = -960.0
-offset_top = -540.0
-offset_right = 960.0
-offset_bottom = 540.0
-flat = true
+tutorial = "camp"
 
 [node name="ShowTuto" type="Button" parent="."]
 visible = false

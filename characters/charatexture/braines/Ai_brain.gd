@@ -4,32 +4,66 @@ class_name AiBrain
 @export var name: String = "Default AI"
 @export var description: String = "IA basique qui choisit une compétence aléatoire utilisable et une cible valide."
 
+## Une recharge plus longue que ça est celle d'un coup spécial (avalage,
+## crachat de zone…) : attack_anyway() ne la contourne jamais.
+const BASIC_ATTACK_COOLDOWN := 2
+
+
+## Essaie les compétences prêtes dans un ordre aléatoire jusqu'à en trouver
+## une qui a une cible. « move » ne vient qu'après tout le reste.
 func decide_action(owner: Character, heroes: Array, enemies: Array) -> Dictionary:
-	var combat_manager = owner.combat_manager
-	var ennemisPositions: Array = combat_manager.enemy_positions
-	var herosPositions: Array   = combat_manager.hero_positions
+	var ready := owner.skills.filter(func(s): return s.can_use())
+	ready.shuffle()
 
-	var usable_skills := owner.skills.filter(func(s): return s.can_use())
-	if usable_skills.is_empty():
-		print("%s n'a aucune compétence utilisable." % owner.characterData.Charaname)
-		return {}
+	# "spawnEnnemi" et "Mommy Grab" : seulement si rien d'autre ne convient.
+	var special := func(s) -> bool: return s.name in ["spawnEnnemi", "Mommy Grab"]
+	var usual := ready.filter(func(s): return s.name != "move" and not special.call(s))
+	for skill in usual + ready.filter(special):
+		var action := choose_target(owner, skill)
+		if has_target(action):
+			return action
 
-	# Retire les skills spéciales du pool générique uniquement s'il reste d'autres options.
-	# "spawnEnnemi" et "Mommy Grab" ne sont jamais choisis par l'IA générique.
-	for skill in usable_skills.duplicate():
-		if usable_skills.size() > 1 and skill.name in ["spawnEnnemi", "Mommy Grab"]:
-			usable_skills.erase(skill)
-	# "move" est retiré seulement s'il existe d'autres skills — il sert de dernier recours
-	# quand le personnage est en mauvaise position pour toutes ses attaques.
-	for skill in usable_skills.duplicate():
-		if usable_skills.size() > 1 and skill.name == "move":
-			usable_skills.erase(skill)
+	var attack := attack_anyway(owner)
+	if not attack.is_empty():
+		return attack
 
-	#for skill in usable_skills:
-	#	print(skill.name)
+	for skill in ready:
+		if skill.name == "move":
+			return choose_target(owner, skill)
+	print("%s n'a aucune action possible." % owner.characterData.Charaname)
+	return {}
 
-	var skill: Skill = usable_skills[randi() % usable_skills.size()]
-	return choose_target(owner, skill)
+
+static func has_target(action: Dictionary) -> bool:
+	return not action.get("target", []).is_empty()
+
+
+## Un ennemi ne passe pas son tour et ne se déplace pas s'il peut frapper :
+## quand toutes ses compétences sont en recharge, il reprend quand même une
+## attaque de base (la plus proche d'être prête) qui a une cible depuis sa
+## place. {} si aucune. Vaut pour toutes les IA (cf. Character.play_ai_turn).
+func attack_anyway(owner: Character) -> Dictionary:
+	var attacks := owner.skills.filter(func(s: Skill) -> bool:
+		if s.cooldown > BASIC_ATTACK_COOLDOWN or s.name in ["spawnEnnemi", "Mommy Grab"]:
+			return false
+		if s.the_target_type == Skill.target_type.SELF:
+			# Étreinte de celui qui tient un héros (tentacule).
+			return is_instance_valid(owner.CharaGrab) \
+					and s.effects.any(func(e): return e is DamageEffectGrab)
+		return s.the_target_type in [
+			Skill.target_type.ENNEMY, Skill.target_type.ALL_ENNEMY,
+			Skill.target_type.FRONT_ENNEMY, Skill.target_type.BACK_ENNEMY])
+	attacks.shuffle()
+	attacks.sort_custom(func(a, b): return a.current_cooldown < b.current_cooldown)
+	for s: Skill in attacks:
+		var wait := s.current_cooldown
+		s.current_cooldown = 0   # can_use() est revérifié par Skill.use()
+		if s.can_use():
+			var action := choose_target(owner, s)
+			if has_target(action):
+				return action
+		s.current_cooldown = wait
+	return {}
 
 
 ## Cible(s) de `skill` pour `owner`, selon son the_target_type (et sa
@@ -218,6 +252,9 @@ func _filter_by_range(skill: Skill, slots: Array, owner: Character) -> Array:
 	if skill.range == 3:
 		return slots  # portée max, pas de filtre
 	var caster_is_front: bool = owner._current_slot.position_data.isFront
+	# Plus personne à viser en première ligne : l'arrière est à découvert.
+	if caster_is_front and not slots.any(func(p): return p.position_data.isFront):
+		return slots
 	return slots.filter(func(p: PositionSlot) -> bool:
 		var target_is_front: bool = p.position_data.isFront
 		match skill.range:
@@ -249,13 +286,18 @@ func _useful_in_other_row(owner: Character) -> bool:
 ## vrais slots comptent — le 5e est le slot « capturé », dont l'occupant
 ## n'est pas déclaré alors qu'un héros avalé y est affiché.
 func _front_destination(cm: CombatManager, owner: Character) -> PositionSlot:
+	return _row_destination(cm, owner, true)
+
+
+## Même recherche, pour la première (`front`) ou la deuxième ligne.
+func _row_destination(cm: CombatManager, owner: Character, front: bool) -> PositionSlot:
 	var pool: Array = cm.enemy_positions.slice(0, 4)
 	var free := pool.filter(func(p: PositionSlot) -> bool:
-		return p.position_data.isFront and not p.is_occupied())
+		return p.position_data.isFront == front and not p.is_occupied())
 	if not free.is_empty():
 		return free[randi() % free.size()]
 	var swaps := pool.filter(func(p: PositionSlot) -> bool:
-		return p.position_data.isFront and p.is_occupied() \
+		return p.position_data.isFront == front and p.is_occupied() \
 			and p.occupant != owner and not p.occupant.is_dead() \
 			and p.occupant.characterData.can_be_moved \
 			and not p.occupant.characterData.immobilized \

@@ -5,12 +5,16 @@ var startsize = Vector2(1.0,1.0)
 @onready var label : RichTextLabel 
 @onready var startposition : Vector2
 var Actiontext : String = "Move"
+## Recalcule Actiontext au survol (les chiffres suivent les stats du moment).
+var text_source := Callable()
 var current_tween: Tween = null
 var current_tween_button: Tween = null
 
 
 func _on_mouse_entered() -> void:
 	z_index =1
+	if text_source.is_valid():
+		Actiontext = text_source.call()
 	if label:
 		startposition = label.position
 		label.scale = startsize 

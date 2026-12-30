@@ -36,10 +36,10 @@ between = 2
 [resource]
 script = ExtResource("1_card")
 title = "Sparring"
-description = "The weakest in ATK and the weakest in DEF each gain +3 in that stat for the next 2 fights. +10 Affinity for both."
+description = "Spar with an ally: the weaker of you two in ATK and the weaker in DEF each gain +3 in that stat for the next 2 fights. +10 Affinity between you."
 cost = 1
 user_name = "All"
-target = 3
+target = 1
 icon = ExtResource("6__icon")
 illustration = ExtResource("99_illu")
 effects = Array[ExtResource("2_base")]([SubResource("Res_1"), SubResource("Res_2"), SubResource("Res_aff")])

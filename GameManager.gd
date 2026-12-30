@@ -131,6 +131,14 @@ func spawn_start_menu():
 	start_menu.game_manager = self
 	
 	
+## Menu principal ouvert en cours de partie, par-dessus la salle (cf.
+## StartMenu.in_game) : la partie est mise en pause et reprend telle quelle.
+func open_pause_menu() -> void:
+	if start_menu and is_instance_valid(start_menu):
+		return
+	spawn_start_menu()
+
+
 ## Défaite : ferme la partie en cours et revient au menu principal. « Start »
 ## relancera une partie neuve (start_game remet tout à l'état d'origine).
 func return_to_start_menu() -> void:

@@ -4,6 +4,10 @@ var Chartarget:Character
 func apply(user: Character, target: PositionSlot) -> void:
 	Chartarget=target.occupant
 	Chartarget.characterData.stun=true
+	# Déjà surpris (embuscade après le peek) : la surprise masquait le FX
+	# d'étourdissement (Character.update_ui). Le vrai stun prend le relais.
+	Chartarget.surprise = false
+	Chartarget.update_ui()
 	for tag in user.characterData.tags:
 		if tag == "jailor":
 			if Chartarget.characterData.current_stamina <= (Chartarget.characterData.max_stamina/10):

@@ -189,6 +189,9 @@ enum Faith { NEUTRAL, ZEALOT, BARBARIAN }
 var current_bark: Bark = null
 @export var corrupted: bool  = false
 @export var inquisition :bool  = false
+## Salle où il a déjà reçu la capacité d'exploration (fouet) : une seule fois
+## par passage dans une salle (cf. ExplorationSkill.can_target).
+var explo_skill_room: String = ""
 @export var immobilized: bool  = false
 @export var immobilized_turns: int = 0
 

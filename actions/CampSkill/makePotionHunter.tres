@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://brw6jmbngkbbu" path="res://scripts/camp/CampEffect.gd" id="1_base"]
 [ext_resource type="Script" uid="uid://css4ckkwa6pvt" path="res://actions/skillEffects/campSkilleffect/CampCraftPotionEffect.gd" id="2_craft"]
 [ext_resource type="Resource" uid="uid://cjepo021b58y5" path="res://Items/Potions/PotionCombatDrug.tres" id="3_potion"]
-[ext_resource type="Texture2D" uid="uid://dk0xtcddolehn" path="res://Items/ItemIcons/POTION_combat_drug.png" id="4_icon"]
+[ext_resource type="Texture2D" uid="uid://g28ibhdn1er" path="res://actions/actiontexture/UI icons/ICON_camp_hunter_alchemy.png" id="4_icon"]
 [ext_resource type="Script" uid="uid://dmwb4vh0ycukv" path="res://scripts/camp/CampSkill.gd" id="5_skill"]
 [ext_resource type="Script" uid="uid://b3n5n3cjlruiy" path="res://Items/ItemScripts/Potion.gd" id="6_potion_script"]
 

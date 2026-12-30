@@ -23,6 +23,7 @@ affected_stat = 0
 amount = 14
 duration = 3
 tier = 0
+start_level = 0
 metadata/_custom_type_script = "uid://c3dw018knk8mk"
 
 [resource]

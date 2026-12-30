@@ -625,14 +625,144 @@ func has_tag(tag: String) -> bool:
 
 ## Infobulle (BBCode) : nom, ligne d'effet, puis cible et conditions en
 ## plus discret. `description` est écrite sur ce modèle (une ligne par bloc).
-func tooltip_bbcode(name_size := 24) -> String:
+## Une ligne chiffre les dégâts / soins de base du lanceur (cf. power_lines),
+## juste avant « Target: ». `cd` : fiche à utiliser hors combat (sans owner).
+func tooltip_bbcode(name_size := 24, cd: CharacterData = null) -> String:
 	var lines := description.split("\n")
+	var at := lines.size()
+	for i in range(1, lines.size()):
+		if lines[i].begins_with("Target:"):
+			at = i
+			break
+	var power := power_lines(cd)
 	var out := "[font_size=%d][color=#f2d38a]%s[/color][/font_size]" % [name_size, descriptionName]
 	if lines.size() > 0 and lines[0] != "":
 		out += "\n" + lines[0]
-	if lines.size() > 1:
-		out += "\n[color=#b5a993]%s[/color]" % "\n".join(lines.slice(1))
+	if at > 1:
+		out += "\n[color=#b5a993]%s[/color]" % "\n".join(lines.slice(1, at))
+	if not power.is_empty():
+		out += "\n" + "\n".join(power)
+	if lines.size() > at:
+		out += "\n[color=#b5a993]%s[/color]" % "\n".join(lines.slice(at))
 	return "[center]%s[/center]" % out
+
+
+## Calcul des dégâts et soins avant la défense / volonté de la cible, avec
+## l'attaque actuelle du lanceur (mêmes règles que Character.take_damage).
+func power_lines(cd: CharacterData = null) -> Array[String]:
+	var out: Array[String] = []
+	var caster: Character = owner if is_instance_valid(owner) else null
+	if cd == null and caster != null:
+		cd = caster.characterData
+	if cd == null:
+		return out
+	var energy := caster.energy_damage() if uses_energy and caster != null else 0
+	for e in effects:
+		_power_of(e, cd, energy, the_target_type == target_type.SELF, out)
+	if two_target_Type:
+		for e in second_effects:
+			_power_of(e, cd, energy, the_second_target_type == second_target_type.SELF, out)
+	return out
+
+
+func _power_of(e, cd: CharacterData, energy: int, on_self: bool, out: Array[String]) -> void:
+	var line := ""
+	if e is DamageEffect or e is DamageEffectGrab:
+		line = _dmg_power(e.damage_target_stat, e.amount,
+				[] if on_self else [[cd.attack, "ATK"], [energy, "Energy"]], on_self)
+	elif e is PainAndAbsolution:
+		line = _dmg_power(e.damage_target_stat, e.DMGamount,
+				[[cd.base_attack, "base ATK"], [cd.attack, "ATK"]], false)
+		_add_power(_heal_power(e.heal_target_stat, e.healamount), out)
+	elif e is HealEffect:
+		line = _heal_power(e.heal_target_stat, e.amount)
+	elif e is ConditionalEffect:
+		_power_of(e.effect_if_true, cd, energy, on_self, out)
+		_power_of(e.effect_if_false, cd, energy, on_self, out)
+	_add_power(line, out)
+
+
+func _add_power(line: String, out: Array[String]) -> void:
+	if line != "" and not out.has(line):
+		out.append(line)
+
+
+func _dmg_power(stat: int, amount: int, bonus: Array, on_self: bool) -> String:
+	# L'attaque ne s'ajoute qu'aux dégâts de stamina.
+	if stat != DamageEffect.Stat.STAMINA:
+		var lust := stat == DamageEffect.Stat.HORNY
+		return "[color=%s]%s: +%d%s[/color]" % [
+				SkillPreview.C_LUST if lust else SkillPreview.C_GUILT,
+				"Lust" if lust else "Guilt", amount, "" if on_self else " (before WILL)"]
+	var total := amount
+	var terms := str(amount)
+	for b in bonus:
+		if b[0] != 0:
+			total += b[0]
+			terms += " %s %d %s" % ["+" if b[0] > 0 else "-", absi(b[0]), b[1]]
+	if terms != str(amount):
+		terms += " = %d" % maxi(total, 0)
+	return "[color=%s]Damage: %s%s[/color]" % [SkillPreview.C_DMG, terms, "" if on_self else " (before DEF)"]
+
+
+func _heal_power(stat: int, amount: int) -> String:
+	match stat:
+		HealEffect.Stat.HORNY:
+			return "[color=%s]Heal: -%d Lust[/color]" % [SkillPreview.C_HEAL, amount]
+		HealEffect.Stat.STRESS:
+			return "[color=%s]Heal: -%d Guilt[/color]" % [SkillPreview.C_HEAL, amount]
+	return "[color=%s]Heal: +%d stam[/color]" % [SkillPreview.C_HEAL, amount]
+
+
+## Personnages que la capacité peut viser depuis la place actuelle du lanceur
+## (mêmes règles que select_targets, sans rien modifier).
+func possible_targets(cm: CombatManager) -> Array[Character]:
+	var out: Array[Character] = []
+	if owner == null or owner._current_slot == null:
+		return out
+	var front: bool = owner._current_slot.position_data.isFront
+	if (required_position == position_requirement.FRONT and not front) \
+			or (required_position == position_requirement.BACK and front):
+		return out
+	# Portée 1 : inutilisable depuis l'arrière (cf. can_use).
+	if range == 1 and not front and the_target_type in [target_type.ENNEMY,
+			target_type.ALL_ENNEMY, target_type.FRONT_ENNEMY, target_type.BACK_ENNEMY]:
+		return out
+	var moving := PositionSlot.skill_moves(self)
+	for h in cm.heroes:
+		if not is_instance_valid(h) or h._current_slot == null:
+			continue
+		var h_front: bool = h._current_slot.position_data.isFront
+		var ok := false
+		match the_target_type:
+			target_type.SELF: ok = h == owner
+			target_type.ALLY, target_type.ALL_ALLY, target_type.EVERYONE, \
+			target_type.EVERYONE_ALL, target_type.ALL_ALLY_AND_ENNEMY_FRONT: ok = true
+			target_type.EVERY_OTHER: ok = h != owner
+			target_type.FRONT_ALLY: ok = h_front
+			target_type.BACK_ALLY: ok = not h_front
+		# Se déplacer sur soi-même, ou en étant immobilisé, ne fait rien.
+		if moving and (h == owner or owner.characterData.immobilized \
+				or h.characterData.immobilized or not h.characterData.can_be_moved):
+			ok = false
+		if ok:
+			out.append(h)
+	for e in cm.enemies:
+		if not is_instance_valid(e) or e._current_slot == null:
+			continue
+		var e_front: bool = cm.reaches_as_front(e)
+		var ok := false
+		match the_target_type:
+			target_type.ENNEMY, target_type.ALL_ENNEMY, target_type.EVERYONE:
+				ok = _can_reach_enemy(front, e_front)
+			target_type.FRONT_ENNEMY, target_type.ALL_ALLY_AND_ENNEMY_FRONT: ok = e_front
+			target_type.BACK_ENNEMY: ok = not e._current_slot.position_data.isFront
+			target_type.EVERY_OTHER, target_type.EVERYONE_ALL: ok = true
+		if ok:
+			out.append(e)
+	return out
+
+
 func _can_reach_enemy(caster_is_front: bool, target_is_front: bool) -> bool:
 	match range:
 		1:

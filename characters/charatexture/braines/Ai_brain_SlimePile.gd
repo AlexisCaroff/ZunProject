@@ -103,6 +103,14 @@ func decide_action(owner: Character, heroes: Array, enemies: Array) -> Dictionar
 		# Une pile en première ligne est déjà là où elle doit être.
 		if prey != null:
 			return {"skill": swallow, "target": [prey] as Array[PositionSlot]}
+		# Avalage en recharge : plutôt que de passer, elle recule pour cracher
+		# au tour suivant (le crachat ne part que de l'arrière).
+		var back_off := _find(usable, "move")
+		if back_off != null and owner.skills.any(func(s: Skill) -> bool:
+				return s.name == spray_skill_name and s.current_cooldown <= 1):
+			var back := _row_destination(cm, owner, false)
+			if back != null:
+				return {"skill": back_off, "target": [back] as Array[PositionSlot]}
 		return {}
 
 	# ── 3. À distance : crachat de zone ──────────────────────────────

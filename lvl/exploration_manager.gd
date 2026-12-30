@@ -132,6 +132,10 @@ func _ready():
 	# Une potion bue depuis le menu perso change les jauges : la fiche
 	# affichée en exploration doit suivre.
 	menuPerso.potion_used.connect(_on_potion_used)
+	# Nouvelle salle : chacun peut de nouveau recevoir le fouet.
+	for cd in gm.characters:
+		if cd != null and cd.explo_skill_room != _room_id():
+			cd.explo_skill_room = ""
 	#explo_skill_button.connect("button_down",_on_explo_skill_button_pressed)
 	_setup_buff_row()
 	load_characters_from_gamestat()
@@ -292,8 +296,13 @@ func selectCharacter(thechara: CharaExplo):
 
 	# --- INTERCEPTION : mode "choix de cible pour un skill exploration"
 	if is_selecting_explo_target and pending_explo_skill != null:
-		_apply_explo_skill_to_target(thechara)
-		return
+		if pending_explo_skill.can_target(thechara.characterData, _room_id()):
+			_apply_explo_skill_to_target(thechara)
+			return
+		# Déjà fouetté dans cette salle : on annule, le clic le sélectionne.
+		is_selecting_explo_target = false
+		pending_explo_skill = null
+		_highlight_explo_targets(false)
 
 	thechara.animate_selected()
 
@@ -848,7 +857,23 @@ func _refresh_explo_skill_button() -> void:
 	if icon_sprite != null:
 		icon_sprite.texture = skill.icon
 		icon_sprite.visible = skill.icon != null
-	explo_skill_button.disabled = not skill.can_use(selected_character.characterData)
+	explo_skill_button.disabled = not _explo_skill_ready(skill)
+	if icon_sprite != null:
+		icon_sprite.modulate = Color(0.4, 0.4, 0.4) if explo_skill_button.disabled else Color.WHITE
+
+
+func _room_id() -> String:
+	return gm.current_room_Ressource.room_id if gm.current_room_Ressource != null else ""
+
+
+## Utilisable, et il reste au moins un personnage à cibler dans cette salle.
+func _explo_skill_ready(skill: ExplorationSkill) -> bool:
+	if not skill.can_use(selected_character.characterData):
+		return false
+	for c in characters:
+		if c != null and skill.can_target(c.characterData, _room_id()):
+			return true
+	return false
 
 
 ## Quand l'utilisateur clique sur le bouton de skill : entre en mode
@@ -862,7 +887,7 @@ func _on_explo_skill_button_pressed() -> void:
 		return
 
 	var skill: ExplorationSkill = skills[0]
-	if not skill.can_use(selected_character.characterData):
+	if not _explo_skill_ready(skill):
 		print("Skill non utilisable (cooldown ou pas assez de Lust)")
 		return
 
@@ -888,7 +913,8 @@ func _highlight_explo_targets(on: bool) -> void:
 		# Petit pulse via le shader d'outline existant
 		var mat := c.sprite.material as ShaderMaterial
 		if mat != null:
-			mat.set_shader_parameter("enabled", on)
+			mat.set_shader_parameter("enabled", on and (pending_explo_skill == null \
+					or pending_explo_skill.can_target(c.characterData, _room_id())))
 
 
 ## Applique réellement le skill : animations caster + target, puis effet.
@@ -929,7 +955,16 @@ func _apply_explo_skill_to_target(target: CharaExplo) -> void:
 	caster.animate_explo_skill_cast(skill, target)
 
 	# Effet logique
+	var stam_loss := skill.stamina_cost_for(target.characterData)
+	var guilt_before: int = target.characterData.current_stress
 	skill.apply_effect(caster, target)
+	target.characterData.explo_skill_room = _room_id()
+	var guilt: int = target.characterData.current_stress - guilt_before
+	# Pas avant que le jeu ait présenté la lust et la culpabilité.
+	if guilt > 0 and not gm.lust_ui_hidden():
+		target.float_text("+%d Guilt" % guilt, Color("#b98cff"))
+	if stam_loss > 0:
+		target.animate_heal(stam_loss, caster, Color(0.9, 0.25, 0.2))
 
 	# Refresh visuel
 	caster.update_display()

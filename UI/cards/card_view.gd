@@ -77,6 +77,11 @@ func _ready() -> void:
 	custom_minimum_size = SIZE
 	size = SIZE
 	_title_size = _title.get_theme_font_size("font_size")
+	# Un RichTextLabel arrête la souris par défaut : survoler le titre
+	# faisait « sortir » la souris de la carte (fin du survol).
+	for c in find_children("*", "Control", true, false):
+		if c is Label or c is RichTextLabel or c is TextureRect:
+			(c as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
 	refresh()
 
 

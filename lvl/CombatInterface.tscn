@@ -47,7 +47,6 @@
 [ext_resource type="Texture2D" uid="uid://bnqsm6vdxfcwy" path="res://UI/UI boxes/UI_button_map_on.png" id="42_yspa4"]
 [ext_resource type="Script" uid="uid://d35u47t7s0fv4" path="res://UI/UICombatItem.gd" id="44_8yaj0"]
 [ext_resource type="FontFile" uid="uid://dy4n8qboodyud" path="res://font/MarcellusSC-Regular.ttf" id="45_um08x"]
-[ext_resource type="Texture2D" uid="uid://deqgk0wx0m6wl" path="res://UI/voide.png" id="46_junmr"]
 [ext_resource type="Texture2D" uid="uid://m2rdnwpyir8i" path="res://UI/gradiant.png" id="47_mhvks"]
 [ext_resource type="Texture2D" uid="uid://chgi28at85s4o" path="res://scenes/bad ends/SCENE_captured_nymphF_M.png" id="47_p4emy"]
 [ext_resource type="Texture2D" uid="uid://lhncc7d02shi" path="res://UI/BigBox.png" id="48_0p2u2"]
@@ -1194,21 +1193,15 @@ position = Vector2(418, 109)
 scale = Vector2(0.784465, 0.752116)
 texture = ExtResource("40_qn3ef")
 
-[node name="Intro2" type="Sprite2D" parent="CanvasLayer"]
+[node name="Intro2" type="Control" parent="CanvasLayer"]
 visible = false
 z_index = 20
-position = Vector2(963, 538)
-scale = Vector2(0.72634, 0.72634)
-texture = ExtResource("46_junmr")
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
 script = ExtResource("42_dxxe6")
-
-[node name="HideTuto" type="Button" parent="CanvasLayer/Intro2"]
-offset_left = -1349.99
-offset_top = -962.771
-offset_right = -1341.99
-offset_bottom = -954.771
-scale = Vector2(338.499, 233.869)
-flat = true
+tutorial = "combat"
 
 [node name="ShowTuto" type="Button" parent="CanvasLayer"]
 visible = false

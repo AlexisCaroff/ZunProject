@@ -393,8 +393,11 @@ func _play_trap_attack(target: CharaExplo) -> void:
 	if skill.target_effect_scene != null:
 		var hit := skill.target_effect_scene.instantiate()
 		target.add_child(hit)
-		hit.scale.x = -1.0 if side > 0.0 else 1.0
-		hit.global_position = target.global_position + target.characterData.torso_Position * target.scale + Hitoffset
+		hit.scale = Vector2(-1.0 if side > 0.0 else 1.0, 1.0) * CharaSize.FACTOR
+		# Repère réglé pour la taille d'origine, ramené à la taille actuelle.
+		var foot := CharaSize.foot_y(target.sprite.get_parent(), target.sprite) * target.scale.y
+		hit.global_position = target.global_position + CharaSize.shrink_point(
+				target.characterData.torso_Position * target.scale + Hitoffset, foot)
 	_apply_trap_damage(target)
 	# Surpris le nez dans le coffre : recul net, puis il se reprend.
 	var rest := target.position

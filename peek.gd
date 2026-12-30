@@ -26,7 +26,19 @@ var game_over := false
 
 
 func set_encounter(encounter: CombatEncounter) -> void:
+	if encounter == null:
+		set_empty()
+		return
 	preview_encounter(encounter)
+
+
+## Salle sans ennemis : on la voit, mais sans jauge de détection.
+func set_empty() -> void:
+	game_over = true
+	for n in ["ProgressBar", "Eye"]:
+		var c := get_node_or_null(n) as CanvasItem
+		if c != null:
+			c.visible = false
 
 
 ## Peek d'une porte verrouillée : on ne voit qu'une pièce noire. Pas
