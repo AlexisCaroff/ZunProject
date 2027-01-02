@@ -872,6 +872,7 @@ func start_target_selection(skill: Skill):
 		CombatState.SELECTING_SECOND_TARGET :
 			print("selecting second target")
 			skill.select_second_target(self)
+	SkillPreview.outline_selected(self)
 
 func _on_target_selected(targets: Array[PositionSlot]):
 	if _turn_passed or pending_skill == null:
@@ -940,6 +941,7 @@ func _on_target_selected(targets: Array[PositionSlot]):
 
 func stop_target_selection():
 	SkillPreview.clear(self)
+	SkillPreview.clear_outline(self)
 	for enemy in enemies:
 		enemy.set_targetable(false)
 		enemy.resetVisuel()

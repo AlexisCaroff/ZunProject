@@ -40,6 +40,8 @@ static func show_for(cm: Node, targets: Array) -> void:
 	var effects: Array = skill.second_effects if second else skill.effects
 	for t in targets:
 		if t is Character and is_instance_valid(t) and t.characterData != null:
+			if t != caster or not PositionSlot.skill_moves(skill):
+				_set_light(t, HOVER_LIGHT)
 			var lines := describe(skill, caster, t, effects)
 			if not lines.is_empty():
 				_show_bubble(t, lines)
@@ -51,6 +53,8 @@ static func clear(cm: Node) -> void:
 		return
 	for list in [cm.heroes, cm.enemies]:
 		for c in list:
+			if is_instance_valid(c):
+				_set_light(c, 0.0)
 			if is_instance_valid(c) and c.has_meta(META):
 				var b = c.get_meta(META)
 				if is_instance_valid(b):
@@ -215,6 +219,8 @@ const OUTLINE_META := "skill_target_outline"
 const OUTLINE_ENEMY := Color("#ff4d4d")
 const OUTLINE_ALLY := Color("#6dff8c")
 const OUTLINE_WIDTH := 11.0
+## Éclaircissement des personnages qu'un clic toucherait (0 = aucun, 1 = blanc).
+const HOVER_LIGHT := 0.35
 const OUTLINE_PARAMS := ["outline_color", "outline_width", "outline_direction"]
 
 
@@ -224,7 +230,34 @@ static func outline_targets(cm: Node, skill: Skill) -> void:
 	clear_outline(cm)
 	if skill == null:
 		return
-	for c in skill.possible_targets(cm):
+	_outline(cm, skill.possible_targets(cm))
+	if PositionSlot.skill_moves(skill) and not skill.owner.characterData.immobilized:
+		for slot in cm.hero_positions:
+			slot.preview_hint = slot.occupant == null
+
+
+## Capacité sélectionnée : le contour reste sur les personnages cliquables
+## jusqu'au choix de la cible. Sans sélection en cours, retire les contours.
+static func outline_selected(cm: Node) -> void:
+	clear_outline(cm)
+	var caster: Character = cm.current_character
+	if cm.pending_skill == null or cm._turn_passed or caster == null \
+			or not is_instance_valid(caster) or not caster.characterData.is_player_controlled:
+		return
+	# Se déplacer sur soi-même ne fait rien : le lanceur n'est pas entouré.
+	var moving := PositionSlot.skill_moves(cm.pending_skill)
+	_outline(cm, (cm.heroes + cm.enemies).filter(func(c):
+			return is_instance_valid(c) and c.is_targetable and not (moving and c == caster)))
+
+
+static func _set_light(c: Character, amount: float) -> void:
+	var mat := c.sprite.material as ShaderMaterial if c.sprite != null else null
+	if mat != null:
+		mat.set_shader_parameter("highlight", amount)
+
+
+static func _outline(cm: Node, targets: Array) -> void:
+	for c in targets:
 		var mat := c.sprite.material as ShaderMaterial
 		if mat == null:
 			continue
@@ -237,9 +270,6 @@ static func outline_targets(cm: Node, skill: Skill) -> void:
 		mat.set_shader_parameter("outline_width", OUTLINE_WIDTH)
 		mat.set_shader_parameter("outline_direction", Vector2.ZERO)
 		mat.set_shader_parameter("enabled", true)
-	if PositionSlot.skill_moves(skill) and not skill.owner.characterData.immobilized:
-		for slot in cm.hero_positions:
-			slot.preview_hint = slot.occupant == null
 
 
 ## Retire les contours ; le personnage dont c'est le tour retrouve le sien.

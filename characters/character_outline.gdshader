@@ -6,6 +6,8 @@ uniform vec4 outline_color : source_color = vec4(0.805, 0.77, 0.720, 1.0); // #E
 uniform float outline_width : hint_range(1.0, 200.0) = 4.0;
 // Décalage de l'outline en pixels : vec2(0,-10)=haut  vec2(0,10)=bas  vec2(10,0)=droite
 uniform vec2 outline_direction = vec2(0.0, -5.0);
+// Éclaircissement du sprite (0 = normal, 1 = blanc) : cible survolée en combat
+uniform float highlight : hint_range(0.0, 1.0) = 0.0;
 
 void fragment() {
 	vec4 current = texture(TEXTURE, UV);
@@ -37,5 +39,8 @@ void fragment() {
 		}
 	} else {
 		COLOR = current* tint;
+	}
+	if (current.a >= 0.01) {
+		COLOR.rgb = mix(COLOR.rgb, vec3(1.0), highlight);
 	}
 }

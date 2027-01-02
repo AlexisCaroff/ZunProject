@@ -376,7 +376,7 @@ func _ready():
 	_setup_pass_button_feedback()
 	for i in skill_buttons.size():
 		skill_buttons[i].mouse_entered.connect(_on_skill_hovered.bind(i))
-		skill_buttons[i].mouse_exited.connect(func(): SkillPreview.clear_outline(combat_manager))
+		skill_buttons[i].mouse_exited.connect(func(): SkillPreview.outline_selected(combat_manager))
 	#MenuPerso.inventory_items = gm.inventory
 	#MenuPerso.update_inventory_ui()
 	log_panel.visible = false
